@@ -2,8 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthInterceptors } from './user/auth/services/AuthInterceptors'
 import './index.css'
 import App from './App'
+
+AuthInterceptors.install()
 
 const queryClient = new QueryClient()
 const rootElement = document.getElementById('root')

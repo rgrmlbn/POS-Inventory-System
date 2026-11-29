@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 
 import { ProductPage } from "../products/product/pages/ProductPage";
 import { ProductDetailPage } from "../products/product/pages/ProductDetailPage";
@@ -11,30 +11,37 @@ import { PurchasePage } from "../products/purchase/pages/PurchasePage";
 import { PurchaseDetailPage } from "../products/purchase/pages/PurchaseDetailPage";
 import { Layout } from "../shared/components/Layout";
 import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
+import { LoginPage } from "../user/auth/pages/LoginPage";
+import { RequireAuth } from "../user/auth/components/RequireAuth";
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/login" element={<LoginPage />} />
 
-        <Route path="/products" element={<ProductPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
 
-        <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/products" element={<ProductPage />} />
 
-        <Route path="/categories" element={<CategoryPage />} />
+          <Route path="/products/:id" element={<ProductDetailPage />} />
 
-        <Route path="/inventories" element={<InventoryPage />} />
-        <Route path="/inventories/:id" element={<InventoryDetailPage />} />
+          <Route path="/categories" element={<CategoryPage />} />
 
-        <Route path="/sales" element={<SalePage />} />
-        <Route path="/sales/:id" element={<SaleDetailPage />} />
+          <Route path="/inventories" element={<InventoryPage />} />
+          <Route path="/inventories/:id" element={<InventoryDetailPage />} />
 
-        <Route path="/purchases" element={<PurchasePage />} />
-        <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
+          <Route path="/sales" element={<SalePage />} />
+          <Route path="/sales/:id" element={<SaleDetailPage />} />
 
-        <Route path="*" element={<p>Page not found.</p>} />
+          <Route path="/purchases" element={<PurchasePage />} />
+          <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
+        </Route>
       </Route>
+
+      <Route path="*" element={<p>Page not found.</p>} />
     </Routes>
   );
 }

@@ -5,4 +5,5 @@ export type Dashboard = {
   inventoryValue: number;
   purchaseTotalCost: number;
   saleTotalAmount: number;
+  
 };
