@@ -80,50 +80,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-resources/**",
                                 "/webjars/**",
-                                "/h2-console/**",
-
-                                // -> Public product endpoints
-                                "/api/v1/products",
-                                "/api/v1/products/productName",
-                                "/api/v1/products/{id}",
-                                "/api/v1/products/image-upload-signature",
-
-                                "/api/v1/products/create",
-                                "/api/v1/products/{id}/update",
-                                "/api/v1/products/{id}/delete",
-                                "/api/v1/products/delete-all",
-
-                                // -> Temporary public category endpoints
-                                "/api/v1/categories",
-                                "/api/v1/categories/categoryName",
-
-                                "/api/v1/categories/create",
-                                "/api/v1/categories/{id}/update",
-                                "/api/v1/categories/{id}/delete",
-                                "/api/v1/categories/delete-all",
-
-                                // -> Temporary public inventory endpoints
-                                "/api/v1/inventories",
-                                "/api/v1/inventories/productName",
-                                "/api/v1/inventories/{id}",
-
-                                "/api/v1/inventories/{id}/update",
-
-                                // -> Temporary public sales endpoints
-                                "/api/v1/sales",
-                                "/api/v1/sales/productName",
-                                "/api/v1/sales/{id}",
-
-                                //  -> Temporary public purchase endpoints
-                                "/api/v1/purchases",
-                                "/api/v1/purchases/productName",
-                                "/api/v1/purchases/{id}",
-
-                                "/api/v1/purchases",
-                                "/api/v1/purchases/create",
-
-                                // -> Temporary public dashboard endpoints
-                                "/api/v1/dashboard/all-data"
+                                "/h2-console/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

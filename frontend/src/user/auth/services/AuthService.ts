@@ -6,8 +6,6 @@ import type {
 } from "../types/Auth";
 
 const BASE_URL = import.meta.env.VITE_API_URL;
-const ACCESS_TOKEN_KEY = "pos.accessToken";
-const REFRESH_TOKEN_KEY = "pos.refreshToken";
 
 export const AuthService = {
   async login(request: LoginRequest) {
@@ -27,20 +25,20 @@ export const AuthService = {
   },
 
   storeTokens(response: AuthResponse) {
-    localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+    localStorage.setItem("accessToken", response.accessToken); // (key, value)
+    localStorage.setItem("refreshToken", response.refreshToken);
   },
 
   getAccessToken() {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+    return localStorage.getItem("accessToken");
   },
 
   getRefreshToken() {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+    return localStorage.getItem("refreshToken");
   },
 
   clearTokens() {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
   },
 };
