@@ -9,5 +9,4 @@ public class PermissionResponse {
     private Long id;
     private String name;
 
-
 }
