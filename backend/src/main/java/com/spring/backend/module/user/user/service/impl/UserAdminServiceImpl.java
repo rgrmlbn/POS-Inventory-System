@@ -25,6 +25,8 @@ import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 
+import java.util.List;
+
 /**
  * Implements administrative operations on user accounts.
  *
@@ -43,6 +45,14 @@ public class UserAdminServiceImpl implements UserAdminService {
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(userMapper::toResponse)
+                .toList();
+    }
+
     /**
      * Returns a page of users with their roles, optionally filtered by name.
      *
@@ -53,12 +63,14 @@ public class UserAdminServiceImpl implements UserAdminService {
      */
     @Override
     @Transactional(readOnly = true)
-    @Cacheable("userPagesAll")
-    public Page<UserResponse> getAllUsers(String name, int page, int size) {
+    public Page<UserResponse> getAllUsersByName(
+            String name,
+            int page,
+            int size) {
 
         Pageable pageable = Pageable.ofSize(size).withPage(page);
 
-        Page<UserEntity> users = userRepository.findAllByNameContainingIgnoreCase(name, pageable);
+        Page<UserEntity> users;
 
         if (name == null || name.isBlank()) {
             users = userRepository.findAll(pageable);
@@ -173,6 +185,10 @@ public class UserAdminServiceImpl implements UserAdminService {
      */
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "user", key = "#id"),
+            @CacheEvict(value = "userPagesAll", allEntries = true)
+    })
     public void deleteUserById(Long id) {
         UserEntity user = userRepository.findWithRolesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));

@@ -20,6 +20,10 @@ import java.util.Optional;
  */
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
+    @Override
+    @EntityGraph(attributePaths = {"roles", "roles.permissions"})
+    List<UserEntity> findAll();
+
     boolean existsByEmail(String email);
 
     /**

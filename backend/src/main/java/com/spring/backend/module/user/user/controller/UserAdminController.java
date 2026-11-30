@@ -12,6 +12,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * REST endpoints for administrators managing any user account.
  *
@@ -27,6 +29,12 @@ public class UserAdminController {
 
     private final UserAdminService userAdminService;
 
+    @GetMapping
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(userAdminService.getAllUsers());
+    }
+
     /**
      * Lists all users.
      *
@@ -34,14 +42,14 @@ public class UserAdminController {
      *
      * @return 200 with a page of users
      */
-    @GetMapping
+    @GetMapping("/name")
     @PreAuthorize("hasAuthority('USER_READ')")
-    public ResponseEntity<Page<UserResponse>> getAllUsers(
+    public ResponseEntity<Page<UserResponse>> getAllUsersByName(
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return ResponseEntity.ok(userAdminService.getAllUsers(name, page, size));
+        return ResponseEntity.ok(userAdminService.getAllUsersByName(name, page, size));
     }
 
     /**

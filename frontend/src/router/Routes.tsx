@@ -13,6 +13,8 @@ import { Layout } from "../shared/components/Layout";
 import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
 import { LoginPage } from "../user/auth/pages/LoginPage";
 import { RequireAuth } from "../user/auth/components/RequireAuth";
+import { UserAdminPage } from "../user/user/pages/UserAdminPage";
+import { UserDetailPage } from "../user/user/pages/UserDetailPage";
 
 export function AppRoutes() {
   return (
@@ -23,6 +25,8 @@ export function AppRoutes() {
         <Route element={<Layout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/users" element={<UserAdminPage />} />
+          <Route path="/users/:id" element={<UserDetailPage />} />
 
           <Route path="/products" element={<ProductPage />} />
 

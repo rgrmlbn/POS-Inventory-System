@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 
 const menus = [
   { label: "Dashboard", path: "/dashboard" },
+  { label: "Users", path: "/users" },
   { label: "Product", path: "/products" },
   { label: "Category", path: "/categories" },
   { label: "Inventory", path: "/inventories" },

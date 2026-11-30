@@ -30,7 +30,7 @@ export const InventoryService = {
 
   async getAllInventories() {
     const response = await axios.get<Inventory[]>(
-      BASE_URL + "/api/v1/inventories/",
+      BASE_URL + "/api/v1/inventories",
     );
 
     return response.data;

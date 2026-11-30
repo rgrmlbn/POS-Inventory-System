@@ -5,12 +5,16 @@ import com.spring.backend.module.user.user.dto.request.UpdateUserRequest;
 import com.spring.backend.module.user.user.dto.response.UserResponse;
 import org.springframework.data.domain.Page;
 
+import java.util.List;
+
 /**
  * Operations an administrator performs on any user account.
  */
 public interface UserAdminService {
 
-    Page<UserResponse> getAllUsers(String name, int page, int size);
+    List<UserResponse> getAllUsers();
+
+    Page<UserResponse> getAllUsersByName(String name, int page, int size);
 
     UserResponse getUserById(Long id);
 

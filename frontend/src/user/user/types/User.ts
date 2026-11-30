@@ -5,3 +5,13 @@ export interface User {
   roles: string[];
   permissions: string[];
 }
+
+export interface UserPage {
+  content: User[];
+  totalPages: number;
+}
+
+export interface UserUpdateRequest {
+  name: string;
+  email: string;
+}
