@@ -1,17 +1,11 @@
 import { LoginForm } from "../components/LoginForm";
+import { LoginIntro } from "../components/LoginIntro";
 
 export function LoginPage() {
   return (
-    <main >
-      <section aria-labelledby="login-title">
-
-        <div >
-          <h1 id="login-title">Welcome back</h1>
-        </div>
-
-        <LoginForm />
-
-      </section>
+    <main className="grid min-h-screen w-full grid-cols-1 bg-surface lg:grid-cols-2">
+      <LoginIntro />
+      <LoginForm />
     </main>
   );
 }
