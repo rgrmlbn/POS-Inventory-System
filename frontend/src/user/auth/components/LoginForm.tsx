@@ -61,11 +61,11 @@ export function LoginForm() {
         </header>
 
         <form
-          className="space-y-4 sm:space-y-5"
+          className="flex flex-col gap-4 sm:gap-5"
           onSubmit={handleSubmit(onSubmit)}
           noValidate
         >
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label
               className="block text-sm font-medium text-foreground"
               htmlFor="email"
@@ -86,7 +86,7 @@ export function LoginForm() {
                 disabled={loggingIn}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "email-error" : undefined}
-                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-3.5 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
+                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-3.5 text-sm text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
                   errors.email
                     ? "border-danger focus:border-danger focus:ring-danger/20"
                     : "border-border focus:border-brand focus:ring-brand/15"
@@ -107,7 +107,7 @@ export function LoginForm() {
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label
               className="block text-sm font-medium text-foreground"
               htmlFor="password"
@@ -129,7 +129,7 @@ export function LoginForm() {
                 aria-describedby={
                   errors.password ? "password-error" : undefined
                 }
-                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-12 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
+                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-12 text-sm text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
                   errors.password
                     ? "border-danger focus:border-danger focus:ring-danger/20"
                     : "border-border focus:border-brand focus:ring-brand/15"
@@ -139,7 +139,7 @@ export function LoginForm() {
               <button
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-muted transition hover:text-foreground focus:outline-none disabled:cursor-not-allowed"
+                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-muted transition duration-150 ease-in-out hover:text-foreground focus:outline-none disabled:cursor-not-allowed"
                 disabled={loggingIn}
                 onClick={() => setShowPassword((visible) => !visible)}
                 type="button"
@@ -159,7 +159,7 @@ export function LoginForm() {
           </div>
 
           <button
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3.5 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus:outline-none focus:ring-4 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-70"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3.5 text-sm font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
             type="submit"
             disabled={loggingIn}
           >

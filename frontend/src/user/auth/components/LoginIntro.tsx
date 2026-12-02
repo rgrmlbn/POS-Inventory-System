@@ -28,8 +28,7 @@ export function LoginIntro() {
               </p>
             </div>
           </div>
-
-          <p className="mb-3 text-sm font-bold uppercase tracking-wider text-brand ">
+          <p className="mb-3 text-sm font-bold uppercase tracking-wider text-brand">
             Your store, in sync
           </p>
           <h2
@@ -40,7 +39,7 @@ export function LoginIntro() {
           </h2>
         </header>
 
-        <ul className="mt-6 space-y-3 sm:mt-8 sm:space-y-4">
+        <ul className="mt-6 flex flex-col gap-3 sm:mt-8 sm:gap-4">
           {highlights.map((highlight) => (
             <li
               key={highlight}

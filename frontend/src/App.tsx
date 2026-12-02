@@ -1,8 +1,8 @@
 import './App.css'
 
 import { AppRoutes } from "./router/Routes"
-import { ThemeToggle } from "./shared/components/ThemeToggle"
-import { ThemeProvider } from "./shared/components/ThemeProvider"
+import { ThemeToggle } from "./shared/theme/button/ThemeToggle"
+import { ThemeProvider } from "./shared/theme/context/ThemeProvider"
 
 function App() {
   return (
