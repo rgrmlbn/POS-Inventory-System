@@ -3,7 +3,7 @@ import { AuthService } from "../services/AuthService";
 
 export function RequireAuth() {
   if (!AuthService.getAccessToken()) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

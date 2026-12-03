@@ -1,4 +1,4 @@
-import { Navigate, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import { ProductPage } from "../products/product/pages/ProductPage";
 import { ProductDetailPage } from "../products/product/pages/ProductDetailPage";
@@ -13,20 +13,25 @@ import { Layout } from "../shared/components/Layout";
 import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
 import { LoginPage } from "../user/auth/pages/LoginPage";
 import { RequireAuth } from "../user/auth/components/RequireAuth";
-import { UserAdminPage } from "../user/user/pages/UserAdminPage";
-import { UserDetailPage } from "../user/user/pages/UserDetailPage";
+import { UserAdminPage } from "../user/user/admin/pages/UserAdminPage";
+import { UserDetailPage } from "../user/user/admin/pages/UserDetailPage";
+import { ProfilePage } from "../user/user/profile/pages/ProfilePage";
+import { RolesPage } from "../user/role/pages/RolesPage";
+import { PermissionsPage } from "../user/permission/pages/PermissionsPage";
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<LoginPage />} />
 
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/users" element={<UserAdminPage />} />
           <Route path="/users/:id" element={<UserDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/roles" element={<RolesPage />} />
+          <Route path="/permissions" element={<PermissionsPage />} />
 
           <Route path="/products" element={<ProductPage />} />
 

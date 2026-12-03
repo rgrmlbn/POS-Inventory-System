@@ -1,0 +1,20 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { RoleService } from "../../services/RoleService";
+
+export function useDeleteRoleMutation() {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (id: number) => RoleService.deleteRoleById(id),
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: ["role", id] });
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
+    },
+  });
+
+  return {
+    deleteRole: mutation.mutate,
+    deleting: mutation.isPending,
+    error: mutation.error,
+  };
+}

@@ -6,17 +6,22 @@ import {
   FaTags,
   FaTachometerAlt,
   FaTruck,
+  FaUser,
+  FaUserShield,
   FaUsers,
 } from "react-icons/fa";
 
 const menus = [
   { label: "Dashboard", path: "/dashboard", icon: FaTachometerAlt },
-  { label: "Users", path: "/users", icon: FaUsers },
   { label: "Products", path: "/products", icon: FaBoxOpen },
   { label: "Categories", path: "/categories", icon: FaTags },
   { label: "Inventory", path: "/inventories", icon: FaBoxes },
   { label: "Sales", path: "/sales", icon: FaShoppingCart },
   { label: "Purchases", path: "/purchases", icon: FaTruck },
+  { label: "Users", path: "/users", icon: FaUsers },
+  { label: "Profile", path: "/profile", icon: FaUser },
+  { label: "Roles", path: "/roles", icon: FaUserShield },
+  { label: "Permissions", path: "/permissions", icon: FaTags },
 ];
 
 export function Sidebar() {
