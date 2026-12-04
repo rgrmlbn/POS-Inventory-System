@@ -45,29 +45,29 @@ export function LoginForm() {
   return (
     <section
       aria-labelledby="login-title"
-      className="flex min-w-0 items-center justify-center bg-surface px-6 pb-8 pt-14 sm:px-10 sm:pb-10 sm:pt-14 lg:px-12 lg:pb-12 lg:pt-14"
+      className="flex min-w-0 items-center justify-center bg-surface px-5 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12"
     >
-      <div className="w-full max-w-md">
-        <header className="mb-8">
+      <div className="min-w-0 w-full max-w-md">
+        <header className="mb-6 sm:mb-8">
           <h1
             id="login-title"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl"
           >
             Welcome back
           </h1>
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <p className="mt-2 text-xs sm:text-sm leading-6 text-muted">
             Sign in to continue to your account.
           </p>
         </header>
 
         <form
-          className="flex flex-col gap-4 sm:gap-5"
+          className="flex w-full flex-col gap-4 sm:gap-5"
           onSubmit={handleSubmit(onSubmit)}
           noValidate
         >
           <div className="flex flex-col gap-2">
             <label
-              className="block text-sm font-medium text-foreground"
+              className="block text-xs font-medium text-foreground sm:text-sm"
               htmlFor="email"
             >
               Email address
@@ -75,7 +75,7 @@ export function LoginForm() {
             <div className="relative">
               <FiMail
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted sm:h-5 sm:w-5"
               />
               <input
                 autoComplete="email"
@@ -86,7 +86,7 @@ export function LoginForm() {
                 disabled={loggingIn}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "email-error" : undefined}
-                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-3.5 text-sm text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
+                className={`min-h-11 w-full rounded-lg border bg-surface py-2.5 pl-10 pr-3.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
                   errors.email
                     ? "border-danger focus:border-danger focus:ring-danger/20"
                     : "border-border focus:border-brand focus:ring-brand/15"
@@ -109,7 +109,7 @@ export function LoginForm() {
 
           <div className="flex flex-col gap-2">
             <label
-              className="block text-sm font-medium text-foreground"
+              className="block text-xs font-medium text-foreground sm:text-sm"
               htmlFor="password"
             >
               Password
@@ -117,7 +117,7 @@ export function LoginForm() {
             <div className="relative">
               <FiLock
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted sm:h-5 sm:w-5"
               />
               <input
                 autoComplete="current-password"
@@ -129,7 +129,7 @@ export function LoginForm() {
                 aria-describedby={
                   errors.password ? "password-error" : undefined
                 }
-                className={`w-full rounded-lg border bg-surface py-3.5 pl-10 pr-12 text-sm text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page ${
+                className={`min-h-11 w-full rounded-lg border bg-surface py-2.5 pl-10 pr-14 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:pr-16 sm:text-sm ${
                   errors.password
                     ? "border-danger focus:border-danger focus:ring-danger/20"
                     : "border-border focus:border-brand focus:ring-brand/15"
@@ -139,15 +139,18 @@ export function LoginForm() {
               <button
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-muted transition duration-150 ease-in-out hover:text-foreground focus:outline-none disabled:cursor-not-allowed"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted transition duration-150 ease-in-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed sm:right-2 sm:h-12 sm:w-12"
                 disabled={loggingIn}
                 onClick={() => setShowPassword((visible) => !visible)}
                 type="button"
               >
                 {showPassword ? (
-                  <FiEyeOff aria-hidden="true" className="h-4 w-4" />
+                  <FiEyeOff
+                    aria-hidden="true"
+                    className="h-4 w-4 sm:h-5 sm:w-5"
+                  />
                 ) : (
-                  <FiEye aria-hidden="true" className="h-4 w-4" />
+                  <FiEye aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
                 )}
               </button>
             </div>
@@ -159,17 +162,19 @@ export function LoginForm() {
           </div>
 
           <button
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3.5 text-sm font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-3 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:min-h-12 sm:px-4 sm:py-3 sm:text-sm"
             type="submit"
             disabled={loggingIn}
           >
             {loggingIn && (
               <span
                 aria-hidden="true"
-                className="h-4 w-4 animate-spin rounded-full border-2 border-on-brand/40 border-t-on-brand"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-on-brand/40 border-t-on-brand sm:h-5 sm:w-5"
               />
             )}
-            {!loggingIn && <FiLogIn aria-hidden="true" className="h-4 w-4" />}
+            {!loggingIn && (
+              <FiLogIn aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            )}
             {loggingIn ? "Signing in..." : "Sign in"}
           </button>
 
