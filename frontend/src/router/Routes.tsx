@@ -13,6 +13,7 @@ import { Layout } from "../shared/components/Layout";
 import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
 import { LoginPage } from "../user/auth/pages/LoginPage";
 import { RequireAuth } from "../user/auth/components/RequireAuth";
+import { RequireGuest } from "../user/auth/components/RequireGuest";
 import { UserAdminPage } from "../user/user/admin/pages/UserAdminPage";
 import { UserDetailPage } from "../user/user/admin/pages/UserDetailPage";
 import { ProfilePage } from "../user/user/profile/pages/ProfilePage";
@@ -22,7 +23,9 @@ import { PermissionsPage } from "../user/permission/pages/PermissionsPage";
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<LoginPage />} />
+      <Route element={<RequireGuest />}>
+        <Route path="/" element={<LoginPage />} />
+      </Route>
 
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>

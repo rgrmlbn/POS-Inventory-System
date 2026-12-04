@@ -83,7 +83,7 @@ export const AuthInterceptors = {
 
         if (!AuthService.getRefreshToken()) {
           AuthService.clearTokens();
-          window.location.assign("/login");
+          window.location.assign("/");
           return Promise.reject(error);
         }
 
@@ -94,7 +94,7 @@ export const AuthInterceptors = {
           return await axios(config);
         } catch (refreshError) {
           AuthService.clearTokens();
-          window.location.assign("/login");
+          window.location.assign("/");
           return Promise.reject(refreshError);
         }
       },
