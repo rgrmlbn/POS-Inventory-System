@@ -93,8 +93,13 @@ export const AuthInterceptors = {
           config.headers.set("Authorization", `Bearer ${response.accessToken}`);
           return await axios(config);
         } catch (refreshError) {
-          AuthService.clearTokens();
-          window.location.assign("/");
+          if (
+            axios.isAxiosError(refreshError) &&
+            refreshError.response?.status === 401
+          ) {
+            AuthService.clearTokens();
+            window.location.assign("/");
+          }
           return Promise.reject(refreshError);
         }
       },

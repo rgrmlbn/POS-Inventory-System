@@ -4,34 +4,19 @@ const highlights = [
   "Keep your team organized",
 ];
 
-const introSectionClassName =
-  "flex min-w-0 items-center justify-center bg-brand-soft px-5 pb-6 pt-16 sm:px-10 sm:py-10 lg:px-12 lg:py-12";
-const introContentClassName = "min-w-0 w-full max-w-md";
-const logoClassName =
-  "h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12";
-const introHeadingClassName =
-  "text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl";
-const highlightsClassName =
-  "mt-5 flex flex-col gap-2.5 sm:mt-8 sm:gap-4";
-const highlightClassName =
-  "flex items-start gap-3 text-sm leading-5 font-medium text-foreground sm:items-center sm:text-base sm:leading-6";
-const checkmarkClassName =
-  "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-brand sm:mt-0";
-const footerClassName = "mt-6 text-xs leading-5 text-muted sm:mt-12 sm:text-sm";
-
 export function LoginIntro() {
   return (
     <section
       aria-labelledby="intro-title"
-      className={introSectionClassName}
+      className="flex min-w-0 items-center justify-center bg-brand-soft px-5 pb-6 pt-16 sm:px-10 sm:py-10 lg:px-12 lg:py-12"
     >
-      <div className={introContentClassName}>
+      <div className="min-w-0 w-full max-w-md">
         <header className="mb-5 sm:mb-8">
           <div className="mb-6 flex items-center gap-3 sm:mb-12">
             <img
               alt=""
               aria-hidden="true"
-              className={logoClassName}
+              className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"
               src="/icon.png"
             />
             <div className="min-w-0">
@@ -48,16 +33,19 @@ export function LoginIntro() {
           </p>
           <h2
             id="intro-title"
-            className={introHeadingClassName}
+            className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl"
           >
             Everything you need to run your store.
           </h2>
         </header>
 
-        <ul className={highlightsClassName}>
+        <ul className="mt-5 flex flex-col gap-2.5 sm:mt-8 sm:gap-4">
           {highlights.map((highlight) => (
-            <li key={highlight} className={highlightClassName}>
-              <span className={checkmarkClassName}>
+            <li
+              key={highlight}
+              className="flex items-start gap-3 text-sm leading-5 font-medium text-foreground sm:items-center sm:text-base sm:leading-6"
+            >
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-brand sm:mt-0">
                 <svg
                   aria-hidden="true"
                   className="h-4 w-4"
@@ -78,7 +66,7 @@ export function LoginIntro() {
           ))}
         </ul>
 
-        <footer className={footerClassName}>
+        <footer className="mt-6 text-xs leading-5 text-muted sm:mt-12 sm:text-sm">
           A clearer view of your business, every day.
         </footer>
       </div>

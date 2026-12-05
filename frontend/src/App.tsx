@@ -3,12 +3,15 @@ import './App.css'
 import { AppRoutes } from "./router/Routes"
 import { ThemeToggle } from "./shared/theme/button/ThemeToggle"
 import { ThemeProvider } from "./shared/theme/context/ThemeProvider"
+import { AuthStartupGate } from "./user/auth/components/AuthStartupGate"
 
 function App() {
   return (
     <ThemeProvider>
       <ThemeToggle />
-      <AppRoutes />
+      <AuthStartupGate>
+        <AppRoutes />
+      </AuthStartupGate>
     </ThemeProvider>
   )
 }
