@@ -1,38 +1,23 @@
-// components/CategoryDeleteButton.tsx
-import { useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { useDeleteCategoryMutation } from "../hooks/delete/useDeleteCategoryMutation";
+import { FiTrash2 } from "react-icons/fi";
 
-export function CategoryDeleteButton({ id }: { id: number }) {
-  const { deleteCategory, deleting } = useDeleteCategoryMutation();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const navigate = useNavigate();
+interface CategoryDeleteButtonProps {
+  categoryName: string;
+  onDelete: () => void;
+}
 
-  function handleDelete() {
-    setErrorMessage(null); // clear the old error before trying again
-
-    deleteCategory(id, {
-      onSuccess: () => {
-        navigate("/categories");
-      },
-      onError: (error) => {
-        const message = axios.isAxiosError(error)
-          ? (error.response?.data?.message ?? "Failed to delete category.")
-          : "Failed to delete category.";
-
-        setErrorMessage(message);
-      },
-    });
-  }
-
+export function CategoryDeleteButton({
+  categoryName,
+  onDelete,
+}: CategoryDeleteButtonProps) {
   return (
-    <>
-      <button onClick={handleDelete} disabled={deleting}>
-        {deleting ? "Deleting..." : "Delete"}
-      </button>
-
-      {errorMessage && <p>{errorMessage}</p>}
-    </>
+    <button
+      aria-label={`Delete ${categoryName}`}
+      className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-danger/30 bg-surface px-3.5 py-2 text-sm font-medium text-danger transition hover:border-danger hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+      type="button"
+      title="Delete Category"
+      onClick={onDelete}
+    >
+      <FiTrash2 aria-hidden="true" className="h-4 w-4" />
+    </button>
   );
 }
