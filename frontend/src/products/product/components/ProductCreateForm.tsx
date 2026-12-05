@@ -59,7 +59,7 @@ export function ProductCreateForm({
   });
 
   function onSubmit(values: ProductCreateFormValues) {
-    clearErrors();
+    clearErrors("root.server");
 
     if (!selectedImage) {
       setError("root.server", {
@@ -116,7 +116,7 @@ export function ProductCreateForm({
 
   if (pendingProduct) {
     return (
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         <p className="text-sm leading-6 text-muted">
           Are you sure you want to add{" "}
           <strong className="break-words font-semibold text-foreground">

@@ -68,7 +68,7 @@ export function ProductEditForm({
   }, []);
 
   function onSubmit(values: ProductCreateFormValues) {
-    clearErrors();
+    clearErrors("root.server");
 
     if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
       setError("root.server", {
@@ -116,7 +116,7 @@ export function ProductEditForm({
 
   if (pendingProduct) {
     return (
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         <p className="text-sm leading-6 text-muted">
           Save changes to{" "}
           <strong className="break-words font-semibold text-foreground">

@@ -50,7 +50,7 @@ export function CategoryPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Categories
@@ -166,7 +166,7 @@ export function CategoryPage() {
             }
           }}
         >
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <p className="text-sm leading-6 text-muted">
               Are you sure you want to delete{" "}
               <strong className="break-words font-semibold text-foreground">
@@ -218,7 +218,7 @@ export function CategoryPage() {
 
       {successMessage && (
         <Modal title="Success" onClose={() => setSuccessMessage(null)}>
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <p
               className="flex items-center gap-3 text-sm leading-6 text-foreground"
               role="status"

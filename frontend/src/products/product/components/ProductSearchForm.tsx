@@ -6,10 +6,7 @@ interface ProductSearchFormProps {
   onClear: () => void;
 }
 
-export function ProductSearchForm({
-  onSearch,
-  onClear,
-}: ProductSearchFormProps) {
+export function ProductSearchForm({ onSearch, onClear }: ProductSearchFormProps) {
   const [productName, setProductName] = useState("");
 
   return (
@@ -23,7 +20,7 @@ export function ProductSearchForm({
     >
       <input
         aria-label="Search products by name"
-        type="search"
+        type="text"
         placeholder="Search by product name..."
         value={productName}
         onChange={(event) => setProductName(event.target.value)}

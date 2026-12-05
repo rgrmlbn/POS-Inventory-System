@@ -98,7 +98,7 @@ export function ProductDetailPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       <Link
         className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand transition hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         to="/products"
@@ -182,7 +182,6 @@ export function ProductDetailPage() {
       {isEditing && product && (
         <Modal
           title="Edit product"
-          size="wide"
           onClose={() => setIsEditing(false)}
         >
           <ProductEditForm
@@ -209,7 +208,7 @@ export function ProductDetailPage() {
             }
           }}
         >
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <p className="text-sm leading-6 text-muted">
               Are you sure you want to delete{" "}
               <strong className="break-words font-semibold text-foreground">
@@ -261,7 +260,7 @@ export function ProductDetailPage() {
 
       {successMessage && (
         <Modal title="Success" onClose={closeSuccessModal}>
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <p
               className="flex items-center gap-3 text-sm leading-6 text-foreground"
               role="status"

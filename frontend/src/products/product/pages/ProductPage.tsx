@@ -21,7 +21,7 @@ export function ProductPage() {
   );
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Products
@@ -91,7 +91,6 @@ export function ProductPage() {
       {isCreateModalOpen && (
         <Modal
           title="Add product"
-          size="wide"
           onClose={() => setIsCreateModalOpen(false)}
         >
           <ProductCreateForm
@@ -108,7 +107,7 @@ export function ProductPage() {
 
       {successMessage && (
         <Modal title="Success" onClose={() => setSuccessMessage(null)}>
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <p
               className="flex items-center gap-3 text-sm leading-6 text-foreground"
               role="status"

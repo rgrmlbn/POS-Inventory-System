@@ -47,11 +47,11 @@ public class ProductController {
 
     @GetMapping("/productName")
     public ResponseEntity<Page<ProductResponse>> getAllProductsByName(
-            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String productName,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return ResponseEntity.ok(productService.getAllProductsByProductName(search, page, size));
+        return ResponseEntity.ok(productService.getAllProductsByProductName(productName, page, size));
     }
 
     @GetMapping("/{id}")

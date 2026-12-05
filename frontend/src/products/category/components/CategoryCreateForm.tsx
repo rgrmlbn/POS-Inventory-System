@@ -11,6 +11,14 @@ interface CategoryCreateFormProps {
   onSuccess: (categoryName: string) => void;
 }
 
+function getInputClass(hasError: boolean) {
+  return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
+    hasError
+      ? "border-danger focus:border-danger focus:ring-danger/20"
+      : "border-border focus:border-brand focus:ring-brand/15"
+  }`;
+}
+
 export function CategoryCreateForm({
   onCancel,
   onSuccess,
@@ -61,7 +69,7 @@ export function CategoryCreateForm({
 
   if (pendingCategoryName !== null) {
     return (
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         <p className="text-sm leading-6 text-muted">
           Are you sure you want to add{" "}
           <strong className="break-words font-semibold text-foreground">
@@ -108,7 +116,7 @@ export function CategoryCreateForm({
           className="block text-xs font-medium text-foreground sm:text-sm"
           htmlFor="category-create-name"
         >
-          Category name
+          Category
         </label>
         <input
           id="category-create-name"
@@ -119,11 +127,7 @@ export function CategoryCreateForm({
           type="text"
           placeholder="Enter a category name"
           disabled={creating}
-          className={`min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
-            errors.categoryName
-              ? "border-danger focus:border-danger focus:ring-danger/20"
-              : "border-border focus:border-brand focus:ring-brand/15"
-          }`}
+          className={getInputClass(Boolean(errors.categoryName))}
           {...register("categoryName", {
             required: "Category name is required",
             validate: (value) =>

@@ -1,41 +1,168 @@
-// pages/ProductDetailPage.tsx
-import { useParams, Link } from "react-router-dom";
+import { FiArrowLeft } from "react-icons/fi";
+import { Link, useParams } from "react-router-dom";
 import { useSaleQuery } from "../hooks/get/useSaleQuery";
+
+interface SaleDetailItemProps {
+  label: string;
+  value: string | number;
+}
+
+function SaleDetailItem({ label, value }: SaleDetailItemProps) {
+  return (
+    <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
+      <dt className="text-xs font-medium text-muted sm:text-sm">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-semibold text-foreground sm:text-base">
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 export function SaleDetailPage() {
   const { id } = useParams();
   const { sale, loading, error } = useSaleQuery(Number(id));
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Failed to load sale.</p>;
-  if (!sale) return <p>Sale not found.</p>;
+  if (loading) {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+        Loading sale...
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p
+        className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
+        role="alert"
+      >
+        Failed to load sale.
+      </p>
+    );
+  }
+
+  if (!sale) {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+        Sale not found.
+      </p>
+    );
+  }
 
   return (
-    <div>
-      <Link to="/sales">← Back to sales</Link>
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <Link
+        className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand transition hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        to="/sales"
+      >
+        <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
+        Back to sales
+      </Link>
 
-      <h2>Receipt: {sale.receiptNumber}</h2>
-      <h3>Details:</h3>
-      <h4>Sub Total: {sale.subtotal}</h4>
-      <h4>Discount: {sale.discount === 0 ? "No Discount" : sale.discount}</h4>
-      <h4>Total Amount: {sale.totalAmount}</h4>
-      {<h4>Amount Paid By Buyer: {sale.amountPaid}</h4>}
-      {<h4>Changed Amount: {sale.changeAmount}</h4>}
-      <h4>Payment Method: {sale.paymentMethod}</h4>
-      <h4>Status: {sale.status}</h4>
-      {<h4>Created Date: {sale.createdAt}</h4>}
-      
-      <h2>Sale Items:</h2>
-      {sale.items.map((item) => (
-        <div key={item.productId}>
-          <h3>{item.productName}</h3>
-          <p>Quantity: {item.saleQuantity}</p>
-          <p>Unit Price: {item.unitPrice}</p>
-          <p>Line Total: {item.lineTotal}</p>
-        </div>
-      ))}
+      {sale && (
+        <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+          <div className="p-4 sm:p-6 lg:p-8">
+            <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-brand sm:text-sm">
+                  Sale details
+                </p>
+                <h1
+                  id="sale-details-title"
+                  className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                >
+                  Receipt: {sale.receiptNumber}
+                </h1>
+                <p className="mt-2 text-sm text-muted">Status: {sale.status}</p>
+              </div>
+            </header>
 
-      <h4></h4>
+            <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              <SaleDetailItem label="Subtotal" value={sale.subtotal} />
+              <SaleDetailItem
+                label="Discount"
+                value={sale.discount === 0 ? "No Discount" : sale.discount}
+              />
+              <SaleDetailItem label="Total amount" value={sale.totalAmount} />
+              <SaleDetailItem label="Amount paid" value={sale.amountPaid} />
+              <SaleDetailItem label="Change amount" value={sale.changeAmount} />
+              <SaleDetailItem
+                label="Payment method"
+                value={sale.paymentMethod}
+              />
+              <SaleDetailItem label="Created date" value={sale.createdAt} />
+            </dl>
+
+            <section
+              aria-labelledby="sale-items-title"
+              className="mt-6 border-t border-border pt-6"
+            >
+              <header>
+                <h2
+                  id="sale-items-title"
+                  className="text-lg font-semibold text-foreground"
+                >
+                  Sale items
+                </h2>
+              </header>
+
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
+                  <thead className="bg-page/70">
+                    <tr>
+                      <th
+                        className="w-64 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
+                        scope="col"
+                      >
+                        Product
+                      </th>
+                      <th
+                        className="w-32 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
+                        scope="col"
+                      >
+                        Quantity
+                      </th>
+                      <th
+                        className="w-32 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
+                        scope="col"
+                      >
+                        Unit price
+                      </th>
+                      <th
+                        className="w-32 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
+                        scope="col"
+                      >
+                        Line total
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sale.items.map((item) => (
+                      <tr
+                        className="border-t border-border transition hover:bg-page/70"
+                        key={item.productId}
+                      >
+                        <td className="break-words px-3 py-4 text-sm font-medium text-foreground sm:px-6">
+                          {item.productName}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-foreground sm:px-6">
+                          {item.saleQuantity}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-muted sm:px-6">
+                          {item.unitPrice}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-foreground sm:px-6">
+                          {item.lineTotal}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

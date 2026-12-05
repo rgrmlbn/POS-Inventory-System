@@ -23,7 +23,7 @@ export function CategorySearchForm({
     >
       <input
         aria-label="Search categories by name"
-        type="search"
+        type="text"
         placeholder="Search by category name..."
         value={categoryName}
         onChange={(event) => setCategoryName(event.target.value)}
