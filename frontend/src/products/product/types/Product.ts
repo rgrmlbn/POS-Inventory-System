@@ -30,16 +30,16 @@ export interface ProductCreateRequest {
   imagePublicId: string;
 }
 
-export type ProductCreateFormValues = Omit<
+export type ProductFormValues = Omit<
   ProductCreateRequest,
   "imageUrl" | "imagePublicId"
 >;
 
-export interface ProductCreateSubmission extends ProductCreateFormValues {
+export interface ProductCreateSubmission extends ProductFormValues {
   image: File;
 }
 
-export interface ProductUpdateSubmission extends Partial<ProductCreateFormValues> {
+export interface ProductUpdateSubmission extends Partial<ProductFormValues> {
   imageUrl?: string;
   imagePublicId?: string;
   image?: File;

@@ -1,75 +1,167 @@
 import axios from "axios";
+import { useState } from "react";
+import { FiLoader, FiSave } from "react-icons/fi";
 import { useForm } from "react-hook-form";
+import { ConfirmationStep } from "../../../../shared/components/ConfirmationStep";
 import { useUpdateProfileMutation } from "../hooks/patch/useUpdateProfileMutation";
-import type { User, UserUpdateRequest } from "../../types/User";
+import type { User, UserFormValues } from "../../types/User";
+
+function getInputClass(hasError: boolean) {
+  return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
+    hasError
+      ? "border-danger focus:border-danger focus:ring-danger/20"
+      : "border-border focus:border-brand focus:ring-brand/15"
+  }`;
+}
 
 export function ProfileEditForm({ user }: { user: User }) {
   const { updateProfile, updating } = useUpdateProfileMutation();
+  const [pendingProfile, setPendingProfile] =
+    useState<UserFormValues | null>(null);
   const {
     register,
     handleSubmit,
     setError,
+    clearErrors,
+    reset,
     formState: { errors },
-  } = useForm<UserUpdateRequest>({
+  } = useForm<UserFormValues>({
     defaultValues: { name: user.name, email: user.email },
   });
 
-  function onSubmit(values: UserUpdateRequest) {
-    updateProfile(
-      { name: values.name.trim(), email: values.email.trim() },
-      {
-        onError: (error) => {
-          const message = axios.isAxiosError(error)
-            ? (error.response?.data?.message ?? "Failed to update profile.")
-            : "Failed to update profile.";
-          setError("root.server", { type: "server", message });
-        },
+  function onSubmit(values: UserFormValues) {
+    clearErrors("root.server");
+    setPendingProfile({
+      name: values.name.trim(),
+      email: values.email.trim(),
+    });
+  }
+
+  function confirmUpdate() {
+    if (!pendingProfile) return;
+
+    updateProfile(pendingProfile, {
+      onSuccess: () => {
+        reset(pendingProfile);
+        setPendingProfile(null);
       },
+      onError: (error) => {
+        const message = axios.isAxiosError(error)
+          ? (error.response?.data?.message ?? "Failed to update profile.")
+          : "Failed to update profile.";
+        setError("root.server", { type: "server", message });
+        setPendingProfile(null);
+      },
+    });
+  }
+
+  if (pendingProfile) {
+    return (
+      <ConfirmationStep
+        isSubmitting={updating}
+        confirmLabel="Confirm update"
+        submittingLabel="Saving..."
+        onBack={() => setPendingProfile(null)}
+        onConfirm={confirmUpdate}
+      />
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div>
-        <label>
+    <form
+      className="flex w-full flex-col gap-4 sm:gap-5"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+    >
+      <div className="flex min-w-0 flex-col gap-2">
+        <label
+          className="block text-xs font-medium text-foreground sm:text-sm"
+          htmlFor={`profile-name-${user.id}`}
+        >
           Name
-          <input
-            type="text"
-            disabled={updating}
-            {...register("name", {
-              required: "Name is required",
-              validate: (value) =>
-                value.trim().length >= 5 ||
-                "Name must be at least 5 characters",
-              maxLength: { value: 50, message: "Maximum 50 characters" },
-            })}
-          />
         </label>
-        {errors.name && <p>{errors.name.message}</p>}
+        <input
+          id={`profile-name-${user.id}`}
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={
+            errors.name ? `profile-name-error-${user.id}` : undefined
+          }
+          type="text"
+          disabled={updating}
+          className={getInputClass(Boolean(errors.name))}
+          {...register("name", {
+            required: "Name is required",
+            validate: (value) =>
+              value.trim().length >= 5 || "Name must be at least 5 characters",
+            maxLength: { value: 50, message: "Maximum 50 characters" },
+          })}
+        />
+        {errors.name && (
+          <p
+            id={`profile-name-error-${user.id}`}
+            className="text-sm text-danger"
+          >
+            {errors.name.message}
+          </p>
+        )}
       </div>
 
-      <div>
-        <label>
+      <div className="flex min-w-0 flex-col gap-2">
+        <label
+          className="block text-xs font-medium text-foreground sm:text-sm"
+          htmlFor={`profile-email-${user.id}`}
+        >
           Email
-          <input
-            type="email"
-            disabled={updating}
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Provide a valid email address",
-              },
-            })}
-          />
         </label>
-        {errors.email && <p>{errors.email.message}</p>}
+        <input
+          id={`profile-email-${user.id}`}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={
+            errors.email ? `profile-email-error-${user.id}` : undefined
+          }
+          type="email"
+          disabled={updating}
+          className={getInputClass(Boolean(errors.email))}
+          {...register("email", {
+            required: "Email is required",
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: "Provide a valid email address",
+            },
+          })}
+        />
+        {errors.email && (
+          <p
+            id={`profile-email-error-${user.id}`}
+            className="text-sm text-danger"
+          >
+            {errors.email.message}
+          </p>
+        )}
       </div>
 
-      <button type="submit" disabled={updating}>
-        {updating ? "Saving..." : "Save profile"}
-      </button>
-      {errors.root?.server && <p>{errors.root.server.message}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <button
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+          type="submit"
+          disabled={updating}
+        >
+          {updating ? (
+            <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
+          ) : (
+            <FiSave aria-hidden="true" className="h-4 w-4" />
+          )}
+          {updating ? "Saving..." : "Save profile"}
+        </button>
+      </div>
+      {errors.root?.server && (
+        <p
+          className="rounded-lg border border-danger/20 bg-danger/5 px-3.5 py-3 text-sm text-danger"
+          role="alert"
+        >
+          {errors.root.server.message}
+        </p>
+      )}
     </form>
   );
 }

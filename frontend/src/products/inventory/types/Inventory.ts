@@ -13,6 +13,10 @@ export interface InventoryPage {
   totalPages: number;
 }
 
+export interface InventoryFormValues {
+  quantity: number;
+}
+
 export interface InventoryUpdateRequest {
   quantity: number;
 }

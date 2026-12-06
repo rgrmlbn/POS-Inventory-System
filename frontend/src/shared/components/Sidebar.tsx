@@ -25,6 +25,7 @@ const processMenus = [
 
 const settingsMenus = [
   { label: "Profile", path: "/profile", icon: FaUser },
+  { label: "Users", path: "/users", icon: FaUser },
   { label: "Roles", path: "/roles", icon: FaUserShield },
   { label: "Permissions", path: "/permissions", icon: FaTags },
 ];
@@ -43,8 +44,7 @@ interface MenuLinksProps {
 
 function isMenuActive(pathname: string, menus: MenuItem[]) {
   return menus.some(
-    (menu) =>
-      pathname === menu.path || pathname.startsWith(`${menu.path}/`),
+    (menu) => pathname === menu.path || pathname.startsWith(`${menu.path}/`),
   );
 }
 
@@ -56,17 +56,11 @@ function getLinkClass(
   return `flex items-center gap-3 rounded-lg ${
     compact ? "px-3 py-2 text-xs" : "px-3 py-2.5 text-sm"
   } font-medium transition duration-150 ease-in-out focus:outline-none ${
-    isActive
-      ? activeClass
-      : "text-muted hover:bg-page hover:text-foreground"
+    isActive ? activeClass : "text-muted hover:bg-page hover:text-foreground"
   }`;
 }
 
-function MenuLinks({
-  menus,
-  compact = false,
-  onNavigate,
-}: MenuLinksProps) {
+function MenuLinks({ menus, compact = false, onNavigate }: MenuLinksProps) {
   return (
     <ul className={`flex flex-col ${compact ? "gap-1" : "gap-2 pl-4"}`}>
       {menus.map((menu) => {

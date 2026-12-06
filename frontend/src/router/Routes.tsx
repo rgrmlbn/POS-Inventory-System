@@ -14,10 +14,11 @@ import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
 import { LoginPage } from "../user/auth/pages/LoginPage";
 import { RequireAuth } from "../user/auth/components/RequireAuth";
 import { RequireGuest } from "../user/auth/components/RequireGuest";
-import { UserAdminPage } from "../user/user/admin/pages/UserAdminPage";
+import { UserPage } from "../user/user/admin/pages/UserPage";
 import { UserDetailPage } from "../user/user/admin/pages/UserDetailPage";
 import { ProfilePage } from "../user/user/profile/pages/ProfilePage";
 import { RolesPage } from "../user/role/pages/RolesPage";
+import { RoleDetailPage } from "../user/role/pages/RoleDetailPage";
 import { PermissionsPage } from "../user/permission/pages/PermissionsPage";
 
 export function AppRoutes() {
@@ -30,10 +31,11 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/users" element={<UserAdminPage />} />
+          <Route path="/users" element={<UserPage />} />
           <Route path="/users/:id" element={<UserDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/roles" element={<RolesPage />} />
+          <Route path="/roles/:id" element={<RoleDetailPage />} />
           <Route path="/permissions" element={<PermissionsPage />} />
 
           <Route path="/products" element={<ProductPage />} />

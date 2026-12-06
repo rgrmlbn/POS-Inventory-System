@@ -3,6 +3,7 @@ package com.spring.backend.module.user.role.controller;
 import com.spring.backend.module.user.role.dto.request.CreateRoleRequest;
 import com.spring.backend.module.user.role.dto.request.SetRolePermissionsRequest;
 import com.spring.backend.module.user.role.dto.request.UpdateRoleRequest;
+import com.spring.backend.module.user.role.dto.response.RoleDetailedResponse;
 import com.spring.backend.module.user.role.dto.response.RoleResponse;
 import com.spring.backend.module.user.role.service.interfaces.RoleService;
 import jakarta.validation.Valid;
@@ -54,7 +55,7 @@ public class RoleController {
      */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_READ')")
-    public ResponseEntity<RoleResponse> getRoleById(
+    public ResponseEntity<RoleDetailedResponse> getRoleById(
             @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(roleService.getRoleById(id));
@@ -114,7 +115,7 @@ public class RoleController {
      */
     @PutMapping("/{id}/permissions")
     @PreAuthorize("hasAuthority('ROLE_UPDATE')")
-    public ResponseEntity<RoleResponse> setPermissions(
+    public ResponseEntity<RoleDetailedResponse> setPermissions(
             @PathVariable @Positive Long id,
             @RequestBody @Valid SetRolePermissionsRequest request) {
 

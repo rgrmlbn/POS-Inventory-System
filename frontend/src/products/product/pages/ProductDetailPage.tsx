@@ -52,7 +52,7 @@ export function ProductDetailPage() {
         setIsDeleteModalOpen(false);
         setDeleteError(null);
         setReturnToProducts(true);
-        setSuccessMessage(`"${product.productName}" was deleted successfully.`);
+        setSuccessMessage("Product deleted successfully.");
       },
       onError: (mutationError) => {
         const message = axios.isAxiosError(mutationError)
@@ -188,11 +188,9 @@ export function ProductDetailPage() {
             key={product.id}
             product={product}
             onCancel={() => setIsEditing(false)}
-            onSuccess={(updatedProductName) => {
+            onSuccess={() => {
               setIsEditing(false);
-              setSuccessMessage(
-                `"${updatedProductName}" was updated successfully.`,
-              );
+              setSuccessMessage("Product updated successfully.");
             }}
           />
         </Modal>

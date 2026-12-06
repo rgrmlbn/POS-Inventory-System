@@ -30,6 +30,18 @@ export interface SaleItemCreateRequest {
   quantity: number;
 }
 
+export interface SaleItemFormValues {
+  productId: number;
+  quantity: number;
+}
+
+export interface SaleFormValues {
+  items: SaleItemFormValues[];
+  discount?: number;
+  paymentMethod: "CASH" | "CARD" | "EWALLET";
+  amountPaid: number;
+}
+
 export interface SaleCreateRequest {
   items: SaleItemCreateRequest[];
   discount?: number;

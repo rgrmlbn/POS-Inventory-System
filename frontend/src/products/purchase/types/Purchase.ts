@@ -14,6 +14,14 @@ export interface PurchasePage {
   totalPages: number
 }
 
+export interface PurchaseFormValues {
+  productId: number
+  purchaseQuantity: number
+  unitCost: number
+  supplierName: string
+  note: string
+}
+
 export interface PurchaseCreateRequest {
   productId: number
   purchaseQuantity: number

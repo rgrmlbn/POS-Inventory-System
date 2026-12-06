@@ -8,6 +8,10 @@ export interface CategoryPage {
   totalPages: number;
 }
 
+export interface CategoryFormValues {
+  categoryName: string;
+}
+
 export interface CategoryCreateRequest {
   categoryName: string;
 }

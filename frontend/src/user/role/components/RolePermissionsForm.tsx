@@ -1,62 +1,158 @@
 import axios from "axios";
+import { useState } from "react";
+import { FiLoader, FiSave, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
+import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { useSetRolePermissionsMutation } from "../hooks/put/useSetRolePermissionsMutation";
 import type { Permission } from "../../permission/types/Permission";
-import type { Role, RolePermissionsRequest } from "../types/Role";
+import type {
+  RoleDetailedResponse,
+  RolePermissionsFormValues,
+} from "../types/Role";
 
 interface RolePermissionsFormProps {
-  role: Role;
+  role: RoleDetailedResponse;
   permissions: Permission[];
+  onCancel: () => void;
+  onSuccess: () => void;
 }
 
 export function RolePermissionsForm({
   role,
   permissions,
+  onCancel,
+  onSuccess,
 }: RolePermissionsFormProps) {
   const { setRolePermissions, updating } = useSetRolePermissionsMutation();
+  const [pendingPermissions, setPendingPermissions] =
+    useState<RolePermissionsFormValues | null>(null);
   const {
     register,
     handleSubmit,
+    clearErrors,
     setError,
     formState: { errors },
-  } = useForm<RolePermissionsRequest>({
+  } = useForm<RolePermissionsFormValues>({
     defaultValues: { permissions: role.permissions },
   });
 
-  function onSubmit(values: RolePermissionsRequest) {
+  function onSubmit(values: RolePermissionsFormValues) {
+    clearErrors("root.server");
+    setPendingPermissions(values);
+  }
+
+  function confirmUpdate() {
+    if (!pendingPermissions) return;
+
     setRolePermissions(
-      { id: role.id, request: values },
       {
+        id: role.id,
+        request: pendingPermissions,
+      },
+      {
+        onSuccess,
         onError: (error) => {
           const message = axios.isAxiosError(error)
             ? (error.response?.data?.message ??
               "Failed to update role permissions.")
             : "Failed to update role permissions.";
+
           setError("root.server", { type: "server", message });
+          setPendingPermissions(null);
         },
       },
     );
   }
 
+  if (pendingPermissions) {
+    return (
+      <ConfirmationStep
+        isSubmitting={updating}
+        confirmLabel="Confirm update"
+        submittingLabel="Saving..."
+        onBack={() => setPendingPermissions(null)}
+        onConfirm={confirmUpdate}
+      />
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <fieldset disabled={updating}>
-        <legend>Permissions for {role.name}</legend>
-        {permissions.map((permission) => (
-          <label key={permission.id}>
-            <input
-              type="checkbox"
-              value={permission.name}
-              {...register("permissions")}
-            />
-            {permission.name}
-          </label>
-        ))}
+    <form
+      className="flex w-full flex-col gap-4 sm:gap-5"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+    >
+      <fieldset
+        className="flex flex-col gap-3"
+        disabled={updating}
+        aria-describedby={
+          errors.root?.server ? `role-permissions-error-${role.id}` : undefined
+        }
+      >
+        <legend className="text-sm font-semibold text-foreground">
+          Permissions for {role.name}
+        </legend>
+        {permissions.length === 0 ? (
+          <p className="rounded-lg border border-border bg-page/50 px-4 py-3 text-sm text-muted">
+            No permissions are available.
+          </p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {permissions.map((permission) => {
+              const inputId = `role-${role.id}-permission-${permission.id}`;
+
+              return (
+                <label
+                  key={permission.id}
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-border bg-page/50 px-3.5 py-3 text-sm text-foreground transition hover:border-brand/50"
+                  htmlFor={inputId}
+                >
+                  <input
+                    id={inputId}
+                    className="h-4 w-4 shrink-0 accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    type="checkbox"
+                    value={permission.name}
+                    {...register("permissions")}
+                  />
+                  <span className="break-words">{permission.name}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </fieldset>
-      <button type="submit" disabled={updating}>
-        {updating ? "Saving..." : "Save permissions"}
-      </button>
-      {errors.root?.server && <p>{errors.root.server.message}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <button
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+          type="submit"
+          disabled={updating || permissions.length === 0}
+        >
+          {updating ? (
+            <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
+          ) : (
+            <FiSave aria-hidden="true" className="h-4 w-4" />
+          )}
+          {updating ? "Saving..." : "Review permissions"}
+        </button>
+        <button
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+          type="button"
+          disabled={updating}
+          onClick={onCancel}
+        >
+          <FiX aria-hidden="true" className="h-4 w-4" />
+          Cancel
+        </button>
+      </div>
+      {errors.root?.server && (
+        <p
+          id={`role-permissions-error-${role.id}`}
+          className="rounded-lg border border-danger/20 bg-danger/5 px-3.5 py-3 text-sm text-danger"
+          role="alert"
+        >
+          {errors.root.server.message}
+        </p>
+      )}
     </form>
   );
 }

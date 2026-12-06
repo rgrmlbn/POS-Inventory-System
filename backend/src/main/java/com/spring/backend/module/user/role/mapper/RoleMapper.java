@@ -2,6 +2,7 @@ package com.spring.backend.module.user.role.mapper;
 
 import com.spring.backend.module.user.permission.entity.PermissionEntity;
 import com.spring.backend.module.user.role.dto.request.CreateRoleRequest;
+import com.spring.backend.module.user.role.dto.response.RoleDetailedResponse;
 import com.spring.backend.module.user.role.dto.response.RoleResponse;
 import com.spring.backend.module.user.role.entity.RoleEntity;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,15 @@ public class RoleMapper {
 
     public RoleResponse toResponse(RoleEntity role) {
         return RoleResponse.builder()
+                .id(role.getId())
+                .name(role.getName())
+                .description(role.getDescription())
+
+                .build();
+    }
+
+    public RoleDetailedResponse toDetailedResponse(RoleEntity role) {
+        return RoleDetailedResponse.builder()
                 .id(role.getId())
                 .name(role.getName())
                 .description(role.getDescription())

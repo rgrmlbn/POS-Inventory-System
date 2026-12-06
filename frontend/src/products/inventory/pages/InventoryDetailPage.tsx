@@ -45,7 +45,7 @@ export function InventoryDetailPage() {
         className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
         role="alert"
       >
-        Failed to load inventory details.
+        Failed to load inventory.
       </p>
     );
   }
@@ -114,11 +114,9 @@ export function InventoryDetailPage() {
             key={inventory.id}
             inventory={inventory}
             onCancel={() => setIsEditing(false)}
-            onSuccess={(quantity) => {
+            onSuccess={() => {
               setIsEditing(false);
-              setSuccessMessage(
-                `Inventory for "${inventory.productName}" was updated to ${quantity}.`,
-              );
+              setSuccessMessage("Inventory updated successfully.");
             }}
           />
         </Modal>

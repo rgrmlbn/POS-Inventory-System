@@ -8,6 +8,7 @@ import com.spring.backend.module.user.permission.repository.PermissionRepository
 import com.spring.backend.module.user.role.dto.request.CreateRoleRequest;
 import com.spring.backend.module.user.role.dto.request.SetRolePermissionsRequest;
 import com.spring.backend.module.user.role.dto.request.UpdateRoleRequest;
+import com.spring.backend.module.user.role.dto.response.RoleDetailedResponse;
 import com.spring.backend.module.user.role.dto.response.RoleResponse;
 import com.spring.backend.module.user.role.entity.RoleEntity;
 import com.spring.backend.module.user.role.mapper.RoleMapper;
@@ -47,11 +48,11 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional(readOnly = true)
-    public RoleResponse getRoleById(Long id) {
+    public RoleDetailedResponse getRoleById(Long id) {
         RoleEntity role = roleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role"));
 
-        return roleMapper.toResponse(role);
+        return roleMapper.toDetailedResponse(role);
     }
 
     /**
@@ -112,7 +113,7 @@ public class RoleServiceImpl implements RoleService {
      */
     @Override
     @Transactional
-    public RoleResponse setPermissions(Long id, SetRolePermissionsRequest request) {
+    public RoleDetailedResponse setPermissions(Long id, SetRolePermissionsRequest request) {
         RoleEntity role = roleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role"));
 
@@ -126,7 +127,7 @@ public class RoleServiceImpl implements RoleService {
 
         role.setPermissions(new HashSet<>(found));
 
-        return roleMapper.toResponse(roleRepository.save(role));
+        return roleMapper.toDetailedResponse(roleRepository.save(role));
     }
 
     /**

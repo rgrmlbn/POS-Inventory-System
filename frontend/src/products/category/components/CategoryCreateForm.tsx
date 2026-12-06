@@ -1,14 +1,15 @@
 // components/CategoryCreateForm.tsx
 import axios from "axios";
 import { useState } from "react";
-import { FiArrowLeft, FiCheck, FiLoader, FiPlus, FiX } from "react-icons/fi";
+import { FiLoader, FiPlus, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
+import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { useCreateCategoryMutation } from "../hooks/post/useCreateCategoryMutation";
-import type { CategoryCreateRequest } from "../types/Category";
+import type { CategoryFormValues } from "../types/Category";
 
 interface CategoryCreateFormProps {
   onCancel: () => void;
-  onSuccess: (categoryName: string) => void;
+  onSuccess: () => void;
 }
 
 function getInputClass(hasError: boolean) {
@@ -24,9 +25,8 @@ export function CategoryCreateForm({
   onSuccess,
 }: CategoryCreateFormProps) {
   const { createCategory, creating } = useCreateCategoryMutation();
-  const [pendingCategoryName, setPendingCategoryName] = useState<string | null>(
-    null,
-  );
+  const [pendingCategory, setPendingCategory] =
+    useState<CategoryFormValues | null>(null);
 
   const {
     register,
@@ -35,73 +35,43 @@ export function CategoryCreateForm({
     clearErrors,
     setError,
     formState: { errors },
-  } = useForm<CategoryCreateRequest>({
+  } = useForm<CategoryFormValues>({
     defaultValues: { categoryName: "" },
   });
 
-  function onSubmit(values: CategoryCreateRequest) {
+  function onSubmit(values: CategoryFormValues) {
     clearErrors("root.server");
-    setPendingCategoryName(values.categoryName.trim());
+    setPendingCategory({ categoryName: values.categoryName.trim() });
   }
 
   function confirmCreate() {
-    if (pendingCategoryName === null) return;
+    if (!pendingCategory) return;
 
-    const categoryName = pendingCategoryName;
-    createCategory(
-      { categoryName },
-      {
-        onSuccess: () => {
-          reset();
-          onSuccess(categoryName);
-        },
-        onError: (error) => {
-          const message = axios.isAxiosError(error)
-            ? (error.response?.data?.message ?? "Failed to create category.")
-            : "Failed to create category.";
-
-          setError("root.server", { type: "server", message });
-          setPendingCategoryName(null);
-        },
+    createCategory(pendingCategory, {
+      onSuccess: () => {
+        reset();
+        onSuccess();
       },
-    );
+      onError: (error) => {
+        const message = axios.isAxiosError(error)
+          ? (error.response?.data?.message ?? "Failed to create category.")
+          : "Failed to create category.";
+
+        setError("root.server", { type: "server", message });
+        setPendingCategory(null);
+      },
+    });
   }
 
-  if (pendingCategoryName !== null) {
+  if (pendingCategory) {
     return (
-      <div className="flex flex-col gap-5">
-        <p className="text-sm leading-6 text-muted">
-          Are you sure you want to add{" "}
-          <strong className="break-words font-semibold text-foreground">
-            {pendingCategoryName}
-          </strong>
-          ?
-        </p>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-            type="button"
-            disabled={creating}
-            onClick={() => setPendingCategoryName(null)}
-          >
-            <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-            Back
-          </button>
-          <button
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-            type="button"
-            disabled={creating}
-            onClick={confirmCreate}
-          >
-            {creating ? (
-              <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
-            ) : (
-              <FiCheck aria-hidden="true" className="h-4 w-4" />
-            )}
-            {creating ? "Adding..." : "Confirm add"}
-          </button>
-        </div>
-      </div>
+      <ConfirmationStep
+        isSubmitting={creating}
+        confirmLabel="Confirm add"
+        submittingLabel="Adding..."
+        onBack={() => setPendingCategory(null)}
+        onConfirm={confirmCreate}
+      />
     );
   }
 

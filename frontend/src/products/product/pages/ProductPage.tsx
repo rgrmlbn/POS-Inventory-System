@@ -45,7 +45,7 @@ export function ProductPage() {
                 Manage products
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Add a product or find one by name.
+                Add a product or find one by product.
               </p>
             </div>
             <button
@@ -95,11 +95,9 @@ export function ProductPage() {
         >
           <ProductCreateForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSuccess={(createdProductName) => {
+            onSuccess={() => {
               setIsCreateModalOpen(false);
-              setSuccessMessage(
-                `"${createdProductName}" was created successfully.`,
-              );
+              setSuccessMessage("Product created successfully.");
             }}
           />
         </Modal>

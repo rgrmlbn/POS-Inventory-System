@@ -45,7 +45,7 @@ export function SalePage() {
                 Manage sales
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Create a sale or search sales by product name.
+                Create a sale or search sales by product.
               </p>
             </div>
             <button
@@ -96,11 +96,9 @@ export function SalePage() {
         >
           <SaleCreateForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSuccess={(sale) => {
+            onSuccess={() => {
               setIsCreateModalOpen(false);
-              setSuccessMessage(
-                `Sale "${sale.receiptNumber}" was created successfully.`,
-              );
+              setSuccessMessage("Sale created successfully.");
             }}
           />
         </Modal>

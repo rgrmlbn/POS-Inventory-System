@@ -11,6 +11,11 @@ export interface UserPage {
   totalPages: number;
 }
 
+export interface UserFormValues {
+  name: string;
+  email: string;
+}
+
 export interface UserUpdateRequest {
   name: string;
   email: string;

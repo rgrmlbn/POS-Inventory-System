@@ -45,7 +45,7 @@ export function PurchasePage() {
                 Manage purchases
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Add a purchase or find one by product name.
+                Add a purchase or find one by product.
               </p>
             </div>
             <button
@@ -72,11 +72,7 @@ export function PurchasePage() {
           />
         </div>
 
-        <PurchaseList
-          purchases={purchases}
-          loading={loading}
-          error={error}
-        />
+        <PurchaseList purchases={purchases} loading={loading} error={error} />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination
@@ -95,15 +91,14 @@ export function PurchasePage() {
       {isCreateModalOpen && (
         <Modal
           title="Add purchase"
+          size="wide"
           onClose={() => setIsCreateModalOpen(false)}
         >
           <PurchaseCreateForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSuccess={(purchase) => {
+            onSuccess={() => {
               setIsCreateModalOpen(false);
-              setSuccessMessage(
-                `Purchase of "${purchase.productName}" was created successfully.`,
-              );
+              setSuccessMessage("Purchase created successfully.");
             }}
           />
         </Modal>

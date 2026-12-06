@@ -40,7 +40,7 @@ export function InventoryPage() {
                 Manage inventory
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Find inventory by product name.
+                Find inventory by product.
               </p>
             </div>
           </div>

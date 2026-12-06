@@ -1,19 +1,20 @@
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
-import { FiArrowLeft, FiCheck, FiLoader, FiSave, FiX } from "react-icons/fi";
+import { FiLoader, FiSave, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
+import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { useCategoriesQuery } from "../../category/hooks/get/useCategoriesQuery";
 import { useUpdateProductMutation } from "../hooks/patch/useUpdateProductMutation";
-import type { Product, ProductCreateFormValues } from "../types/Product";
+import type { Product, ProductFormValues } from "../types/Product";
 
 interface ProductEditFormProps {
   product: Product;
   onCancel: () => void;
-  onSuccess: (productName: string) => void;
+  onSuccess: () => void;
 }
 
 const imageTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-type PendingProductUpdate = ProductCreateFormValues & { image?: File };
+type PendingProductUpdate = ProductFormValues & { image?: File };
 
 function getInputClass(hasError: boolean) {
   return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
@@ -47,7 +48,7 @@ export function ProductEditForm({
     setError,
     clearErrors,
     formState: { errors },
-  } = useForm<ProductCreateFormValues>({
+  } = useForm<ProductFormValues>({
     defaultValues: {
       productName: product.productName,
       sku: product.sku,
@@ -67,7 +68,7 @@ export function ProductEditForm({
     };
   }, []);
 
-  function onSubmit(values: ProductCreateFormValues) {
+  function onSubmit(values: ProductFormValues) {
     clearErrors("root.server");
 
     if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
@@ -101,7 +102,7 @@ export function ProductEditForm({
     updateProduct(
       { id: product.id, request: pendingProduct },
       {
-        onSuccess: () => onSuccess(pendingProduct.productName),
+        onSuccess,
         onError: (error) => {
           const message = axios.isAxiosError(error)
             ? (error.response?.data?.message ?? "Failed to update product.")
@@ -116,44 +117,13 @@ export function ProductEditForm({
 
   if (pendingProduct) {
     return (
-      <div className="flex flex-col gap-5">
-        <p className="text-sm leading-6 text-muted">
-          Save changes to{" "}
-          <strong className="break-words font-semibold text-foreground">
-            {product.productName}
-          </strong>
-          ?
-        </p>
-        <p className="break-words text-xs text-muted sm:text-sm">
-          {pendingProduct.image
-            ? `New image: ${pendingProduct.image.name}`
-            : "The current image will be kept."}
-        </p>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-            type="button"
-            disabled={updating}
-            onClick={() => setPendingProduct(null)}
-          >
-            <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-            Back
-          </button>
-          <button
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-            type="button"
-            disabled={updating}
-            onClick={confirmUpdate}
-          >
-            {updating ? (
-              <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
-            ) : (
-              <FiCheck aria-hidden="true" className="h-4 w-4" />
-            )}
-            {updating ? "Saving..." : "Confirm update"}
-          </button>
-        </div>
-      </div>
+      <ConfirmationStep
+        isSubmitting={updating}
+        confirmLabel="Confirm update"
+        submittingLabel="Saving..."
+        onBack={() => setPendingProduct(null)}
+        onConfirm={confirmUpdate}
+      />
     );
   }
 

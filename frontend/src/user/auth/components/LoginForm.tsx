@@ -4,7 +4,7 @@ import { FiEye, FiEyeOff, FiLock, FiLogIn, FiMail } from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../hooks/post/useLoginMutation";
-import type { LoginRequest } from "../types/Auth";
+import type { LoginFormValues } from "../types/Auth";
 
 export function LoginForm() {
   const { login, loggingIn } = useLoginMutation();
@@ -16,14 +16,14 @@ export function LoginForm() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<LoginRequest>({
+  } = useForm<LoginFormValues>({
     defaultValues: {
       email: "",
       password: "",
     },
   });
 
-  function onSubmit(values: LoginRequest) {
+  function onSubmit(values: LoginFormValues) {
     login(
       { ...values, email: values.email.trim() },
       {

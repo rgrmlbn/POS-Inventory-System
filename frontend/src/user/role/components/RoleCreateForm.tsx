@@ -1,78 +1,172 @@
 import axios from "axios";
+import { useState } from "react";
+import { FiLoader, FiPlus, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
+import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { useCreateRoleMutation } from "../hooks/post/useCreateRoleMutation";
-import type { RoleCreateRequest } from "../types/Role";
+import type { RoleFormValues } from "../types/Role";
 
-export function RoleCreateForm() {
+interface RoleCreateFormProps {
+  onCancel: () => void;
+  onSuccess: () => void;
+}
+
+function getInputClass(hasError: boolean) {
+  return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
+    hasError
+      ? "border-danger focus:border-danger focus:ring-danger/20"
+      : "border-border focus:border-brand focus:ring-brand/15"
+  }`;
+}
+
+export function RoleCreateForm({ onCancel, onSuccess }: RoleCreateFormProps) {
   const { createRole, creating } = useCreateRoleMutation();
+  const [pendingRole, setPendingRole] = useState<RoleFormValues | null>(null);
   const {
     register,
     handleSubmit,
     reset,
+    clearErrors,
     setError,
     formState: { errors },
-  } = useForm<RoleCreateRequest>({
+  } = useForm<RoleFormValues>({
     defaultValues: { name: "", description: "" },
   });
 
-  function onSubmit(values: RoleCreateRequest) {
-    createRole(
-      {
-        name: values.name.trim(),
-        description: values.description.trim(),
+  function onSubmit(values: RoleFormValues) {
+    clearErrors("root.server");
+    setPendingRole({
+      name: values.name.trim(),
+      description: values.description.trim(),
+    });
+  }
+
+  function confirmCreate() {
+    if (!pendingRole) return;
+
+    createRole(pendingRole, {
+      onSuccess: () => {
+        reset();
+        onSuccess();
       },
-      {
-        onSuccess: () => reset(),
-        onError: (error) => {
-          const message = axios.isAxiosError(error)
-            ? (error.response?.data?.message ?? "Failed to create role.")
-            : "Failed to create role.";
-          setError("root.server", { type: "server", message });
-        },
+      onError: (error) => {
+        const message = axios.isAxiosError(error)
+          ? (error.response?.data?.message ?? "Failed to create role.")
+          : "Failed to create role.";
+        setError("root.server", { type: "server", message });
+        setPendingRole(null);
       },
+    });
+  }
+
+  if (pendingRole) {
+    return (
+      <ConfirmationStep
+        isSubmitting={creating}
+        confirmLabel="Confirm add"
+        submittingLabel="Adding..."
+        onBack={() => setPendingRole(null)}
+        onConfirm={confirmCreate}
+      />
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div>
-        <label>
-          Role name
-          <input
-            type="text"
-            disabled={creating}
-            {...register("name", {
-              required: "Role name is required",
-              minLength: { value: 2, message: "Minimum 2 characters" },
-              maxLength: { value: 50, message: "Maximum 50 characters" },
-              pattern: {
-                value: /^[A-Za-z][A-Za-z0-9_ ]*$/,
-                message:
-                  "Start with a letter; use only letters, numbers, spaces, and underscores",
-              },
-            })}
-          />
+    <form
+      className="flex w-full flex-col gap-4 sm:gap-5"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+    >
+      <div className="flex min-w-0 flex-col gap-2">
+        <label
+          className="block text-xs font-medium text-foreground sm:text-sm"
+          htmlFor="role-create-name"
+        >
+          Role
         </label>
-        {errors.name && <p>{errors.name.message}</p>}
+        <input
+          id="role-create-name"
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? "role-create-name-error" : undefined}
+          type="text"
+          disabled={creating}
+          className={getInputClass(Boolean(errors.name))}
+          {...register("name", {
+            required: "Role name is required",
+            minLength: { value: 2, message: "Minimum 2 characters" },
+            maxLength: { value: 50, message: "Maximum 50 characters" },
+            pattern: {
+              value: /^[A-Za-z][A-Za-z0-9_ ]*$/,
+              message:
+                "Start with a letter; use only letters, numbers, spaces, and underscores",
+            },
+          })}
+        />
+        {errors.name && (
+          <p id="role-create-name-error" className="text-sm text-danger">
+            {errors.name.message}
+          </p>
+        )}
       </div>
 
-      <div>
-        <label>
+      <div className="flex min-w-0 flex-col gap-2">
+        <label
+          className="block text-xs font-medium text-foreground sm:text-sm"
+          htmlFor="role-create-description"
+        >
           Description
-          <textarea
-            disabled={creating}
-            {...register("description", {
-              maxLength: { value: 255, message: "Maximum 255 characters" },
-            })}
-          />
         </label>
-        {errors.description && <p>{errors.description.message}</p>}
+        <textarea
+          id="role-create-description"
+          aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description ? "role-create-description-error" : undefined
+          }
+          disabled={creating}
+          className={`${getInputClass(Boolean(errors.description))} min-h-24 resize-y`}
+          {...register("description", {
+            maxLength: { value: 255, message: "Maximum 255 characters" },
+          })}
+        />
+        {errors.description && (
+          <p id="role-create-description-error" className="text-sm text-danger">
+            {errors.description.message}
+          </p>
+        )}
       </div>
 
-      <button type="submit" disabled={creating}>
-        {creating ? "Adding..." : "Add role"}
-      </button>
-      {errors.root?.server && <p>{errors.root.server.message}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <button
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+          type="submit"
+          disabled={creating}
+        >
+          {creating ? (
+            <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
+          ) : (
+            <FiPlus aria-hidden="true" className="h-4 w-4" />
+          )}
+          {creating ? "Adding..." : "Review role"}
+        </button>
+        <button
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+          type="button"
+          disabled={creating}
+          onClick={onCancel}
+        >
+          <FiX aria-hidden="true" className="h-4 w-4" />
+          Cancel
+        </button>
+      </div>
+
+      {errors.root?.server && (
+        <p
+          className="rounded-lg border border-danger/20 bg-danger/5 px-3.5 py-3 text-sm text-danger"
+          role="alert"
+        >
+          {errors.root.server.message}
+        </p>
+      )}
     </form>
   );
 }

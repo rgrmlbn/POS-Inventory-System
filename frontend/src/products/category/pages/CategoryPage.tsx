@@ -31,12 +31,12 @@ export function CategoryPage() {
   function confirmDelete() {
     if (!deleteTarget) return;
 
-    const { id, categoryName: deletedCategoryName } = deleteTarget;
+    const { id } = deleteTarget;
     deleteCategory(id, {
       onSuccess: () => {
         setDeleteTarget(null);
         setDeleteError(null);
-        setSuccessMessage(`"${deletedCategoryName}" was deleted successfully.`);
+        setSuccessMessage("Category deleted successfully.");
       },
       onError: (mutationError) => {
         const message = axios.isAxiosError(mutationError)
@@ -74,7 +74,7 @@ export function CategoryPage() {
                 Manage categories
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Add a category or find one by name.
+                Add a category or find one by category.
               </p>
             </div>
             <button
@@ -130,11 +130,9 @@ export function CategoryPage() {
         <Modal title="Add category" onClose={() => setIsCreateModalOpen(false)}>
           <CategoryCreateForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSuccess={(createdCategoryName) => {
+            onSuccess={() => {
               setIsCreateModalOpen(false);
-              setSuccessMessage(
-                `"${createdCategoryName}" was created successfully.`,
-              );
+              setSuccessMessage("Category created successfully.");
             }}
           />
         </Modal>
@@ -146,11 +144,9 @@ export function CategoryPage() {
             key={editingCategory.id}
             category={editingCategory}
             onCancel={() => setEditingCategory(null)}
-            onSuccess={(updatedCategoryName) => {
+            onSuccess={() => {
               setEditingCategory(null);
-              setSuccessMessage(
-                `"${updatedCategoryName}" was updated successfully.`,
-              );
+              setSuccessMessage("Category updated successfully.");
             }}
           />
         </Modal>

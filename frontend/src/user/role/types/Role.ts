@@ -2,7 +2,15 @@ export interface Role {
   id: number;
   name: string;
   description: string | null;
+}
+
+export interface RoleDetailedResponse extends Role {
   permissions: string[];
+}
+
+export interface RoleFormValues {
+  name: string;
+  description: string;
 }
 
 export interface RoleCreateRequest {
@@ -10,9 +18,10 @@ export interface RoleCreateRequest {
   description: string;
 }
 
-export interface RoleUpdateRequest {
-  name: string;
-  description: string;
+export type RoleUpdateRequest = Partial<RoleCreateRequest>;
+
+export interface RolePermissionsFormValues {
+  permissions: string[];
 }
 
 export interface RolePermissionsRequest {
