@@ -3,10 +3,12 @@ package com.spring.backend.module.user.permission.controller;
 import com.spring.backend.module.user.permission.dto.response.PermissionResponse;
 import com.spring.backend.module.user.permission.service.interfaces.PermissionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -37,5 +39,15 @@ public class PermissionController {
     @PreAuthorize("hasAuthority('ROLE_READ')")
     public ResponseEntity<List<PermissionResponse>> getAllPermissions() {
         return ResponseEntity.ok(permissionService.getAllPermissions());
+    }
+
+    @GetMapping("/permissionName")
+    @PreAuthorize("hasAuthority('ROLE_READ')")
+    public ResponseEntity<Page<PermissionResponse>> getAllPermissionsByPermissionName(
+            @RequestParam(required = false) String permissionName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return ResponseEntity.ok(permissionService.getAllPermissionsByPermissionName(permissionName, page, size));
     }
 }

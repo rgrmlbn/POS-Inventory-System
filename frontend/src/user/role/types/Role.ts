@@ -4,7 +4,7 @@ export interface Role {
   description: string | null;
 }
 
-export interface RoleDetailedResponse extends Role {
+export interface RoleDetailed extends Role {
   permissions: string[];
 }
 

@@ -4,10 +4,12 @@ import { FiLoader, FiSave, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import { ConfirmationStep } from "../../../../shared/components/ConfirmationStep";
 import { useRolesQuery } from "../../../role/hooks/get/useRolesQuery";
-import type { Role } from "../../../role/types/Role";
 import { useAssignUserRolesMutation } from "../hooks/put/useAssignUserRolesMutation";
 import type { User } from "../../types/User";
-import type { UserRoleAssignmentRequest, UserRoleFormValues } from "../types/UserRole";
+import type {
+  UserRoleAssignmentRequest,
+  UserRoleFormValues,
+} from "../types/UserRole";
 
 interface UserRoleAssignmentFormProps {
   user: User;
@@ -15,14 +17,64 @@ interface UserRoleAssignmentFormProps {
   onSuccess: () => void;
 }
 
-
-
 export function UserRoleAssignmentForm({
   user,
   onCancel,
   onSuccess,
 }: UserRoleAssignmentFormProps) {
+  const { assignRoles, assigning } = useAssignUserRolesMutation();
   const { roles, loading, error } = useRolesQuery();
+  const [pendingRoles, setPendingRoles] =
+    useState<UserRoleAssignmentRequest | null>(null);
+    
+  const {
+    register,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<UserRoleFormValues>({
+    defaultValues: { roleNames: user.roles },
+  });
+
+  function onSubmit(values: UserRoleFormValues) {
+    clearErrors("root.server");
+    setPendingRoles({
+      roleIds: roles
+        .filter((role) => (values.roleNames ?? []).includes(role.name))
+        .map((role) => role.id),
+    });
+  }
+
+  function confirmAssignment() {
+    if (!pendingRoles) return;
+
+    assignRoles(
+      { id: user.id, request: pendingRoles },
+      {
+        onSuccess,
+        onError: (error) => {
+          const message = axios.isAxiosError(error)
+            ? (error.response?.data?.message ?? "Failed to assign roles.")
+            : "Failed to assign roles.";
+          setError("root.server", { type: "server", message });
+          setPendingRoles(null);
+        },
+      },
+    );
+  }
+
+  if (pendingRoles) {
+    return (
+      <ConfirmationStep
+        isSubmitting={assigning}
+        confirmLabel="Confirm update"
+        submittingLabel="Saving..."
+        onBack={() => setPendingRoles(null)}
+        onConfirm={confirmAssignment}
+      />
+    );
+  }
 
   if (loading) {
     return (
@@ -68,76 +120,6 @@ export function UserRoleAssignmentForm({
   }
 
   return (
-    <UserRoleSelectionForm
-      user={user}
-      roles={roles}
-      onCancel={onCancel}
-      onSuccess={onSuccess}
-    />
-  );
-}
-
-function UserRoleSelectionForm({
-  user,
-  roles,
-  onCancel,
-  onSuccess,
-}: UserRoleAssignmentFormProps & { roles: Role[] }) {
-  const { assignRoles, assigning } = useAssignUserRolesMutation();
-  const [pendingRoles, setPendingRoles] =
-    useState<UserRoleAssignmentRequest | null>(null);
-  const {
-    register,
-    handleSubmit,
-    setError,
-    clearErrors,
-    formState: { errors },
-  } = useForm<UserRoleFormValues>({
-    defaultValues: {
-      roleIds: roles
-        .filter((role) => user.roles.includes(role.name))
-        .map((role) => String(role.id)),
-    },
-  });
-
-  function onSubmit(values: UserRoleFormValues) {
-    clearErrors("root.server");
-    setPendingRoles({
-      roleIds: (values.roleIds ?? []).map(Number),
-    });
-  }
-
-  function confirmAssignment() {
-    if (!pendingRoles) return;
-
-    assignRoles(
-      { id: user.id, request: pendingRoles },
-      {
-        onSuccess,
-        onError: (error) => {
-          const message = axios.isAxiosError(error)
-            ? (error.response?.data?.message ?? "Failed to assign roles.")
-            : "Failed to assign roles.";
-          setError("root.server", { type: "server", message });
-          setPendingRoles(null);
-        },
-      },
-    );
-  }
-
-  if (pendingRoles) {
-    return (
-      <ConfirmationStep
-        isSubmitting={assigning}
-        confirmLabel="Confirm update"
-        submittingLabel="Saving..."
-        onBack={() => setPendingRoles(null)}
-        onConfirm={confirmAssignment}
-      />
-    );
-  }
-
-  return (
     <form
       className="flex w-full flex-col gap-4 sm:gap-5"
       onSubmit={handleSubmit(onSubmit)}
@@ -177,8 +159,8 @@ function UserRoleSelectionForm({
                     id={inputId}
                     className="h-4 w-4 shrink-0 accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     type="checkbox"
-                    value={role.id}
-                    {...register("roleIds")}
+                    value={role.name}
+                    {...register("roleNames")}
                   />
                   <span className="break-words">{role.name}</span>
                 </label>

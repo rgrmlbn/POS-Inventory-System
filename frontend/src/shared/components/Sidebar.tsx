@@ -100,7 +100,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="border-border bg-surface lg:h-screen lg:border-r">
+    <aside className="border-border bg-surface lg:border-r">
       <div className="flex items-center gap-3 border-b border-border px-4 py-4 lg:hidden">
         <img
           alt=""

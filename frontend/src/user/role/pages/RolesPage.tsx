@@ -1,14 +1,25 @@
 import { useState } from "react";
 import { FiCheck, FiPlus } from "react-icons/fi";
 import { Modal } from "../../../shared/components/Modal";
+import { Pagination } from "../../../shared/components/Pagination";
 import { RoleCreateForm } from "../components/RoleCreateForm";
 import { RoleList } from "../components/RoleList";
+import { RoleSearchForm } from "../components/RoleSearchForm";
 import { useRolesQuery } from "../hooks/get/useRolesQuery";
 
 export function RolesPage() {
-  const { roles, loading, error } = useRolesQuery();
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [roleName, setRoleName] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const { roles, loading, error } = useRolesQuery();
+
+  const filteredRoles = roles.filter((role) =>
+    role.name.toLowerCase().includes(roleName.toLowerCase()),
+  );
+  const totalPages = Math.ceil(filteredRoles.length / size);
+  const paginatedRoles = filteredRoles.slice(page * size, (page + 1) * size);
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -35,7 +46,7 @@ export function RolesPage() {
                 Manage roles
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Add a role or view its details.
+                Add a role or find one by name.
               </p>
             </div>
             <button
@@ -49,7 +60,33 @@ export function RolesPage() {
           </div>
         </div>
 
-        <RoleList roles={roles} loading={loading} error={error} />
+        <div className="border-b border-border px-4 py-4 sm:px-6">
+          <RoleSearchForm
+            onSearch={(name) => {
+              setRoleName(name);
+              setPage(0);
+            }}
+            onClear={() => {
+              setRoleName("");
+              setPage(0);
+            }}
+          />
+        </div>
+
+        <RoleList roles={paginatedRoles} loading={loading} error={error} />
+
+        <div className="border-t border-border px-4 py-4 sm:px-6">
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            size={size}
+            onPageChange={setPage}
+            onSizeChange={(nextSize) => {
+              setSize(nextSize);
+              setPage(0);
+            }}
+          />
+        </div>
       </section>
 
       {isCreateModalOpen && (

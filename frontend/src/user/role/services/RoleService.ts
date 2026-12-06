@@ -2,7 +2,7 @@ import axios from "axios";
 import type {
   Role,
   RoleCreateRequest,
-  RoleDetailedResponse,
+  RoleDetailed,
   RolePermissionsRequest,
   RoleUpdateRequest,
 } from "../types/Role";
@@ -17,7 +17,7 @@ export const RoleService = {
   },
 
   async getRoleById(id: number) {
-    const response = await axios.get<RoleDetailedResponse>(
+    const response = await axios.get<RoleDetailed>(
       BASE_URL + "/api/v1/roles/" + id,
     );
     return response.data;
@@ -43,7 +43,7 @@ export const RoleService = {
 
   // -> PUT ENDPOINTS
   async setRolePermissions(id: number, request: RolePermissionsRequest) {
-    const response = await axios.put<RoleDetailedResponse>(
+    const response = await axios.put<RoleDetailed>(
       BASE_URL + "/api/v1/roles/" + id + "/permissions",
       request,
     );

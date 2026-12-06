@@ -127,9 +127,6 @@ export function UserDetailPage() {
                 <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {user.name}
                 </h1>
-                <p className="mt-2 break-words text-sm text-muted">
-                  {user.email}
-                </p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                 <button
@@ -146,7 +143,7 @@ export function UserDetailPage() {
                   onClick={() => setIsEditing(true)}
                 >
                   <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                  Edit
+                  Edit user
                 </button>
                 <UserDeleteButton
                   name={user.name}
@@ -163,6 +160,7 @@ export function UserDetailPage() {
                 label="Roles"
                 value={user.roles.length > 0 ? user.roles.join(", ") : "None"}
               />
+              <UserDetailItem label="Email" value={user.email} />
               <UserDetailItem
                 label="Permissions"
                 value={

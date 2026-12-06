@@ -1,0 +1,26 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { PermissionService } from "../../services/PermissionService";
+
+export function usePermissionsPageQuery(
+  permissionName: string,
+  page: number,
+  size: number,
+) {
+  const query = useQuery({
+    queryKey: ["permissions", permissionName, page, size],
+    queryFn: () =>
+      PermissionService.getAllPermissionsByPermissionName(
+        permissionName,
+        page,
+        size,
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+  return {
+    permissions: query.data?.content ?? [],
+    totalPages: query.data?.totalPages ?? 0,
+    loading: query.isLoading,
+    error: query.error,
+  };
+}

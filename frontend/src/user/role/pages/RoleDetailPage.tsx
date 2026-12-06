@@ -10,30 +10,41 @@ import {
   FiX,
 } from "react-icons/fi";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Modal } from "../../../shared/components/Modal";
-import { usePermissionsQuery } from "../../permission/hooks/get/usePermissionsQuery";
 import { RoleDeleteButton } from "../button/RoleDeleteButton";
 import { RoleEditForm } from "../components/RoleEditForm";
 import { RolePermissionsForm } from "../components/RolePermissionsForm";
-import { useDeleteRoleMutation } from "../hooks/delete/useDeleteRoleMutation";
+import { Modal } from "../../../shared/components/Modal";
 import { useRoleQuery } from "../hooks/get/useRoleQuery";
+import { useDeleteRoleMutation } from "../hooks/delete/useDeleteRoleMutation";
+
+interface RoleDetailItemProps {
+  label: string;
+  value: string | number;
+}
+
+function RoleDetailItem({ label, value }: RoleDetailItemProps) {
+  return (
+    <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
+      <dt className="text-xs font-medium text-muted sm:text-sm">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-semibold text-foreground sm:text-base">
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 export function RoleDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const roleId = Number(id);
+  const { role, loading, error } = useRoleQuery(roleId);
+  const { deleteRole, deleting } = useDeleteRoleMutation();
   const [isEditingRole, setIsEditingRole] = useState(false);
   const [isSettingPermissions, setIsSettingPermissions] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [returnToRoles, setReturnToRoles] = useState(false);
-  const { role, loading, error } = useRoleQuery(Number(id));
-  const { deleteRole, deleting } = useDeleteRoleMutation();
-  const {
-    permissions,
-    loading: permissionsLoading,
-    error: permissionsError,
-  } = usePermissionsQuery(isSettingPermissions && Boolean(role));
 
   function confirmDelete() {
     if (!role) return;
@@ -49,6 +60,7 @@ export function RoleDetailPage() {
         const message = axios.isAxiosError(mutationError)
           ? (mutationError.response?.data?.message ?? "Failed to delete role.")
           : "Failed to delete role.";
+
         setDeleteError(message);
       },
     });
@@ -57,6 +69,14 @@ export function RoleDetailPage() {
   function closeSuccessModal() {
     setSuccessMessage(null);
     if (returnToRoles) navigate("/roles");
+  }
+
+  if (!Number.isInteger(roleId) || roleId <= 0) {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+        Role not found.
+      </p>
+    );
   }
 
   if (loading && !successMessage) {
@@ -73,7 +93,7 @@ export function RoleDetailPage() {
         className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
         role="alert"
       >
-        Failed to load role details.
+        Failed to load role.
       </p>
     );
   }
@@ -104,25 +124,11 @@ export function RoleDetailPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand sm:text-sm">
                   Role details
                 </p>
-                <h1
-                  id="role-details-title"
-                  className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-                >
+                <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {role.name}
                 </h1>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-                <button
-                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                  type="button"
-                  onClick={() => {
-                    setIsSettingPermissions(false);
-                    setIsEditingRole(true);
-                  }}
-                >
-                  <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                  Edit role
-                </button>
                 <button
                   className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
                   type="button"
@@ -134,6 +140,18 @@ export function RoleDetailPage() {
                   <FiShield aria-hidden="true" className="h-4 w-4" />
                   Set permissions
                 </button>
+                <button
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                  type="button"
+                  onClick={() => {
+                    setIsSettingPermissions(false);
+                    setIsEditingRole(true);
+                  }}
+                >
+                  <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                  Edit role
+                </button>
+
                 <RoleDeleteButton
                   roleName={role.name}
                   onDelete={() => {
@@ -145,47 +163,25 @@ export function RoleDetailPage() {
             </header>
 
             <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-              <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
-                <dt className="text-xs font-medium text-muted sm:text-sm">
-                  Description
-                </dt>
-                <dd className="mt-1 break-words text-sm font-semibold text-foreground sm:text-base">
-                  {role.description || "No description"}
-                </dd>
-              </div>
-              <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
-                <dt className="text-xs font-medium text-muted sm:text-sm">
-                  Permissions
-                </dt>
-                <dd className="mt-2">
-                  {role.permissions.length === 0 ? (
-                    <span className="text-sm font-medium text-foreground">
-                      None
-                    </span>
-                  ) : (
-                    <ul className="flex flex-wrap gap-2">
-                      {role.permissions.map((permission) => (
-                        <li
-                          key={permission}
-                          className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground"
-                        >
-                          {permission}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </dd>
-              </div>
+              <RoleDetailItem
+                label="Description"
+                value={role.description || "No description"}
+              />
+              <RoleDetailItem
+                label="Permissions"
+                value={
+                  role.permissions.length > 0
+                    ? role.permissions.join(", ")
+                    : "None"
+                }
+              />
             </dl>
           </div>
         </section>
       )}
 
       {isEditingRole && role && (
-        <Modal
-          title={`Edit ${role.name}`}
-          onClose={() => setIsEditingRole(false)}
-        >
+        <Modal title="Edit role" onClose={() => setIsEditingRole(false)}>
           <RoleEditForm
             key={role.id}
             role={role}
@@ -200,37 +196,18 @@ export function RoleDetailPage() {
 
       {isSettingPermissions && role && (
         <Modal
-          title={`Set permissions for ${role.name}`}
+          title="Set role permissions"
           onClose={() => setIsSettingPermissions(false)}
         >
-          {permissionsLoading && (
-            <p
-              className="rounded-lg border border-border bg-page/50 px-4 py-6 text-center text-sm text-muted"
-              role="status"
-            >
-              Loading permissions...
-            </p>
-          )}
-          {!permissionsLoading && permissionsError && (
-            <p
-              className="rounded-lg border border-danger/20 bg-danger/5 px-4 py-6 text-center text-sm text-danger"
-              role="alert"
-            >
-              Failed to load permissions.
-            </p>
-          )}
-          {!permissionsLoading && !permissionsError && (
-            <RolePermissionsForm
-              key={`${role.id}-${role.permissions.join(",")}`}
-              role={role}
-              permissions={permissions}
-              onCancel={() => setIsSettingPermissions(false)}
-              onSuccess={() => {
-                setIsSettingPermissions(false);
-                setSuccessMessage("Permissions updated successfully.");
-              }}
-            />
-          )}
+          <RolePermissionsForm
+            key={`${role.id}-${role.permissions.join(",")}`}
+            role={role}
+            onCancel={() => setIsSettingPermissions(false)}
+            onSuccess={() => {
+              setIsSettingPermissions(false);
+              setSuccessMessage("Permissions updated successfully.");
+            }}
+          />
         </Modal>
       )}
 
@@ -246,8 +223,11 @@ export function RoleDetailPage() {
         >
           <div className="flex flex-col gap-5">
             <p className="text-sm leading-6 text-muted">
-              Are you sure you want to delete <strong>{role.name}</strong>? This
-              action cannot be undone.
+              Are you sure you want to delete{" "}
+              <strong className="break-words font-semibold text-foreground">
+                {role.name}
+              </strong>
+              ? This action cannot be undone.
             </p>
             {deleteError && (
               <p
@@ -259,7 +239,7 @@ export function RoleDetailPage() {
             )}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
-                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
                 type="button"
                 disabled={deleting}
                 onClick={() => {
@@ -271,7 +251,7 @@ export function RoleDetailPage() {
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-danger/30 bg-surface px-5 py-2.5 text-xs font-semibold text-danger transition hover:border-danger hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-danger px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition duration-150 ease-in-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
                 type="button"
                 disabled={deleting}
                 onClick={confirmDelete}

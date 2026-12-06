@@ -3,5 +3,5 @@ export interface UserRoleAssignmentRequest {
 }
 
 export interface UserRoleFormValues {
-  roleIds: string[];
+  roleNames: string[];
 }
