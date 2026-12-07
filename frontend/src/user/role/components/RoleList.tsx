@@ -15,12 +15,11 @@ interface RoleItemProps {
 function RoleItem({ role }: RoleItemProps) {
   return (
     <tr className="border-t border-border transition hover:bg-page/70">
-      <th
-        className="break-words px-3 py-4 text-sm font-medium text-foreground sm:px-6"
-        scope="row"
-      >
-        {role.name}
-      </th>
+      <td className="px-3 py-4 sm:px-6" scope="row">
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+          {role.name}
+        </span>
+      </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
         {role.description || "No description"}
       </td>
@@ -28,11 +27,11 @@ function RoleItem({ role }: RoleItemProps) {
         <div className="flex items-center justify-end gap-2">
           <Link
             aria-label={`View role details for ${role.name}`}
-            className="inline-flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-brand/30 bg-brand-soft px-3 py-2 text-sm font-medium text-brand transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             to={`/roles/${role.id}`}
-            title="View Role Details"
+            title="View role details"
           >
-            <FiEye aria-hidden="true" />
+            <FiEye aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
       </td>

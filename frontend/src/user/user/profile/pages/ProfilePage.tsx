@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FiCheck, FiEdit2, FiLock } from "react-icons/fi";
 import { Modal } from "../../../../shared/components/Modal";
 import { ProfileDeleteButton } from "../components/ProfileDeleteButton";
@@ -8,7 +8,7 @@ import { useProfileQuery } from "../hooks/get/useProfileQuery";
 
 interface ProfileDetailItemProps {
   label: string;
-  value: string | number;
+  value: string | ReactNode;
 }
 
 function ProfileDetailItem({ label, value }: ProfileDetailItemProps) {
@@ -91,16 +91,32 @@ export function ProfilePage() {
               <ProfileDetailItem
                 label="Roles"
                 value={
-                  profile.roles.length > 0 ? profile.roles.join(", ") : "None"
+                  <span className="flex flex-wrap gap-1.5">
+                    {profile.roles.map((role) => (
+                      <span
+                        key={role}
+                        className="rounded-full bg-brand-soft uppercase px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {role.split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                      </span>
+                    ))}
+                  </span>
                 }
               />
               <ProfileDetailItem label="Email" value={profile.email} />
               <ProfileDetailItem
                 label="Permissions"
                 value={
-                  profile.permissions.length > 0
-                    ? profile.permissions.join(", ")
-                    : "None"
+                  <span className="flex flex-wrap gap-1.5">
+                    {profile.permissions.map((permission) => (
+                      <span
+                        key={permission}
+                        className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {permission.split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                      </span>
+                    ))}
+                  </span>
                 }
               />
             </dl>
@@ -109,10 +125,7 @@ export function ProfilePage() {
       )}
 
       {isEditingProfile && profile && (
-        <Modal
-          title="Edit profile"
-          onClose={() => setIsEditingProfile(false)}
-        >
+        <Modal title="Edit profile" onClose={() => setIsEditingProfile(false)}>
           <ProfileEditForm
             key={profile.id}
             user={profile}

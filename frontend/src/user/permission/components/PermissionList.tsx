@@ -59,11 +59,10 @@ export function PermissionList({
                 key={permission.id}
                 className="border-t border-border transition hover:bg-page/70"
               >
-                <th
-                  className="break-words px-3 py-4 text-sm font-medium text-foreground sm:px-6"
-                  scope="row"
-                >
-                  {permission.name}
+                <th className="px-3 py-4 sm:px-6" scope="row">
+                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+                    {(permission.name).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                  </span>
                 </th>
               </tr>
             ))}

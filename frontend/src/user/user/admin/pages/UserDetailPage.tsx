@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   FiArrowLeft,
   FiCheck,
@@ -19,7 +19,7 @@ import { UserRoleAssignmentForm } from "../../role/components/UserRoleAssignment
 
 interface UserDetailItemProps {
   label: string;
-  value: string | number;
+  value: string | ReactNode;
 }
 
 function UserDetailItem({ label, value }: UserDetailItemProps) {
@@ -158,15 +158,33 @@ export function UserDetailPage() {
             <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <UserDetailItem
                 label="Roles"
-                value={user.roles.length > 0 ? user.roles.join(", ") : "None"}
+                value={
+                  <span className="flex flex-wrap gap-1.5">
+                    {user.roles.map((role) => (
+                      <span
+                        key={role}
+                        className="rounded-full bg-brand-soft uppercase px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {(role).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                      </span>
+                    ))}
+                  </span>
+                }
               />
               <UserDetailItem label="Email" value={user.email} />
               <UserDetailItem
                 label="Permissions"
                 value={
-                  user.permissions.length > 0
-                    ? user.permissions.join(", ")
-                    : "None"
+                  <span className="flex flex-wrap gap-1.5">
+                    {user.permissions.map((permission) => (
+                      <span
+                        key={permission}
+                        className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {(permission).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                      </span>
+                    ))}
+                  </span>
                 }
               />
             </dl>

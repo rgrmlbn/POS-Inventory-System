@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   FiArrowLeft,
   FiCheck,
@@ -19,7 +19,7 @@ import { useDeleteRoleMutation } from "../hooks/delete/useDeleteRoleMutation";
 
 interface RoleDetailItemProps {
   label: string;
-  value: string | number;
+  value: string | ReactNode;
 }
 
 function RoleDetailItem({ label, value }: RoleDetailItemProps) {
@@ -124,8 +124,8 @@ export function RoleDetailPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand sm:text-sm">
                   Role details
                 </p>
-                <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  {role.name}
+                <h1 className="mt-2 w-fit break-words rounded-full bg-brand-soft px-3 py-1 text-base font-medium text-brand sm:text-lg">
+                  {(role.name).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
                 </h1>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -170,9 +170,19 @@ export function RoleDetailPage() {
               <RoleDetailItem
                 label="Permissions"
                 value={
-                  role.permissions.length > 0
-                    ? role.permissions.join(", ")
-                    : "None"
+                  <span className="flex flex-wrap gap-1.5">
+                    {role.permissions.map((permission) => (
+                      <span
+                        key={permission}
+                        className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {permission
+                          .split("_")
+                          .map((w) => w.charAt(0) + w.slice(1))
+                          .join(" ")}
+                      </span>
+                    ))}
+                  </span>
                 }
               />
             </dl>
