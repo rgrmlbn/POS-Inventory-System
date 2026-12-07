@@ -6,6 +6,21 @@ import { useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../hooks/post/useLoginMutation";
 import type { LoginFormValues } from "../types/Auth";
 
+const ADMIN_EMAIL = import.meta.env.VITE_CREDENTIALS_ADMIN_EMAIL;
+const ADMIN_PASSWORD = import.meta.env.VITE_CREDENTIALS_ADMIN_PASSWORD;
+
+const MANAGER_EMAIL = import.meta.env.VITE_CREDENTIALS_MANAGER_EMAIL;
+const MANAGER_PASSWORD = import.meta.env.VITE_CREDENTIALS_MANAGER_PASSWORD;
+
+const CASHIER_EMAIL = import.meta.env.VITE_CREDENTIALS_CASHIER_EMAIL;
+const CASHIER_PASSWORD = import.meta.env.VITE_CREDENTIALS_CASHIER_PASSWORD;
+
+const demoAccounts = [
+  { label: "Admin", email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  { label: "Manager", email: MANAGER_EMAIL, password: MANAGER_PASSWORD },
+  { label: "Cashier", email: CASHIER_EMAIL, password: CASHIER_PASSWORD },
+];
+
 export function LoginForm() {
   const { login, loggingIn } = useLoginMutation();
   const navigate = useNavigate();
@@ -15,6 +30,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     defaultValues: {
@@ -33,13 +49,15 @@ export function LoginForm() {
             ? (error.response?.data?.message ?? "Failed to sign in.")
             : "Failed to sign in.";
 
-          setError("root.server", {
-            type: "server",
-            message,
-          });
+          setError("root.server", { type: "server", message });
         },
       },
     );
+  }
+
+  function fillDemo(email: string, password: string) {
+    setValue("email", email);
+    setValue("password", password);
   }
 
   return (
@@ -187,6 +205,37 @@ export function LoginForm() {
             </p>
           )}
         </form>
+        <div
+          role="group"
+          aria-labelledby="demo-accounts-label"
+          className="mt-4 flex flex-col gap-3"
+        >
+          <div className="flex items-center gap-3" role="separator">
+            <span aria-hidden="true" className="h-px flex-1 bg-border" />
+            <p id="demo-accounts-label" className="text-xs font-medium uppercase tracking-wide text-muted">
+              Demo accounts
+            </p>
+            <span aria-hidden="true" className="h-px flex-1 bg-border" />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+            {demoAccounts.map(({ label, email, password }) => (
+              <button
+                key={label}
+                className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-sm transition duration-150 ease-in-out hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed sm:flex-1"
+                disabled={loggingIn}
+                onClick={() => fillDemo(email, password)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="text-center text-xs text-muted">
+            Select a role to fill in the demo credentials, then click Sign in.
+          </p>
+        </div>
       </div>
     </section>
   );
