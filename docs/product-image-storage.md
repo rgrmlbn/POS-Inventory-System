@@ -155,7 +155,7 @@ In
 ```typescript
 async function uploadProductImage(image: File) {
   const signatureResponse = await axios.post<CloudinaryUploadSignature>(
-    BASE_URL + "/api/v1/products/image-upload-signature",
+    "/api/v1/products/image-upload-signature",
   );
   const upload = signatureResponse.data;
   const formData = new FormData();
@@ -211,7 +211,7 @@ async createProduct(request: ProductCreateSubmission) {
   const imageDetails = await uploadProductImage(image);
 
   const response = await axios.post<Product>(
-    BASE_URL + "/api/v1/products/create",
+    "/api/v1/products/create",
     { ...product, ...imageDetails },
   );
   return response.data;
@@ -238,7 +238,7 @@ async updateProductById(id: number, request: ProductUpdateSubmission) {
   }
 
   const response = await axios.patch<Product>(
-    BASE_URL + "/api/v1/products/" + id + "/update",
+    "/api/v1/products/" + id + "/update",
     requestWithImage,
   );
   return response.data;

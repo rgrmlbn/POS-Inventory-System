@@ -5,8 +5,6 @@ import type {
   InventoryUpdateRequest,
 } from "../types/Inventory";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 export const InventoryService = {
   // -> GET ENDPOINTS
   async getAllInventoriesByProductName(
@@ -15,7 +13,7 @@ export const InventoryService = {
     size: number = 10,
   ) {
     const response = await axios.get<InventoryPage>(
-      BASE_URL + "/api/v1/inventories/productName",
+      "/api/v1/inventories/productName",
       {
         params: {
           productName,
@@ -30,7 +28,7 @@ export const InventoryService = {
 
   async getAllInventories() {
     const response = await axios.get<Inventory[]>(
-      BASE_URL + "/api/v1/inventories",
+      "/api/v1/inventories",
     );
 
     return response.data;
@@ -38,7 +36,7 @@ export const InventoryService = {
 
   async getInventoryById(id: number) {
     const response = await axios.get<Inventory>(
-      BASE_URL + "/api/v1/inventories/" + id,
+      "/api/v1/inventories/" + id,
     );
 
     return response.data;
@@ -47,7 +45,7 @@ export const InventoryService = {
   // -> PATCH ENDPOINTS
   async updateInventoryById(id: number, request: InventoryUpdateRequest) {
     const response = await axios.patch<Inventory>(
-      BASE_URL + "/api/v1/inventories/" + id + "/update",
+      "/api/v1/inventories/" + id + "/update",
       request,
     );
 

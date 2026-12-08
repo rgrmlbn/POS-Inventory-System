@@ -1,8 +1,6 @@
 import axios from "axios";
 import type { User, UserPage, UserUpdateRequest } from "../../types/User";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 export const UserAdminService = {
   // -> GET ENDPOINTS
   async getAllUsersByName(
@@ -11,7 +9,7 @@ export const UserAdminService = {
     size: number = 10,
   ) {
     const response = await axios.get<UserPage>(
-      BASE_URL + "/api/v1/users/name",
+      "/api/v1/users/name",
       {
         params: {
           name,
@@ -26,7 +24,7 @@ export const UserAdminService = {
 
   async getAllUsers() {
     const response = await axios.get<User[]>(
-        BASE_URL + "/api/v1/users"
+        "/api/v1/users"
     );
 
     return response.data;
@@ -34,7 +32,7 @@ export const UserAdminService = {
 
   async getUserById(id: number) {
     const response = await axios.get<User>(
-      BASE_URL + "/api/v1/users/" + id,
+      "/api/v1/users/" + id,
     );
 
     return response.data;
@@ -43,7 +41,7 @@ export const UserAdminService = {
   // -> PATCH ENDPOINTS
   async updateUserById(id: number, request: UserUpdateRequest) {
     const response = await axios.patch<User>(
-      BASE_URL + "/api/v1/users/" + id + "/update",
+      "/api/v1/users/" + id + "/update",
       request,
     );
     return response.data;
@@ -51,6 +49,6 @@ export const UserAdminService = {
 
   // -> DELETE ENDPOINTS
   async deleteUserById(id: number) {
-    await axios.delete(BASE_URL + "/api/v1/users/" + id);
+    await axios.delete("/api/v1/users/" + id);
   },
 };

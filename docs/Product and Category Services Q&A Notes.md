@@ -358,7 +358,7 @@ The React code is:
 ```typescript
 const signatureResponse =
   await axios.post<CloudinaryUploadSignature>(
-    BASE_URL + "/api/v1/products/image-upload-signature",
+    "/api/v1/products/image-upload-signature",
   );
 
 const upload = signatureResponse.data;
@@ -709,7 +709,7 @@ async createProduct(
 
   const response =
     await axios.post<Product>(
-      BASE_URL + "/api/v1/products/create",
+      "/api/v1/products/create",
       {
         ...product,
         ...imageDetails,

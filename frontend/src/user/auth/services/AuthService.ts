@@ -5,14 +5,12 @@ import type {
   RefreshTokenRequest,
 } from "../types/Auth";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 let sessionInitialization: Promise<"authenticated" | "anonymous"> | null = null;
 
 export const AuthService = {
   async login(request: LoginRequest) {
     const response = await axios.post<AuthResponse>(
-      BASE_URL + "/api/v1/auth/login",
+      "/api/v1/auth/login",
       request,
     );
     return response.data;
@@ -48,9 +46,14 @@ export const AuthService = {
     return sessionInitialization;
   },
 
+  async logout() {
+    await axios.post("/api/v1/auth/logout");
+    AuthService.clearTokens();
+  },
+
   async refreshToken(request: RefreshTokenRequest) {
     const response = await axios.post<AuthResponse>(
-      BASE_URL + "/api/v1/auth/refresh-token",
+      "/api/v1/auth/refresh-token",
       request,
     );
     return response.data;

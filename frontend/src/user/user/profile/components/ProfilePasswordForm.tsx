@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
-import { FiLoader, FiSave, FiX } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiLoader, FiSave, FiX } from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import { ConfirmationStep } from "../../../../shared/components/ConfirmationStep";
 import { useChangePasswordMutation } from "../hooks/patch/useChangePasswordMutation";
@@ -26,6 +26,10 @@ export function ProfilePasswordForm({
   const { changePassword, changingPassword } = useChangePasswordMutation();
   const [pendingPassword, setPendingPassword] =
     useState<ChangePasswordFormValues | null>(null);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  
   const {
     register,
     handleSubmit,
@@ -83,22 +87,38 @@ export function ProfilePasswordForm({
         >
           Current password
         </label>
-        <input
-          id="profile-current-password"
-          aria-invalid={Boolean(errors.currentPassword)}
-          aria-describedby={
-            errors.currentPassword
-              ? "profile-current-password-error"
-              : undefined
-          }
-          type="password"
-          autoComplete="current-password"
-          disabled={changingPassword}
-          className={getInputClass(Boolean(errors.currentPassword))}
-          {...register("currentPassword", {
-            required: "Current password is required",
-          })}
-        />
+        <div className="relative">
+          <input
+            id="profile-current-password"
+            aria-invalid={Boolean(errors.currentPassword)}
+            aria-describedby={
+              errors.currentPassword
+                ? "profile-current-password-error"
+                : undefined
+            }
+            type={showCurrent ? "text" : "password"}
+            autoComplete="current-password"
+            disabled={changingPassword}
+            className={`${getInputClass(Boolean(errors.currentPassword))} pr-14 sm:pr-16`}
+            {...register("currentPassword", {
+              required: "Current password is required",
+            })}
+          />
+          <button
+            aria-label={showCurrent ? "Hide password" : "Show password"}
+            aria-pressed={showCurrent}
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted transition duration-150 ease-in-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed sm:right-2 sm:h-12 sm:w-12"
+            disabled={changingPassword}
+            onClick={() => setShowCurrent((visible) => !visible)}
+            type="button"
+          >
+            {showCurrent ? (
+              <FiEyeOff aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            ) : (
+              <FiEye aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            )}
+          </button>
+        </div>
         {errors.currentPassword && (
           <p
             id="profile-current-password-error"
@@ -116,29 +136,45 @@ export function ProfilePasswordForm({
         >
           New password
         </label>
-        <input
-          id="profile-new-password"
-          aria-invalid={Boolean(errors.newPassword)}
-          aria-describedby={
-            errors.newPassword ? "profile-new-password-error" : undefined
-          }
-          type="password"
-          autoComplete="new-password"
-          disabled={changingPassword}
-          className={getInputClass(Boolean(errors.newPassword))}
-          {...register("newPassword", {
-            required: "New password is required",
-            minLength: {
-              value: 8,
-              message: "Password must be at least 8 characters",
-            },
-            validate: (value) =>
-              /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
-                value,
-              ) ||
-              "Password must include lowercase, uppercase, a number, and a special character",
-          })}
-        />
+        <div className="relative">
+          <input
+            id="profile-new-password"
+            aria-invalid={Boolean(errors.newPassword)}
+            aria-describedby={
+              errors.newPassword ? "profile-new-password-error" : undefined
+            }
+            type={showNew ? "text" : "password"}
+            autoComplete="new-password"
+            disabled={changingPassword}
+            className={`${getInputClass(Boolean(errors.newPassword))} pr-14 sm:pr-16`}
+            {...register("newPassword", {
+              required: "New password is required",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters",
+              },
+              validate: (value) =>
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
+                  value,
+                ) ||
+                "Password must include lowercase, uppercase, a number, and a special character",
+            })}
+          />
+          <button
+            aria-label={showNew ? "Hide password" : "Show password"}
+            aria-pressed={showNew}
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted transition duration-150 ease-in-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed sm:right-2 sm:h-12 sm:w-12"
+            disabled={changingPassword}
+            onClick={() => setShowNew((visible) => !visible)}
+            type="button"
+          >
+            {showNew ? (
+              <FiEyeOff aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            ) : (
+              <FiEye aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            )}
+          </button>
+        </div>
         {errors.newPassword && (
           <p id="profile-new-password-error" className="text-sm text-danger">
             {errors.newPassword.message}
@@ -153,24 +189,40 @@ export function ProfilePasswordForm({
         >
           Confirm new password
         </label>
-        <input
-          id="profile-confirm-password"
-          aria-invalid={Boolean(errors.confirmPassword)}
-          aria-describedby={
-            errors.confirmPassword
-              ? "profile-confirm-password-error"
-              : undefined
-          }
-          type="password"
-          autoComplete="new-password"
-          disabled={changingPassword}
-          className={getInputClass(Boolean(errors.confirmPassword))}
-          {...register("confirmPassword", {
-            required: "Please confirm your new password",
-            validate: (value, values) =>
-              value === values.newPassword || "Passwords do not match",
-          })}
-        />
+        <div className="relative">
+          <input
+            id="profile-confirm-password"
+            aria-invalid={Boolean(errors.confirmPassword)}
+            aria-describedby={
+              errors.confirmPassword
+                ? "profile-confirm-password-error"
+                : undefined
+            }
+            type={showConfirm ? "text" : "password"}
+            autoComplete="new-password"
+            disabled={changingPassword}
+            className={`${getInputClass(Boolean(errors.confirmPassword))} pr-14 sm:pr-16`}
+            {...register("confirmPassword", {
+              required: "Please confirm your new password",
+              validate: (value, values) =>
+                value === values.newPassword || "Passwords do not match",
+            })}
+          />
+          <button
+            aria-label={showConfirm ? "Hide password" : "Show password"}
+            aria-pressed={showConfirm}
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted transition duration-150 ease-in-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed sm:right-2 sm:h-12 sm:w-12"
+            disabled={changingPassword}
+            onClick={() => setShowConfirm((visible) => !visible)}
+            type="button"
+          >
+            {showConfirm ? (
+              <FiEyeOff aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            ) : (
+              <FiEye aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+            )}
+          </button>
+        </div>
         {errors.confirmPassword && (
           <p
             id="profile-confirm-password-error"

@@ -1,8 +1,6 @@
 import axios from "axios";
 import type { Sale, SalePage, SaleCreateRequest } from "../types/Sale";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 export const SaleService = {
   // -> GET ENDPOINTS
   async getAllSalesByProductName(
@@ -11,7 +9,7 @@ export const SaleService = {
     size: number = 10,
   ) {
     const response = await axios.get<SalePage>(
-      BASE_URL + "/api/v1/sales/productName",
+      "/api/v1/sales/productName",
       {
         params: {
           productName,
@@ -25,13 +23,13 @@ export const SaleService = {
   },
 
   async getAllSales() {
-    const response = await axios.get<Sale[]>(BASE_URL + "/api/v1/sales");
+    const response = await axios.get<Sale[]>("/api/v1/sales");
 
     return response.data;
   },
 
   async getSaleById(id: number) {
-    const response = await axios.get<Sale>(BASE_URL + "/api/v1/sales/" + id);
+    const response = await axios.get<Sale>("/api/v1/sales/" + id);
 
     return response.data;
   },
@@ -39,7 +37,7 @@ export const SaleService = {
   // -> POST ENDPOINTS
   async createSale(request: SaleCreateRequest) {
     const response = await axios.post<Sale>(
-      BASE_URL + "/api/v1/sales/create",
+      "/api/v1/sales/create",
       request,
     );
     return response.data

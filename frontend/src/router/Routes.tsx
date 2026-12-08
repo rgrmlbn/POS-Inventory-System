@@ -10,6 +10,7 @@ import { SaleDetailPage } from "../products/sale/pages/SaleDetailPage";
 import { PurchasePage } from "../products/purchase/pages/PurchasePage";
 import { PurchaseDetailPage } from "../products/purchase/pages/PurchaseDetailPage";
 import { Layout } from "../shared/components/Layout";
+import { ThemeToggle } from "../shared/theme/button/ThemeToggle";
 import { DashboardPage } from "../products/dashboard/pages/DashboardPage";
 import { LoginPage } from "../user/auth/pages/LoginPage";
 import { RequireAuth } from "../user/auth/components/RequireAuth";
@@ -25,7 +26,17 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<RequireGuest />}>
-        <Route path="/" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <div className="fixed right-3 top-3 z-50 sm:right-4 sm:top-4">
+                <ThemeToggle />
+              </div>
+              <LoginPage />
+            </>
+          }
+        />
       </Route>
 
       <Route element={<RequireAuth />}>
@@ -55,7 +66,17 @@ export function AppRoutes() {
         </Route>
       </Route>
 
-      <Route path="*" element={<p>Page not found.</p>} />
+      <Route
+        path="*"
+        element={
+          <>
+            <div className="fixed right-3 top-3 z-50 sm:right-4 sm:top-4">
+              <ThemeToggle />
+            </div>
+            <p>Page not found.</p>
+          </>
+        }
+      />
     </Routes>
   );
 }

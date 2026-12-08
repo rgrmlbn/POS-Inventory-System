@@ -7,12 +7,10 @@ import type {
   CloudinaryUploadSignature
 } from "../types/Product";
 
-// -> BASE API URL
-const BASE_URL = import.meta.env.VITE_API_URL;
 
 async function uploadProductImage(image: File) {
   const signatureResponse = await axios.post<CloudinaryUploadSignature>(
-    BASE_URL + "/api/v1/products/image-upload-signature",
+    "/api/v1/products/image-upload-signature",
   );
   const upload = signatureResponse.data;
   
@@ -49,7 +47,7 @@ export const ProductService = {
     size: number = 10,
   ) {
     const response = await axios.get<ProductPage>(
-      BASE_URL + "/api/v1/products/productName",
+      "/api/v1/products/productName",
       {
         params: {
           productName,
@@ -64,7 +62,7 @@ export const ProductService = {
 
   async getAllProducts() {
     const response = await axios.get<Product[]>(
-      BASE_URL + "/api/v1/products",
+      "/api/v1/products",
     );
 
     return response.data;
@@ -72,7 +70,7 @@ export const ProductService = {
 
   async getProductById(id: number) {
     const response = await axios.get<Product>(
-      BASE_URL + "/api/v1/products/" + id,
+      "/api/v1/products/" + id,
     );
 
     return response.data;
@@ -84,7 +82,7 @@ export const ProductService = {
     const imageDetails = await uploadProductImage(image);
 
     const response = await axios.post<Product>(
-      BASE_URL + "/api/v1/products/create",
+      "/api/v1/products/create",
       { ...product, ...imageDetails },
     );
     return response.data;
@@ -104,7 +102,7 @@ export const ProductService = {
     }
 
     const response = await axios.patch<Product>(
-      BASE_URL + "/api/v1/products/" + id + "/update",
+      "/api/v1/products/" + id + "/update",
       requestWithImage,
     );
     return response.data;
@@ -112,10 +110,10 @@ export const ProductService = {
 
   // -> DELETE ENDPOINTS
   async deleteProductById(id: number) {
-    await axios.delete(BASE_URL + "/api/v1/products/" + id + "/delete");
+    await axios.delete("/api/v1/products/" + id + "/delete");
   },
 
   async deleteAllProducts() {
-    await axios.delete(BASE_URL + "/api/v1/products/delete-all");
+    await axios.delete("/api/v1/products/delete-all");
   },
 };

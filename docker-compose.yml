@@ -11,7 +11,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - dental-net
+      - default-net
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -26,11 +26,11 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - dental-net
+      - default-net
 
-  app:
+  backend:
     build: ./backend
-    container_name: default_app
+    container_name: default_backend
     depends_on:
       mysql:
         condition: service_healthy
@@ -40,16 +40,18 @@ services:
       - ./backend/.env
     environment:
       SPRING_PROFILES_ACTIVE: docker
-    ports:
-      - "8080:8080"
     networks:
       - default-net
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME}
+        VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET}
     container_name: default_frontend
     depends_on:
-      - app
+      - backend
     ports:
       - "80:80"
     networks:

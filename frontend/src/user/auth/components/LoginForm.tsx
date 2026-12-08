@@ -6,19 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../hooks/post/useLoginMutation";
 import type { LoginFormValues } from "../types/Auth";
 
-const ADMIN_EMAIL = import.meta.env.VITE_CREDENTIALS_ADMIN_EMAIL;
-const ADMIN_PASSWORD = import.meta.env.VITE_CREDENTIALS_ADMIN_PASSWORD;
-
-const MANAGER_EMAIL = import.meta.env.VITE_CREDENTIALS_MANAGER_EMAIL;
-const MANAGER_PASSWORD = import.meta.env.VITE_CREDENTIALS_MANAGER_PASSWORD;
-
-const CASHIER_EMAIL = import.meta.env.VITE_CREDENTIALS_CASHIER_EMAIL;
-const CASHIER_PASSWORD = import.meta.env.VITE_CREDENTIALS_CASHIER_PASSWORD;
-
 const demoAccounts = [
-  { label: "Admin", email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
-  { label: "Manager", email: MANAGER_EMAIL, password: MANAGER_PASSWORD },
-  { label: "Cashier", email: CASHIER_EMAIL, password: CASHIER_PASSWORD },
+  { label: "Admin", email: "admin@test.com", password: "Admin123*" },
+  { label: "Manager", email: "manager@test.com", password: "Manager123*" },
+  { label: "Cashier", email: "cashier@test.com", password: "Cashier123*" },
 ];
 
 export function LoginForm() {

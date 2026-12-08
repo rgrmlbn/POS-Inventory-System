@@ -6,8 +6,6 @@ import type {
   CategoryUpdateRequest,
 } from "../types/Category";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 export const CategoryService = {
   // -> GET ENDPOINTS
   async getAllCategoriesByCategoryName(
@@ -16,7 +14,7 @@ export const CategoryService = {
     size: number = 10,
   ) {
     const response = await axios.get<CategoryPage>(
-      BASE_URL + "/api/v1/categories/categoryName",
+      "/api/v1/categories/categoryName",
       {
         params: {
           categoryName,
@@ -30,17 +28,13 @@ export const CategoryService = {
   },
 
   async getAllCategories() {
-    const response = await axios.get<Category[]>(
-      BASE_URL + "/api/v1/categories",
-    );
+    const response = await axios.get<Category[]>("/api/v1/categories");
 
     return response.data;
   },
 
   async getCategoryById(id: number) {
-    const response = await axios.get<Category>(
-      BASE_URL + "/api/v1/categories/" + id,
-    );
+    const response = await axios.get<Category>("/api/v1/categories/" + id);
 
     return response.data;
   },
@@ -48,7 +42,7 @@ export const CategoryService = {
   // -> POST ENDPOINTS
   async createCategory(request: CategoryCreateRequest) {
     const response = await axios.post<Category>(
-      BASE_URL + "/api/v1/categories/create",
+      "/api/v1/categories/create",
       request,
     );
     return response.data;
@@ -57,7 +51,7 @@ export const CategoryService = {
   // -> PATCH ENDPOINTS
   async updateCategoryById(id: number, request: CategoryUpdateRequest) {
     const response = await axios.patch<Category>(
-      BASE_URL + "/api/v1/categories/" + id + "/update",
+      "/api/v1/categories/" + id + "/update",
       request,
     );
     return response.data;
@@ -65,10 +59,10 @@ export const CategoryService = {
 
   // -> DELETE ENDPOINTS
   async deleteCategoryById(id: number) {
-    await axios.delete(BASE_URL + "/api/v1/categories/" + id + "/delete");
+    await axios.delete("/api/v1/categories/" + id + "/delete");
   },
 
   async deleteAllCategories() {
-    await axios.delete(BASE_URL + "/api/v1/categories/delete-all");
+    await axios.delete("/api/v1/categories/delete-all");
   },
 };

@@ -1,47 +1,169 @@
+import {
+  RiAlertFill,
+  RiBox3Fill,
+  RiLineChartFill,
+  RiShoppingCart2Fill,
+  RiStackFill,
+} from "react-icons/ri";
+import { TbCurrencyPeso } from "react-icons/tb";
+import type { IconType } from "react-icons";
 import { useDashboardQuery } from "../hooks/useDashboardQuery";
+
+interface DashboardMetricItemProps {
+  label: string;
+  value: string;
+  description: string;
+  icon: IconType;
+  iconClassName: string;
+}
+
+function DashboardMetricItem({
+  label,
+  value,
+  description,
+  icon: Icon,
+  iconClassName,
+}: DashboardMetricItemProps) {
+  return (
+    <div className="rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <dt className="text-xs font-medium text-muted sm:text-sm">{label}</dt>
+          <dd className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {value}
+          </dd>
+        </div>
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${iconClassName}`}
+        >
+          <Icon aria-hidden="true" className="h-5 w-5" />
+        </span>
+      </div>
+      <p className="mt-3 text-xs leading-5 text-muted sm:text-sm">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function formatAmount(value: number) {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
 export function DashboardPage() {
   const { dashboard, loading, error } = useDashboardQuery();
 
+  if (loading && !dashboard) {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+        Loading dashboard...
+      </p>
+    );
+  }
+
+  if (error && !dashboard) {
+    return (
+      <p
+        className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
+        role="alert"
+      >
+        Failed to load dashboard.
+      </p>
+    );
+  }
+
+  if (!dashboard) {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+        Dashboard data not found.
+      </p>
+    );
+  }
+
+  const metrics: DashboardMetricItemProps[] = [
+    {
+      label: "Total products",
+      value: dashboard.productCount.toLocaleString(),
+      description: "Products registered in your catalog.",
+      icon: RiBox3Fill,
+      iconClassName: "bg-tone-blue-soft text-tone-blue",
+    },
+    {
+      label: "Inventory quantity",
+      value: dashboard.inventoryProductQuantity.toLocaleString(),
+      description: "Total quantity recorded across inventory.",
+      icon: RiStackFill,
+      iconClassName: "bg-tone-violet-soft text-tone-violet",
+    },
+    {
+      label: "Out of stock",
+      value: dashboard.outOfStockProductCount.toLocaleString(),
+      description: "Products currently reported out of stock.",
+      icon: RiAlertFill,
+      iconClassName: "bg-tone-red-soft text-tone-red",
+    },
+    {
+      label: "Inventory value",
+      value: formatAmount(dashboard.inventoryValue),
+      description: "Current value of inventory on hand.",
+      icon: TbCurrencyPeso,
+      iconClassName: "bg-tone-green-soft text-tone-green",
+    },
+    {
+      label: "Purchase total cost",
+      value: formatAmount(dashboard.purchaseTotalCost),
+      description: "Total cost recorded for purchases.",
+      icon: RiShoppingCart2Fill,
+      iconClassName: "bg-tone-amber-soft text-tone-amber",
+    },
+    {
+      label: "Sales total amount",
+      value: formatAmount(dashboard.saleTotalAmount),
+      description: "Total amount recorded for sales.",
+      icon: RiLineChartFill,
+      iconClassName: "bg-tone-sky-soft text-tone-sky",
+    },
+  ];
+
   return (
-    <div>
-      <h1>Dashboard</h1>
-      {loading && <p>Loading product count...</p>}
-      {error && <p>Failed to load product count.</p>}
-      {dashboard && <p>Total Product Count: {dashboard.productCount}</p>}
-      {dashboard && (
-        <p>Total Product Quantity: {dashboard.inventoryProductQuantity}</p>
-      )}
-      {dashboard && (
-        <p>Out of Stock Product Count: {dashboard.outOfStockProductCount}</p>
-      )}
-      {dashboard && (
-        <p>
-          Total Inventory Value:{" "}
-          {dashboard.inventoryValue.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand sm:text-sm">
+          Overview
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Dashboard
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          A summary of your products, inventory, purchases, and sales.
+        </p>
+      </header>
+
+      {error && (
+        <p
+          className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger"
+          role="status"
+        >
+          Could not refresh dashboard data. Showing the last available summary.
         </p>
       )}
-      {dashboard && (
-        <p>
-          Total Purchase Cost:{" "}
-          {dashboard.purchaseTotalCost.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
-        </p>
-      )}
-      {dashboard && (
-        <p>
-          Total Sale Amount:{" "}
-          {dashboard.saleTotalAmount.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
-        </p>
-      )}
+
+      <section
+        aria-label="Business summary"
+        className="rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6"
+      >
+        <h2 className="text-base font-semibold text-foreground sm:text-lg">
+          Business summary
+        </h2>
+        <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+          {metrics.map((metric) => (
+            <DashboardMetricItem key={metric.label} {...metric} />
+          ))}
+        </dl>
+      </section>
     </div>
   );
 }

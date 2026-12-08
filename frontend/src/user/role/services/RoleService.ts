@@ -7,18 +7,16 @@ import type {
   RoleUpdateRequest,
 } from "../types/Role";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 export const RoleService = {
   // -> GET ENDPOINTS
   async getAllRoles() {
-    const response = await axios.get<Role[]>(BASE_URL + "/api/v1/roles");
+    const response = await axios.get<Role[]>("/api/v1/roles");
     return response.data;
   },
 
   async getRoleById(id: number) {
     const response = await axios.get<RoleDetailed>(
-      BASE_URL + "/api/v1/roles/" + id,
+      "/api/v1/roles/" + id,
     );
     return response.data;
   },
@@ -26,7 +24,7 @@ export const RoleService = {
   // -> POST ENDPOINTS
   async createRole(request: RoleCreateRequest) {
     const response = await axios.post<Role>(
-      BASE_URL + "/api/v1/roles",
+      "/api/v1/roles",
       request,
     );
     return response.data;
@@ -35,7 +33,7 @@ export const RoleService = {
   // -> PATCH ENDPOINTS
   async updateRoleById(id: number, request: RoleUpdateRequest) {
     const response = await axios.patch<Role>(
-      BASE_URL + "/api/v1/roles/" + id,
+      "/api/v1/roles/" + id,
       request,
     );
     return response.data;
@@ -44,7 +42,7 @@ export const RoleService = {
   // -> PUT ENDPOINTS
   async setRolePermissions(id: number, request: RolePermissionsRequest) {
     const response = await axios.put<RoleDetailed>(
-      BASE_URL + "/api/v1/roles/" + id + "/permissions",
+      "/api/v1/roles/" + id + "/permissions",
       request,
     );
     return response.data;
@@ -52,6 +50,6 @@ export const RoleService = {
 
   // -> DELETE ENDPOINTS
   async deleteRoleById(id: number) {
-    await axios.delete(BASE_URL + "/api/v1/roles/" + id);
+    await axios.delete("/api/v1/roles/" + id);
   },
 };
