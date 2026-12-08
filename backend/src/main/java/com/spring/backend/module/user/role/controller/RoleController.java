@@ -9,6 +9,7 @@ import com.spring.backend.module.user.role.service.interfaces.RoleService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,6 +45,15 @@ public class RoleController {
     public ResponseEntity<List<RoleResponse>> getAllRoles() {
         return ResponseEntity.ok(roleService.getAllRoles());
     }
+    @GetMapping("/roleName")
+    @PreAuthorize("hasAuthority('ROLE_READ')")
+    public ResponseEntity<Page<RoleResponse>> getAllRolesByRoleName(
+            @RequestParam(required = false) String roleName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(roleService.getAllRolesByRoleName(roleName, page, size));
+    }
+
 
     /**
      * Returns a single role by ID, including its permissions.

@@ -18,6 +18,7 @@ export function useInventoriesPageQuery(
     inventories: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
     loading: query.isLoading,
+    fetching: query.isFetching,
     error: query.error,
   };
 }

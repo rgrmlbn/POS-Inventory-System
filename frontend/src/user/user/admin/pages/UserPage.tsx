@@ -8,7 +8,7 @@ export function UserPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [name, setName] = useState("");
-  const { users, totalPages, loading, error } = useUsersPageQuery(
+  const { users, totalPages, fetching, loading, error } = useUsersPageQuery(
     name,
     page,
     size,
@@ -47,6 +47,7 @@ export function UserPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <UserSearchForm
+            searching={fetching}
             onSearch={(searchName) => {
               setName(searchName);
               setPage(0);

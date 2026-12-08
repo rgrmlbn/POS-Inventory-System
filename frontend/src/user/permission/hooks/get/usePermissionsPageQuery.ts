@@ -21,6 +21,7 @@ export function usePermissionsPageQuery(
     permissions: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
     loading: query.isLoading,
+    fetching: query.isFetching,
     error: query.error,
   };
 }

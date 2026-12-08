@@ -1,6 +1,8 @@
 package com.spring.backend.module.user.role.repository;
 
 import com.spring.backend.module.user.role.entity.RoleEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -25,6 +27,8 @@ public interface RoleRepository extends JpaRepository<RoleEntity, Long> {
      * @return an {@link Optional} containing the role if found
      */
     Optional<RoleEntity> findByName(String name);
+
+    Page<RoleEntity> findAllByNameContainingIgnoreCase(String name, Pageable pageable);
 
     /**
      * Finds a role by ID together with its permissions, in a single query.

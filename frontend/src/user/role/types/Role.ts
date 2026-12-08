@@ -3,6 +3,10 @@ export interface Role {
   name: string;
   description: string | null;
 }
+export interface RolePage {
+  content: Role[]
+  totalPages: number;
+}
 
 export interface RoleDetailed extends Role {
   permissions: string[];

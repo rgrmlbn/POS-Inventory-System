@@ -8,7 +8,7 @@ export function PermissionsPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [permissionName, setPermissionName] = useState("");
-  const { permissions, totalPages, loading, error } = usePermissionsPageQuery(
+  const { permissions, totalPages, loading, fetching, error } = usePermissionsPageQuery(
     permissionName,
     page,
     size,
@@ -43,6 +43,7 @@ export function PermissionsPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <PermissionSearchForm
+            searching={fetching}
             onSearch={(name) => {
               setPermissionName(name);
               setPage(0);

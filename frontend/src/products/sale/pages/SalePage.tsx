@@ -14,7 +14,7 @@ export function SalePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { sales, totalPages, loading, error } = useSalesPageQuery(
+  const { sales, totalPages, fetching, loading, error } = useSalesPageQuery(
     productName,
     page,
     size,
@@ -61,6 +61,7 @@ export function SalePage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <SaleSearchForm
+            searching={fetching}
             onSearch={(name) => {
               setProductName(name);
               setPage(0);

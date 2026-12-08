@@ -5,7 +5,7 @@ import { Pagination } from "../../../shared/components/Pagination";
 import { RoleCreateForm } from "../components/RoleCreateForm";
 import { RoleList } from "../components/RoleList";
 import { RoleSearchForm } from "../components/RoleSearchForm";
-import { useRolesQuery } from "../hooks/get/useRolesQuery";
+import { useRolesPageQuery } from "../hooks/get/useRolesPageQuery";
 
 export function RolesPage() {
   const [page, setPage] = useState(0);
@@ -13,13 +13,12 @@ export function RolesPage() {
   const [roleName, setRoleName] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const { roles, loading, error } = useRolesQuery();
-
-  const filteredRoles = roles.filter((role) =>
-    role.name.toLowerCase().includes(roleName.toLowerCase()),
+  const { roles, totalPages, loading, fetching, error } = useRolesPageQuery(
+    roleName,
+    page,
+    size,
   );
-  const totalPages = Math.ceil(filteredRoles.length / size);
-  const paginatedRoles = filteredRoles.slice(page * size, (page + 1) * size);
+
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -62,6 +61,7 @@ export function RolesPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <RoleSearchForm
+            searching={fetching}
             onSearch={(name) => {
               setRoleName(name);
               setPage(0);
@@ -73,7 +73,7 @@ export function RolesPage() {
           />
         </div>
 
-        <RoleList roles={paginatedRoles} loading={loading} error={error} />
+        <RoleList roles={roles} loading={loading} error={error} />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination

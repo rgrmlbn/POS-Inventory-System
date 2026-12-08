@@ -16,6 +16,8 @@ import com.spring.backend.module.user.role.repository.RoleRepository;
 import com.spring.backend.module.user.role.service.interfaces.RoleService;
 import com.spring.backend.module.user.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +46,27 @@ public class RoleServiceImpl implements RoleService {
         return roleRepository.findAll().stream()
                 .map(roleMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public Page<RoleResponse> getAllRolesByRoleName(
+            String roleName,
+            int page,
+            int size) {
+
+        Pageable pageable = Pageable.ofSize(size).withPage(page);
+
+        Page<RoleEntity> roles;
+
+        if(roleName == null || roleName.isBlank()) {
+            roles = roleRepository.findAll(pageable);
+        } else {
+            roles = roleRepository
+                    .findAllByNameContainingIgnoreCase(
+                            roleName.trim(),
+                            pageable);
+        }
+        return roles.map(RoleEntity -> roleMapper.toResponse(RoleEntity));
     }
 
     @Override

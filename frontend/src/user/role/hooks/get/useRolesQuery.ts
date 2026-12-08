@@ -3,7 +3,7 @@ import { RoleService } from "../../services/RoleService";
 
 export function useRolesQuery() {
   const query = useQuery({
-    queryKey: ["roles"],
+    queryKey: ["roles", "all"],
     queryFn: () => RoleService.getAllRoles(),
   });
 

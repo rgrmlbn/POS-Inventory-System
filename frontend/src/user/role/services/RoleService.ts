@@ -1,6 +1,7 @@
 import axios from "axios";
 import type {
   Role,
+  RolePage,
   RoleCreateRequest,
   RoleDetailed,
   RolePermissionsRequest,
@@ -9,6 +10,25 @@ import type {
 
 export const RoleService = {
   // -> GET ENDPOINTS
+  async getAllRolesByRoleName(
+    roleName: string,
+    page: number = 0,
+    size: number = 10,
+  ) {
+    const response = await axios.get<RolePage>(
+      "/api/v1/roles/roleName",
+      {
+        params: {
+          roleName,
+          page,
+          size,
+        },
+      },
+    );
+
+    return response.data;
+  },
+  
   async getAllRoles() {
     const response = await axios.get<Role[]>("/api/v1/roles");
     return response.data;

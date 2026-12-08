@@ -14,11 +14,8 @@ export function ProductPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { products, totalPages, loading, error } = useProductsPageQuery(
-    productName,
-    page,
-    size,
-  );
+  const { products, totalPages, loading, fetching, error } =
+    useProductsPageQuery(productName, page, size);
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -61,6 +58,7 @@ export function ProductPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <ProductSearchForm
+            searching={fetching}
             onSearch={(name) => {
               setProductName(name);
               setPage(0);
@@ -89,10 +87,7 @@ export function ProductPage() {
       </section>
 
       {isCreateModalOpen && (
-        <Modal
-          title="Add product"
-          onClose={() => setIsCreateModalOpen(false)}
-        >
+        <Modal title="Add product" onClose={() => setIsCreateModalOpen(false)}>
           <ProductCreateForm
             onCancel={() => setIsCreateModalOpen(false)}
             onSuccess={() => {

@@ -14,11 +14,8 @@ export function PurchasePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { purchases, totalPages, loading, error } = usePurchasesPageQuery(
-    productName,
-    page,
-    size,
-  );
+  const { purchases, totalPages, fetching, loading, error } =
+    usePurchasesPageQuery(productName, page, size);
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -61,6 +58,7 @@ export function PurchasePage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <PurchaseSearchForm
+            searching={fetching}
             onSearch={(name) => {
               setProductName(name);
               setPage(0);

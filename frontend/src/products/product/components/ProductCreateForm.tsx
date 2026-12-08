@@ -396,11 +396,6 @@ export function ProductCreateForm({
         >
           Required. JPEG, PNG, GIF, or WebP; maximum 5 MB.
         </p>
-        {selectedImage && (
-          <p className="break-words text-xs text-muted sm:text-sm">
-            Selected: {selectedImage.name}
-          </p>
-        )}
       </div>
 
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:justify-end">

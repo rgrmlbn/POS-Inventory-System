@@ -9,7 +9,7 @@ export function InventoryPage() {
   const [size, setSize] = useState(10);
   const [productName, setProductName] = useState("");
 
-  const { inventories, totalPages, loading, error } = useInventoriesPageQuery(
+  const { inventories, totalPages, fetching, loading, error } = useInventoriesPageQuery(
     productName,
     page,
     size,
@@ -48,6 +48,7 @@ export function InventoryPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <InventorySearchForm
+            searching={fetching}
             onSearch={(name) => {
               setProductName(name);
               setPage(0);

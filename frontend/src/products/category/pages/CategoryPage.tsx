@@ -22,11 +22,8 @@ export function CategoryPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const { deleteCategory, deleting } = useDeleteCategoryMutation();
 
-  const { categories, totalPages, loading, error } = useCategoriesPageQuery(
-    categoryName,
-    page,
-    size,
-  );
+  const { categories, totalPages, loading, fetching, error } =
+    useCategoriesPageQuery(categoryName, page, size);
 
   function confirmDelete() {
     if (!deleteTarget) return;
@@ -90,6 +87,7 @@ export function CategoryPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <CategorySearchForm
+            searching={fetching}
             onSearch={(name) => {
               setCategoryName(name);
               setPage(0);
