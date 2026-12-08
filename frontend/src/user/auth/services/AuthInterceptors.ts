@@ -83,7 +83,6 @@ export const AuthInterceptors = {
 
         if (!AuthService.getRefreshToken()) {
           AuthService.clearTokens();
-          window.location.assign("/");
           return Promise.reject(error);
         }
 

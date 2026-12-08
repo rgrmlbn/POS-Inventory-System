@@ -1,8 +1,9 @@
 package com.spring.backend.module.security.filter;
 
-
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.spring.backend.module.properties.RateLimitProperties;
 import com.spring.backend.module.security.util.IpExtractor;
+import com.spring.backend.module.shared.response.ApiResponse;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.BucketConfiguration;
 import io.github.bucket4j.ConsumptionProbe;
@@ -13,11 +14,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -36,6 +39,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final ProxyManager<String> proxyManager;
     private final IpExtractor ipExtractor;
     private final RateLimitProperties properties;
+    private final ObjectMapper objectMapper;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -58,10 +62,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
             long retryAfter = Math.max(1,
                     TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()));
 
+            ApiResponse apiResponse = ApiResponse.builder()
+                    .timestamp(LocalDateTime.now())
+                    .status(HttpStatus.TOO_MANY_REQUESTS.value())
+                    .message("Too many requests. Please try again later.")
+                    .path(request.getRequestURI())
+                    .build();
+
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setHeader("Retry-After", String.valueOf(retryAfter));
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\":\"Too many requests\"}");
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            objectMapper.writeValue(response.getOutputStream(), apiResponse);
             return;
         }
 
