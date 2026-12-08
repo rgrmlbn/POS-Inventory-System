@@ -21,9 +21,12 @@ export function CategoryPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const { deleteCategory, deleting } = useDeleteCategoryMutation();
+  const [fromSearch, setFromSearch] = useState(false);
 
-  const { categories, totalPages, loading, fetching, error } =
+  const { categories, totalPages, loading, switching, error } =
     useCategoriesPageQuery(categoryName, page, size);
+
+  const searching = switching && fromSearch;
 
   function confirmDelete() {
     if (!deleteTarget) return;
@@ -87,12 +90,14 @@ export function CategoryPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <CategorySearchForm
-            searching={fetching}
+            searching={searching}
             onSearch={(name) => {
+              setFromSearch(true);
               setCategoryName(name);
               setPage(0);
             }}
             onClear={() => {
+              setFromSearch(true);
               setCategoryName("");
               setPage(0);
             }}
@@ -115,8 +120,12 @@ export function CategoryPage() {
             page={page}
             totalPages={totalPages}
             size={size}
-            onPageChange={setPage}
+            onPageChange={(nextPage) => {
+              setFromSearch(false);
+              setPage(nextPage);
+            }}
             onSizeChange={(nextSize) => {
+              setFromSearch(false);
               setSize(nextSize);
               setPage(0);
             }}
