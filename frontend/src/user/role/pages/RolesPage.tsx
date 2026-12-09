@@ -13,11 +13,15 @@ export function RolesPage() {
   const [roleName, setRoleName] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const { roles, totalPages, loading, fetching, error } = useRolesPageQuery(
+  const [fromSearch, setFromSearch] = useState(false);
+
+  const { roles, totalPages, loading, switching, error } = useRolesPageQuery(
     roleName,
     page,
     size,
   );
+
+  const searching = switching && fromSearch;
 
 
   return (
@@ -61,12 +65,14 @@ export function RolesPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <RoleSearchForm
-            searching={fetching}
+            searching={searching}
             onSearch={(name) => {
+              setFromSearch(true);
               setRoleName(name);
               setPage(0);
             }}
             onClear={() => {
+              setFromSearch(false);
               setRoleName("");
               setPage(0);
             }}
@@ -80,8 +86,12 @@ export function RolesPage() {
             page={page}
             totalPages={totalPages}
             size={size}
-            onPageChange={setPage}
+            onPageChange={(nextPage) => {
+              setFromSearch(false);
+              setPage(nextPage);
+            }}
             onSizeChange={(nextSize) => {
+              setFromSearch(false);
               setSize(nextSize);
               setPage(0);
             }}

@@ -7,7 +7,7 @@ export function useRolesPageQuery(
   size: number,
 ) {
   const query = useQuery({
-    queryKey: ["roles", "page", { roleName, page, size }],
+    queryKey: ["roles", roleName, page, size],
     queryFn: () => RoleService.getAllRolesByRoleName(roleName, page, size),
     placeholderData: keepPreviousData,
   });
@@ -16,7 +16,7 @@ export function useRolesPageQuery(
     roles: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
     loading: query.isLoading,
-    fetching: query.isFetching,
+    switching: query.isPlaceholderData, // add this
     error: query.error,
   };
 }
