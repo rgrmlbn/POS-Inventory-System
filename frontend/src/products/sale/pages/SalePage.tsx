@@ -64,7 +64,7 @@ export function SalePage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <SaleSearchForm
-            searching={switching}
+            searching={searching}
             onSearch={(name) => {
               setFromSearch(true);
               setProductName(name);
