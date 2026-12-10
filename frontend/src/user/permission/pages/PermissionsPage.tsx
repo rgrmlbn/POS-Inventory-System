@@ -15,6 +15,8 @@ export function PermissionsPage() {
     size,
   );
 
+  const searching = switching && fromSearch;
+
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <header>
@@ -44,7 +46,7 @@ export function PermissionsPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <PermissionSearchForm
-            searching={switching}
+            searching={searching}
             onSearch={(name) => {
               setFromSearch(true);
               setPermissionName(name);
