@@ -39,6 +39,7 @@ interface MenuItem {
 interface MenuLinksProps {
   menus: MenuItem[];
   compact?: boolean;
+  iconOnly?: boolean;
   onNavigate?: () => void;
 }
 
@@ -52,17 +53,27 @@ function getLinkClass(
   isActive: boolean,
   compact: boolean,
   activeClass = "bg-brand text-on-brand shadow-sm",
+  iconOnly = false,
 ) {
-  return `flex items-center gap-3 rounded-lg ${
-    compact ? "px-3 py-2 text-xs" : "px-3 py-2.5 text-sm"
-  } font-medium transition duration-150 ease-in-out focus:outline-none ${
-    isActive ? activeClass : "text-muted hover:bg-page hover:text-foreground"
-  }`;
+  const sizeClass = compact ? "px-3 py-2 text-xs" : "px-3 py-2.5 text-sm";
+  const alignmentClass = iconOnly ? "justify-center gap-0 px-2" : "";
+  const colorClass = isActive
+    ? activeClass
+    : "text-muted hover:bg-page hover:text-foreground";
+
+  return `flex items-center gap-3 rounded-lg ${sizeClass} ${alignmentClass} font-medium transition duration-150 ease-in-out focus:outline-none ${colorClass}`;
 }
 
-function MenuLinks({ menus, compact = false, onNavigate }: MenuLinksProps) {
+function MenuLinks({
+  menus,
+  compact = false,
+  iconOnly = false,
+  onNavigate,
+}: MenuLinksProps) {
+  const listSpacing = compact ? "gap-1" : "gap-2 pl-4";
+
   return (
-    <ul className={`flex flex-col ${compact ? "gap-1" : "gap-2 pl-4"}`}>
+    <ul className={`flex flex-col ${listSpacing}`}>
       {menus.map((menu) => {
         const Icon = menu.icon;
 
@@ -71,12 +82,14 @@ function MenuLinks({ menus, compact = false, onNavigate }: MenuLinksProps) {
             <NavLink
               to={menu.path}
               onClick={onNavigate}
+              aria-label={iconOnly ? menu.label : undefined}
+              title={iconOnly ? menu.label : undefined}
               className={({ isActive }) =>
-                getLinkClass(isActive, compact, "text-brand")
+                getLinkClass(isActive, compact, "text-brand", iconOnly)
               }
             >
               <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <span>{menu.label}</span>
+              {!iconOnly && <span>{menu.label}</span>}
             </NavLink>
           </li>
         );
@@ -85,76 +98,90 @@ function MenuLinks({ menus, compact = false, onNavigate }: MenuLinksProps) {
   );
 }
 
-type MobileMenu = "process" | "settings" | null;
+type MobileMenu = "process" | "settings";
 
-export function Sidebar() {
+interface SidebarProps {
+  expanded: boolean;
+}
+
+export function Sidebar({ expanded }: SidebarProps) {
   const { pathname } = useLocation();
   const processActive = isMenuActive(pathname, processMenus);
   const settingsActive = isMenuActive(pathname, settingsMenus);
   const [showProcess, setShowProcess] = useState(processActive);
   const [showSettings, setShowSettings] = useState(settingsActive);
-  const [mobileMenu, setMobileMenu] = useState<MobileMenu>(null);
+  const [mobileMenu, setMobileMenu] = useState<MobileMenu | null>(null);
 
-  function toggleMobileMenu(menu: Exclude<MobileMenu, null>) {
-    setMobileMenu(mobileMenu === menu ? null : menu);
+  function toggleMobileMenu(menu: MobileMenu) {
+    
+    if (mobileMenu === menu) {
+      setMobileMenu(null);
+      return;
+    }
+
+    setMobileMenu(menu);
   }
 
   return (
-    <aside className="border-border bg-surface lg:border-r">
-      <div className="flex items-center gap-3 border-b border-border px-4 py-4 lg:hidden">
-        <img
-          alt=""
-          aria-hidden="true"
-          className="h-8 w-8 shrink-0 object-contain"
-          src="/icon.png"
-        />
-        <div className="min-w-0">
-          <p className="text-base font-bold tracking-tight text-foreground">
-            PIMS
-          </p>
-          <p className="text-xs leading-tight text-muted">Store workspace</p>
-        </div>
-      </div>
-
-      <div className="hidden flex-col gap-6 px-4 py-4 lg:flex lg:h-full lg:px-5 lg:py-6">
-        <div className="flex items-center gap-4 px-1">
+    <aside
+      className="border-border bg-surface lg:sticky lg:top-0 lg:h-screen lg:self-start lg:border-r"
+    >
+      <div
+        className={`hidden flex-col gap-8 pt-6 pb-2 lg:flex lg:h-full lg:pt-4 lg:pb-2 ${
+          expanded ? "px-4 lg:px-5" : "px-2"
+        }`}
+      >
+        <div
+          className={`flex items-center px-1 ${
+            expanded ? "gap-3" : "justify-center"
+          }`}
+        >
           <img
             alt=""
             aria-hidden="true"
-            className="h-13 w-13 shrink-0 object-contain"
+            className="h-11 w-11 shrink-0 object-contain"
             src="/icon.png"
           />
-          <div className="min-w-0">
-            <p className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          {expanded && (
+            <div className="min-w-0">
+            <p className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
               PIMS
             </p>
-            <p className="text-sm text-muted">Store workspace</p>
-          </div>
+            <p className="text-xs text-muted">Store workspace</p>
+            </div>
+          )}
         </div>
 
-        <div aria-hidden="true" className="h-px bg-border" />
 
         <nav aria-label="Main navigation" className="min-w-0">
           <ul className="flex flex-col gap-3">
             <li>
               <NavLink
                 to="/dashboard"
-                className={({ isActive }) => getLinkClass(isActive, false)}
+                aria-label={!expanded ? "Dashboard" : undefined}
+                title={!expanded ? "Dashboard" : undefined}
+                className={({ isActive }) =>
+                  getLinkClass(isActive, !expanded, undefined, !expanded)
+                }
               >
                 <FaTachometerAlt
                   aria-hidden="true"
                   className="h-5 w-5 shrink-0"
                 />
-                <span>Dashboard</span>
+                {expanded && <span>Dashboard</span>}
               </NavLink>
             </li>
             <li>
               <button
                 aria-controls="desktop-process-links"
                 aria-expanded={showProcess}
+                aria-label={!expanded ? "Process" : undefined}
+                title={!expanded ? "Process" : undefined}
                 className={`${getLinkClass(
                   processActive || showProcess,
-                  false,
+                  !expanded,
+                  undefined,
+                  !expanded,
                 )} w-full text-left`}
                 onClick={() => setShowProcess(!showProcess)}
                 type="button"
@@ -163,17 +190,23 @@ export function Sidebar() {
                   aria-hidden="true"
                   className="h-5 w-5 shrink-0"
                 />
-                <span className="flex-1">Process</span>
-                <FaChevronDown
-                  aria-hidden="true"
-                  className={`h-3 w-3 transition-transform ${
-                    showProcess ? "rotate-180" : ""
-                  }`}
-                />
+                {expanded && <span className="flex-1">Process</span>}
+                {expanded && (
+                  <FaChevronDown
+                    aria-hidden="true"
+                    className={`h-3 w-3 transition-transform ${
+                      showProcess ? "rotate-180" : ""
+                    }`}
+                  />
+                )}
               </button>
               {showProcess && (
                 <div id="desktop-process-links" className="mt-2">
-                  <MenuLinks menus={processMenus} />
+                  <MenuLinks
+                    menus={processMenus}
+                    compact={!expanded}
+                    iconOnly={!expanded}
+                  />
                 </div>
               )}
             </li>
@@ -181,25 +214,35 @@ export function Sidebar() {
               <button
                 aria-controls="desktop-settings-links"
                 aria-expanded={showSettings}
+                aria-label={!expanded ? "Settings" : undefined}
+                title={!expanded ? "Settings" : undefined}
                 className={`${getLinkClass(
                   settingsActive || showSettings,
-                  false,
+                  !expanded,
+                  undefined,
+                  !expanded,
                 )} w-full text-left`}
                 onClick={() => setShowSettings(!showSettings)}
                 type="button"
               >
                 <FaCog aria-hidden="true" className="h-5 w-5 shrink-0" />
-                <span className="flex-1">Settings</span>
-                <FaChevronDown
-                  aria-hidden="true"
-                  className={`h-3 w-3 transition-transform ${
-                    showSettings ? "rotate-180" : ""
-                  }`}
-                />
+                {expanded && <span className="flex-1">Settings</span>}
+                {expanded && (
+                  <FaChevronDown
+                    aria-hidden="true"
+                    className={`h-3 w-3 transition-transform ${
+                      showSettings ? "rotate-180" : ""
+                    }`}
+                  />
+                )}
               </button>
               {showSettings && (
                 <div id="desktop-settings-links" className="mt-2">
-                  <MenuLinks menus={settingsMenus} />
+                  <MenuLinks
+                    menus={settingsMenus}
+                    compact={!expanded}
+                    iconOnly={!expanded}
+                  />
                 </div>
               )}
             </li>

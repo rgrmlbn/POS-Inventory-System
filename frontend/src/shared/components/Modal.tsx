@@ -41,7 +41,7 @@ export function Modal({
         onClose();
       }}
     >
-      <section className="w-full min-w-0 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
+      <section className="w-full min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-6">
         <header className="mb-5 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold text-foreground">
             {title}

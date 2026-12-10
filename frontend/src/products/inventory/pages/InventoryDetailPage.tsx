@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FiArrowLeft, FiCheck, FiEdit2 } from "react-icons/fi";
-import { Link, useParams } from "react-router-dom";
+import { FiCheck, FiEdit2 } from "react-icons/fi";
+import { useParams } from "react-router-dom";
 import { Modal } from "../../../shared/components/Modal";
 import { InventoryEditForm } from "../components/InventoryEditForm";
 import { useInventoryQuery } from "../hooks/get/useInventoryQuery";
@@ -60,14 +60,6 @@ export function InventoryDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <Link
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand transition hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        to="/inventories"
-      >
-        <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to inventories
-      </Link>
-
       {inventory && (
         <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
           <div className="p-4 sm:p-6 lg:p-8">

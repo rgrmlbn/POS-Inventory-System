@@ -1,7 +1,6 @@
 import axios from "axios";
 import { useState, type ReactNode } from "react";
 import {
-  FiArrowLeft,
   FiCheck,
   FiEdit2,
   FiLoader,
@@ -9,7 +8,7 @@ import {
   FiTrash2,
   FiX,
 } from "react-icons/fi";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { RoleDeleteButton } from "../button/RoleDeleteButton";
 import { RoleEditForm } from "../components/RoleEditForm";
 import { RolePermissionsForm } from "../components/RolePermissionsForm";
@@ -108,14 +107,6 @@ export function RoleDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <Link
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand transition hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        to="/roles"
-      >
-        <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to roles
-      </Link>
-
       {role && (
         <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
           <div className="p-4 sm:p-6 lg:p-8">

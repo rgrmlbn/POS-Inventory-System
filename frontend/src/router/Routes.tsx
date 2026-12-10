@@ -26,17 +26,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<RequireGuest />}>
-        <Route
-          path="/"
-          element={
-            <>
-              <div className="fixed right-3 top-3 z-50 sm:right-4 sm:top-4">
-                <ThemeToggle />
-              </div>
-              <LoginPage />
-            </>
-          }
-        />
+        <Route path="/" element={<LoginPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>

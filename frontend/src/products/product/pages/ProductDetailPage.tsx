@@ -1,7 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
 import {
-  FiArrowLeft,
   FiCheck,
   FiEdit2,
   FiImage,
@@ -9,7 +8,7 @@ import {
   FiTrash2,
   FiX,
 } from "react-icons/fi";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ProductDeleteButton } from "../button/ProductDeleteButton";
 import { ProductEditForm } from "../components/ProductEditForm";
 import { Modal } from "../../../shared/components/Modal";
@@ -99,14 +98,6 @@ export function ProductDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <Link
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand transition hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        to="/products"
-      >
-        <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to products
-      </Link>
-
       {product && (
         <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
           <div className="grid gap-5 p-4 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:p-8">
