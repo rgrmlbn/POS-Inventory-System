@@ -29,16 +29,19 @@ public class ProductController {
     private final CloudinaryImageService cloudinaryImageService;
 
     @PostMapping("/image-upload-signature")
+    @PreAuthorize("hasAuthority('PRODUCT_CREATE')")
     public ResponseEntity<CloudinaryUploadSignatureResponse> createImageUploadSignature() {
         return ResponseEntity.ok(cloudinaryImageService.createUploadSignature());
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('PRODUCT_READ')")
     public ResponseEntity<List<ProductResponse>> getAllProducts() {
 
         return ResponseEntity.ok(productService.getAllProducts());
     }
     @GetMapping("/outOfStockProducts")
+    @PreAuthorize("hasAuthority('PRODUCT_READ')")
     public ResponseEntity<List<ProductResponse>> getAllOutOfStockProducts() {
 
         return ResponseEntity.ok(productService.getAllOutOfStockProducts());
@@ -46,6 +49,7 @@ public class ProductController {
 
 
     @GetMapping("/productName")
+    @PreAuthorize("hasAuthority('PRODUCT_READ')")
     public ResponseEntity<Page<ProductResponse>> getAllProductsByName(
             @RequestParam(required = false) String productName,
             @RequestParam(defaultValue = "0") int page,
@@ -55,7 +59,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-//    @PreAuthorize("hasAuthority('PRODUCT_READ')")
+    @PreAuthorize("hasAuthority('PRODUCT_READ')")
     public ResponseEntity<ProductDetailedResponse> getProductById(
             @PathVariable @Positive Long id) {
 
@@ -83,7 +87,7 @@ public class ProductController {
     }
 
     @PostMapping("/create")
-//    @PreAuthorize("hasAuthority('PRODUCT_CREATE')")
+    @PreAuthorize("hasAuthority('PRODUCT_CREATE')")
     public ResponseEntity<ProductResponse> createProduct(
             @RequestBody @Valid ProductCreateRequest request) {
 
@@ -92,7 +96,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/update")
-//    @PreAuthorize("hasAuthority('PRODUCT_UPDATE')")
+    @PreAuthorize("hasAuthority('PRODUCT_UPDATE')")
     public ResponseEntity<ProductDetailedResponse> updateProductById(
             @PathVariable @Positive Long id,
             @RequestBody @Valid ProductUpdateRequest update) {
@@ -101,7 +105,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}/delete")
-//    @PreAuthorize("hasAuthority('PRODUCT_DELETE')")
+    @PreAuthorize("hasAuthority('PRODUCT_DELETE')")
     public ResponseEntity<Void> deleteProductById(
             @PathVariable @Positive Long id) {
 

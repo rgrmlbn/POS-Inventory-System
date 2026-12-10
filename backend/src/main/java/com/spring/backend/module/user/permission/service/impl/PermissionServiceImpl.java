@@ -21,6 +21,7 @@ public class  PermissionServiceImpl implements PermissionService {
     private final PermissionRepository permissionRepository;
     private final PermissionMapper permissionMapper;
 
+
     @Override
     @Transactional(readOnly = true)
     public List<PermissionResponse> getAllPermissions() {

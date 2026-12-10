@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,12 +22,14 @@ public class SaleController {
     private final SaleService saleService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SALE_READ')")
     public ResponseEntity<List<SaleResponse>> getAllSales() {
 
         return ResponseEntity.ok(saleService.getAllSales());
     }
 
     @GetMapping("/productName")
+    @PreAuthorize("hasAuthority('SALE_READ')")
     public ResponseEntity<Page<SaleResponse>> getAllSalesByProductName(
             @RequestParam(required = false) String productName,
             @RequestParam(defaultValue = "0") int page,
@@ -36,6 +39,7 @@ public class SaleController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('SALE_READ')")
     public ResponseEntity<SaleResponse> getSaleById(
             @PathVariable @Positive Long id) {
 
@@ -43,6 +47,7 @@ public class SaleController {
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasAuthority('SALE_CREATE')")
     public ResponseEntity<SaleResponse> createSale(@Valid @RequestBody SaleCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(saleService.createSale(request));
     }

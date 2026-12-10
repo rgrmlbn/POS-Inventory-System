@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,12 +23,14 @@ public class InventoryController {
     private final InventoryService inventoryService;
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('INVENTORY_READ')")
     public ResponseEntity<List<InventoryResponse>> getAllInventories(){
 
         return ResponseEntity.ok(inventoryService.getAllInventories());
     }
 
     @GetMapping("/productName")
+    @PreAuthorize("hasAuthority('INVENTORY_READ')")
     public ResponseEntity<Page<InventoryResponse>> getAllInventoriesByProductName(
             @RequestParam(required = false) String productName,
             @RequestParam(defaultValue = "0") int page,
@@ -37,6 +40,7 @@ public class InventoryController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('INVENTORY_READ')")
     public ResponseEntity<InventoryResponse> getInventoryById(
             @PathVariable @Positive Long id){
 
@@ -44,6 +48,7 @@ public class InventoryController {
     }
 
     @PatchMapping("/{id}/update")
+    @PreAuthorize("hasAuthority('INVENTORY_UPDATE')")
     public ResponseEntity<InventoryResponse> updateInventoryById(
             @PathVariable @Positive Long id,
             @Valid @RequestBody InventoryUpdateRequest request) {

@@ -25,13 +25,14 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('CATEGORY_READ')")
     public ResponseEntity<List<CategoryResponse>> getAllCategories(){
 
         return  ResponseEntity.ok(categoryService.getAllCategories());
     }
 
     @GetMapping("/categoryName")
-//    @PreAuthorize("hasAuthority('CATEGORY_READ')")
+    @PreAuthorize("hasAuthority('CATEGORY_READ')")
     public ResponseEntity<Page<CategoryResponse>> getAllCategoriesByCategoryName(
             @RequestParam(required = false) String categoryName,
             @RequestParam(defaultValue = "0") int page,
@@ -41,7 +42,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-//    @PreAuthorize("hasAuthority('CATEGORY_READ')")
+    @PreAuthorize("hasAuthority('CATEGORY_READ')")
     public ResponseEntity<CategoryResponse> getCategoryById(
             @PathVariable @Positive Long id) {
 
@@ -49,7 +50,7 @@ public class CategoryController {
     }
 
     @PostMapping("/create")
-//    @PreAuthorize("hasAuthority('CATEGORY_CREATE')")
+    @PreAuthorize("hasAuthority('CATEGORY_CREATE')")
     public ResponseEntity<CategoryResponse> createCategory(
             @RequestBody @Valid CategoryCreateRequest request) {
 
@@ -58,7 +59,7 @@ public class CategoryController {
     }
 
     @PatchMapping("/{id}/update")
-//    @PreAuthorize("hasAuthority('CATEGORY_UPDATE')")
+    @PreAuthorize("hasAuthority('CATEGORY_UPDATE')")
     public ResponseEntity<CategoryResponse> updateCategoryById(
             @PathVariable @Positive Long id,
             @RequestBody @Valid CategoryUpdateRequest update) {
@@ -67,7 +68,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}/delete")
-//    @PreAuthorize("hasAuthority('CATEGORY_DELETE')")
+    @PreAuthorize("hasAuthority('CATEGORY_DELETE')")
     public ResponseEntity<Void> deleteCategoryById(
             @PathVariable @Positive Long id) {
 
@@ -77,7 +78,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/delete-all")
-//    @PreAuthorize("hasAuthority('CATEGORY_DELETE')")
+    @PreAuthorize("hasAuthority('CATEGORY_DELETE')")
     public ResponseEntity<Void> deleteAllCategories() {
 
         categoryService.deleteAllCategories();

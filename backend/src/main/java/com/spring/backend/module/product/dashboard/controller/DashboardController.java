@@ -4,6 +4,7 @@ import com.spring.backend.module.product.dashboard.dto.response.DashboardRespons
 import com.spring.backend.module.product.dashboard.service.interfaces.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,7 @@ public class DashboardController {
     private final DashboardService dashboardService;
 
     @GetMapping("/all-data")
+    @PreAuthorize("hasAuthority('DASHBOARD_READ')")
     public ResponseEntity<DashboardResponse> getDashboardData() {
         return ResponseEntity.ok(dashboardService.getDashboardData());
     }

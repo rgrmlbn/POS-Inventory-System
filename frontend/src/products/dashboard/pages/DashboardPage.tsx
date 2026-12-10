@@ -151,19 +151,11 @@ export function DashboardPage() {
         </p>
       )}
 
-      <section
-        aria-label="Business summary"
-        className="rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6"
-      >
-        <h2 className="text-base font-semibold text-foreground sm:text-lg">
-          Business summary
-        </h2>
-        <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-          {metrics.map((metric) => (
-            <DashboardMetricItem key={metric.label} {...metric} />
-          ))}
-        </dl>
-      </section>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+        {metrics.map((metric) => (
+          <DashboardMetricItem key={metric.label} {...metric} />
+        ))}
+      </dl>
     </div>
   );
 }

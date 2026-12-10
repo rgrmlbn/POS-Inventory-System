@@ -8,11 +8,15 @@ export function UserPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [name, setName] = useState("");
-  const { users, totalPages, fetching, loading, error } = useUsersPageQuery(
+  const [fromSearch, setFromSearch] = useState(false);
+
+  const { users, totalPages, switching, loading, error } = useUsersPageQuery(
     name,
     page,
     size,
   );
+
+  const searching = switching && fromSearch;
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -47,12 +51,14 @@ export function UserPage() {
 
         <div className="border-b border-border px-4 py-4 sm:px-6">
           <UserSearchForm
-            searching={fetching}
+            searching={searching}
             onSearch={(searchName) => {
+              setFromSearch(true);
               setName(searchName);
               setPage(0);
             }}
             onClear={() => {
+              setFromSearch(false);
               setName("");
               setPage(0);
             }}
@@ -66,8 +72,12 @@ export function UserPage() {
             page={page}
             totalPages={totalPages}
             size={size}
-            onPageChange={setPage}
+            onPageChange={(nextPage) => {
+              setFromSearch(false);
+              setPage(nextPage);
+            }}
             onSizeChange={(nextSize) => {
+              setFromSearch(false);
               setSize(nextSize);
               setPage(0);
             }}

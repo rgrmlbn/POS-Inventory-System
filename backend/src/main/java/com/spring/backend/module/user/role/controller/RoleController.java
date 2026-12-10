@@ -45,6 +45,7 @@ public class RoleController {
     public ResponseEntity<List<RoleResponse>> getAllRoles() {
         return ResponseEntity.ok(roleService.getAllRoles());
     }
+
     @GetMapping("/roleName")
     @PreAuthorize("hasAuthority('ROLE_READ')")
     public ResponseEntity<Page<RoleResponse>> getAllRolesByRoleName(

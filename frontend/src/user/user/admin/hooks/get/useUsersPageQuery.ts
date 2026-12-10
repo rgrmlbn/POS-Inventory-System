@@ -12,7 +12,7 @@ export function useUsersPageQuery(name: string, page: number, size: number) {
     users: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
     loading: query.isLoading,
-    fetching: query.isFetching,
+    switching: query.isPlaceholderData,
     error: query.error,
   };
 }
