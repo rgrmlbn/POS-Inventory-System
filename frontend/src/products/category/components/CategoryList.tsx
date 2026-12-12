@@ -9,15 +9,25 @@ interface CategoryListProps {
   error: unknown;
   onEdit: (category: Category) => void;
   onDelete: (category: Category) => void;
+  canEditCategory: boolean;
+  canDeleteCategory: boolean;
 }
 
 interface CategoryItemProps {
   category: Category;
   onEdit: (category: Category) => void;
   onDelete: (category: Category) => void;
+  canEditCategory: boolean;
+  canDeleteCategory: boolean;
 }
 
-function CategoryItem({ category, onEdit, onDelete }: CategoryItemProps) {
+function CategoryItem({
+  category,
+  onEdit,
+  onDelete,
+  canEditCategory,
+  canDeleteCategory,
+}: CategoryItemProps) {
   return (
     <tr className="border-t border-border transition hover:bg-page/70">
       <td className="break-words px-3 py-4 text-sm font-medium text-foreground sm:px-6">
@@ -25,18 +35,22 @@ function CategoryItem({ category, onEdit, onDelete }: CategoryItemProps) {
       </td>
       <td className="whitespace-nowrap px-3 py-4 sm:px-6">
         <div className="flex items-center justify-end gap-2">
-          <button
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70"
-            type="button"
-            title="Edit Category"
-            onClick={() => onEdit(category)}
-          >
-            <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-          </button>
-          <CategoryDeleteButton
-            categoryName={category.categoryName}
-            onDelete={() => onDelete(category)}
-          />
+          {canEditCategory && (
+            <button
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70"
+              type="button"
+              title="Edit Category"
+              onClick={() => onEdit(category)}
+            >
+              <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+            </button>
+          )}
+          {canDeleteCategory && (
+            <CategoryDeleteButton
+              categoryName={category.categoryName}
+              onDelete={() => onDelete(category)}
+            />
+          )}
         </div>
       </td>
     </tr>
@@ -49,6 +63,8 @@ export function CategoryList({
   error,
   onEdit,
   onDelete,
+  canEditCategory,
+  canDeleteCategory,
 }: CategoryListProps) {
   return (
     <div className="overflow-x-auto">
@@ -108,6 +124,8 @@ export function CategoryList({
                 category={category}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                canEditCategory={canEditCategory}
+                canDeleteCategory={canDeleteCategory}
               />
             ))}
         </tbody>

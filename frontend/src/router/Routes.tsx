@@ -21,6 +21,7 @@ import { ProfilePage } from "../user/user/profile/pages/ProfilePage";
 import { RolesPage } from "../user/role/pages/RolesPage";
 import { RoleDetailPage } from "../user/role/pages/RoleDetailPage";
 import { PermissionsPage } from "../user/permission/pages/PermissionsPage";
+import { RequirePermission } from "../user/permission/components/RequirePermission";
 
 export function AppRoutes() {
   return (
@@ -30,29 +31,59 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<RequireAuth />}>
+        <Route element={<RequirePermission permission="DASHBOARD_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="USER_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/users" element={<UserPage />} />
+            <Route path="/users/:id" element={<UserDetailPage />} />
+          </Route>
+        </Route>
         <Route element={<Layout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/users" element={<UserPage />} />
-          <Route path="/users/:id" element={<UserDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/roles" element={<RolesPage />} />
-          <Route path="/roles/:id" element={<RoleDetailPage />} />
-          <Route path="/permissions" element={<PermissionsPage />} />
-
-          <Route path="/products" element={<ProductPage />} />
-
-          <Route path="/products/:id" element={<ProductDetailPage />} />
-
-          <Route path="/categories" element={<CategoryPage />} />
-
-          <Route path="/inventories" element={<InventoryPage />} />
-          <Route path="/inventories/:id" element={<InventoryDetailPage />} />
-
-          <Route path="/sales" element={<SalePage />} />
-          <Route path="/sales/:id" element={<SaleDetailPage />} />
-
-          <Route path="/purchases" element={<PurchasePage />} />
-          <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
+        </Route>
+        <Route element={<RequirePermission permission="ROLE_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/roles" element={<RolesPage />} />
+            <Route path="/roles/:id" element={<RoleDetailPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="PERMISSION_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/permissions" element={<PermissionsPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="PRODUCT_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/products" element={<ProductPage />} />
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="CATEGORY_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/categories" element={<CategoryPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="INVENTORY_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/inventories" element={<InventoryPage />} />
+            <Route path="/inventories/:id" element={<InventoryDetailPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="SALE_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/sales" element={<SalePage />} />
+            <Route path="/sales/:id" element={<SaleDetailPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="PURCHASE_READ" />}>
+          <Route element={<Layout />}>
+            <Route path="/purchases" element={<PurchasePage />} />
+            <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
+          </Route>
         </Route>
       </Route>
 

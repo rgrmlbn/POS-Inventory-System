@@ -14,6 +14,7 @@ import { ProductEditForm } from "../components/ProductEditForm";
 import { Modal } from "../../../shared/components/Modal";
 import { useProductQuery } from "../hooks/get/useProductQuery";
 import { useDeleteProductMutation } from "../hooks/delete/useDeleteProductMutation";
+import { useUserPermissionQuery } from "../../../user/permission/hooks/get/useUserPermissionQuery";
 
 interface ProductDetailItemProps {
   label: string;
@@ -34,14 +35,16 @@ function ProductDetailItem({ label, value }: ProductDetailItemProps) {
 export function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const productId = Number(id);
-  const { product, loading, error } = useProductQuery(productId);
+  const { product, loading, error } = useProductQuery(Number(id));
+  const { permissions } = useUserPermissionQuery();
   const { deleteProduct, deleting } = useDeleteProductMutation();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [returnToProducts, setReturnToProducts] = useState(false);
+  const canUpdateProduct = permissions.includes("PRODUCT_UPDATE");
+  const canDeleteProduct = permissions.includes("PRODUCT_DELETE");
 
   function confirmDelete() {
     if (!product) return;
@@ -127,21 +130,26 @@ export function ProductDetailPage() {
                   </p>
                 </div>
                 <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <button
-                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                    type="button"
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                    Edit
-                  </button>
-                  <ProductDeleteButton
-                    productName={product.productName}
-                    onDelete={() => {
-                      setDeleteError(null);
-                      setIsDeleteModalOpen(true);
-                    }}
-                  />
+                  {canUpdateProduct && (
+                    <button
+                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                    >
+                      <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                      Edit
+                    </button>
+                  )}
+
+                  {canDeleteProduct && (
+                    <ProductDeleteButton
+                      productName={product.productName}
+                      onDelete={() => {
+                        setDeleteError(null);
+                        setIsDeleteModalOpen(true);
+                      }}
+                    />
+                  )}
                 </div>
               </header>
 
@@ -171,10 +179,7 @@ export function ProductDetailPage() {
       )}
 
       {isEditing && product && (
-        <Modal
-          title="Edit product"
-          onClose={() => setIsEditing(false)}
-        >
+        <Modal title="Edit product" onClose={() => setIsEditing(false)}>
           <ProductEditForm
             key={product.id}
             product={product}

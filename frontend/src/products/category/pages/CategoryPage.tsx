@@ -10,6 +10,7 @@ import { CategoryCreateForm } from "../components/CategoryCreateForm";
 import { CategoryEditForm } from "../components/CategoryEditForm";
 import { Modal } from "../../../shared/components/Modal";
 import type { Category } from "../types/Category";
+import { useUserPermissionQuery } from "../../../user/permission/hooks/get/useUserPermissionQuery";
 
 export function CategoryPage() {
   const [page, setPage] = useState(0);
@@ -25,6 +26,11 @@ export function CategoryPage() {
 
   const { categories, totalPages, loading, switching, error } =
     useCategoriesPageQuery(categoryName, page, size);
+
+  const { permissions } = useUserPermissionQuery();
+  const canCreateCategory = permissions.includes("CATEGORY_CREATE");
+  const canEditCategory = permissions.includes("CATEGORY_UPDATE");
+  const canDeleteCategory = permissions.includes("CATEGORY_DELETE");
 
   const searching = switching && fromSearch;
 
@@ -77,14 +83,16 @@ export function CategoryPage() {
                 Add a category or find one by category.
               </p>
             </div>
-            <button
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
-              type="button"
-              onClick={() => setIsCreateModalOpen(true)}
-            >
-              <FiPlus aria-hidden="true" className="h-4 w-4" />
-              Add category
-            </button>
+            {canCreateCategory && (
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
+                type="button"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
+                <FiPlus aria-hidden="true" className="h-4 w-4" />
+                Add category
+              </button>
+            )}
           </div>
         </div>
 
@@ -109,6 +117,8 @@ export function CategoryPage() {
           loading={loading}
           error={error}
           onEdit={setEditingCategory}
+          canEditCategory={canEditCategory}
+          canDeleteCategory={canDeleteCategory}
           onDelete={(category) => {
             setDeleteError(null);
             setDeleteTarget(category);
