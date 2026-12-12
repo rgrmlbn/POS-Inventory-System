@@ -5,7 +5,7 @@ export function useUserQuery(id: number) {
   const query = useQuery({
     queryKey: ["user", id],
     queryFn: () => UserAdminService.getUserById(id),
-    enabled: Number.isInteger(id) && id > 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

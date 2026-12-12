@@ -4,7 +4,8 @@ import { InventoryService } from "../../services/InventoryService";
 export function useInventoriesQuery() {
   const query = useQuery({
     queryKey: ["inventories", "all"],
-    queryFn: () => InventoryService.getAllInventories()
+    queryFn: () => InventoryService.getAllInventories(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

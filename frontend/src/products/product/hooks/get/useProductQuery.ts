@@ -5,6 +5,7 @@ export function useProductQuery(id: number) {
   const query = useQuery({
     queryKey: ["product", id],
     queryFn: () => ProductService.getProductById(id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

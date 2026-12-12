@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { PermissionService } from "../../services/PermissionService";
 
-export function usePermissionsQuery(enabled = true) {
+export function usePermissionsQuery() {
   const query = useQuery({
     queryKey: ["permissions"],
     queryFn: () => PermissionService.getAllPermissions(),
-    enabled,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

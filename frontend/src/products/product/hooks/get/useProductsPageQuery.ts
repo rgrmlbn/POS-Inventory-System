@@ -12,6 +12,7 @@ export function useProductsPageQuery(
     queryFn: () =>
       ProductService.getAllProductsByProductName(productName, page, size),
     placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

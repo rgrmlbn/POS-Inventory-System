@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 export function useSalesQuery() {
   const query = useQuery({
     queryKey: ["sales", "all"],
-    queryFn: () => SaleService.getAllSales()
+    queryFn: () => SaleService.getAllSales(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

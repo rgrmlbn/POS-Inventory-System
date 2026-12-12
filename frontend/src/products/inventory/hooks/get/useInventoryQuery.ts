@@ -5,6 +5,7 @@ export function useInventoryQuery(id: number) {
   const query = useQuery({
     queryKey: ["inventory", id],
     queryFn: () => InventoryService.getInventoryById(id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

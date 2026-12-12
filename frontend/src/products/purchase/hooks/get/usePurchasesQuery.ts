@@ -6,6 +6,7 @@ export function usePurchasesQuery() {
   const query = useQuery({
     queryKey: ["purchases", "all"],
     queryFn: () => PurchaseService.getAllPurchases(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

@@ -5,6 +5,7 @@ export function useCategoriesQuery() {
   const query = useQuery({
     queryKey: ["categories", "all"],
     queryFn: () => CategoryService.getAllCategories(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

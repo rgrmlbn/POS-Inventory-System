@@ -5,6 +5,7 @@ export function useDashboardQuery() {
   const query = useQuery({
     queryKey: ["dashboard", "all"],
     queryFn: DashboardService.getDashboardData,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

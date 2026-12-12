@@ -11,6 +11,7 @@ export function useCategoriesPageQuery(
     queryFn: () =>
       CategoryService.getAllCategoriesByCategoryName(categoryName, page, size),
     placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

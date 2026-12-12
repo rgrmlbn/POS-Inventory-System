@@ -5,6 +5,7 @@ export function useCategoryQuery(id: number) {
   const query = useQuery({
     queryKey: ["category", id],
     queryFn: () => CategoryService.getCategoryById(id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

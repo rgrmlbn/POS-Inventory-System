@@ -5,6 +5,7 @@ export function useProfileQuery() {
   const query = useQuery({
     queryKey: ["profile"],
     queryFn: () => UserProfileService.getMe(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {
