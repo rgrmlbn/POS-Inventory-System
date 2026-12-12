@@ -16,6 +16,7 @@ export function useSetRolePermissionsMutation() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
       queryClient.invalidateQueries({ queryKey: ["role", id] });
+      queryClient.invalidateQueries({ queryKey: ["myPermissions"] });
     },
   });
 

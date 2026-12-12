@@ -8,5 +8,7 @@ import java.util.List;
 public interface PermissionService {
     List<PermissionResponse> getAllPermissions();
 
+    List<String> getMyPermissions();
+
     Page<PermissionResponse> getAllPermissionsByPermissionName(String permissionName, int page, int size);
 }

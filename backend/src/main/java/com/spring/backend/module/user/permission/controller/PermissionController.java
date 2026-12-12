@@ -36,13 +36,24 @@ public class PermissionController {
      * @return a {@link ResponseEntity} containing the list of permissions
      */
     @GetMapping
-    @PreAuthorize("hasAuthority('ROLE_READ')")
+    @PreAuthorize("hasAuthority('PERMISSION_READ')")
     public ResponseEntity<List<PermissionResponse>> getAllPermissions() {
         return ResponseEntity.ok(permissionService.getAllPermissions());
     }
 
+    /**
+     * Retrieves the permissions assigned to the authenticated user through their roles.
+     *
+     * @return 200 with the current user's permissions
+     */
+    @GetMapping("/me")
+    @PreAuthorize("hasAuthority('PERMISSION_READ')")
+    public ResponseEntity<List<String>> getMyPermissions() {
+        return ResponseEntity.ok(permissionService.getMyPermissions());
+    }
+
     @GetMapping("/permissionName")
-    @PreAuthorize("hasAuthority('ROLE_READ')")
+    @PreAuthorize("hasAuthority('PERMISSION_READ')")
     public ResponseEntity<Page<PermissionResponse>> getAllPermissionsByPermissionName(
             @RequestParam(required = false) String permissionName,
             @RequestParam(defaultValue = "0") int page,

@@ -28,4 +28,12 @@ export const PermissionService = {
     );
     return response.data;
   },
+
+
+  async getMyPermissions() {
+    const response = await axios.get<string[]>(
+      "/api/v1/permissions/me",
+    );
+    return response.data;
+  }
 };
