@@ -6,6 +6,7 @@ import { RoleCreateForm } from "../components/RoleCreateForm";
 import { RoleList } from "../components/RoleList";
 import { RoleSearchForm } from "../components/RoleSearchForm";
 import { useRolesPageQuery } from "../hooks/get/useRolesPageQuery";
+import { useUserPermissionQuery } from "../../permission/hooks/get/useUserPermissionQuery";
 
 export function RolesPage() {
   const [page, setPage] = useState(0);
@@ -23,6 +24,8 @@ export function RolesPage() {
 
   const searching = switching && fromSearch;
 
+  const { permissions } = useUserPermissionQuery();
+  const canCreateRole = permissions.includes("ROLE_CREATE");
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -52,14 +55,16 @@ export function RolesPage() {
                 Add a role or find one by name.
               </p>
             </div>
-            <button
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
-              type="button"
-              onClick={() => setIsCreateModalOpen(true)}
-            >
-              <FiPlus aria-hidden="true" className="h-4 w-4" />
-              Add role
-            </button>
+            {canCreateRole && (
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
+                type="button"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
+                <FiPlus aria-hidden="true" className="h-4 w-4" />
+                Add role
+              </button>
+            )}
           </div>
         </div>
 

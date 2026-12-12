@@ -30,7 +30,7 @@ public class UserProfileController {
      * @return 200 with the user's profile
      */
     @GetMapping
-    public ResponseEntity<UserResponse> ggetMe() {
+    public ResponseEntity<UserResponse> getMe() {
         return ResponseEntity.ok(userProfileService.getMe());
     }
 

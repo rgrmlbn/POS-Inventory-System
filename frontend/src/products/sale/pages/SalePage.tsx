@@ -6,6 +6,7 @@ import { SaleCreateForm } from "../components/SaleCreateForm";
 import { SaleList } from "../components/SaleList";
 import { SaleSearchForm } from "../components/SaleSearchForm";
 import { useSalesPageQuery } from "../hooks/get/useSalesPageQuery";
+import { useUserPermissionQuery } from "../../../user/permission/hooks/get/useUserPermissionQuery";
 
 export function SalePage() {
   const [page, setPage] = useState(0);
@@ -22,6 +23,9 @@ export function SalePage() {
   );
 
   const searching = switching && fromSearch;
+
+  const { permissions } = useUserPermissionQuery();
+  const canCreateSale = permissions.includes("SALE_CREATE");
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -51,14 +55,16 @@ export function SalePage() {
                 Create a sale or search sales by product.
               </p>
             </div>
-            <button
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
-              type="button"
-              onClick={() => setIsCreateModalOpen(true)}
-            >
-              <FiPlus aria-hidden="true" className="h-4 w-4" />
-              Create sale
-            </button>
+            {canCreateSale && (
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
+                type="button"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
+                <FiPlus aria-hidden="true" className="h-4 w-4" />
+                Create sale
+              </button>
+            )}
           </div>
         </div>
 

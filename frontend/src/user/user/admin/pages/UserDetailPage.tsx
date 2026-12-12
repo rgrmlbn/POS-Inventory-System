@@ -15,6 +15,7 @@ import { Modal } from "../../../../shared/components/Modal";
 import { useUserQuery } from "../hooks/get/useUserQuery";
 import { useDeleteUserMutation } from "../hooks/delete/useDeleteUserMutation";
 import { UserRoleAssignmentForm } from "../../role/components/UserRoleAssignmentForm";
+import { useUserPermissionQuery } from "../../../permission/hooks/get/useUserPermissionQuery";
 
 interface UserDetailItemProps {
   label: string;
@@ -44,6 +45,11 @@ export function UserDetailPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [returnToUsers, setReturnToUsers] = useState(false);
+
+  const { permissions } = useUserPermissionQuery();
+  const canEditUser = permissions.includes("USER_UPDATE");
+  const canDeleteUser = permissions.includes("USER_DELETE");
+  const canAssignRoles = permissions.includes("USER_ASSIGN_ROLE");
 
   function confirmDelete() {
     if (!user) return;
@@ -119,30 +125,38 @@ export function UserDetailPage() {
                   {user.name}
                 </h1>
               </div>
+
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-                <button
-                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                  type="button"
-                  onClick={() => setIsAssigningRoles(true)}
-                >
-                  <FiShield aria-hidden="true" className="h-4 w-4" />
-                  Assign roles
-                </button>
-                <button
-                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                  Edit user
-                </button>
-                <UserDeleteButton
-                  name={user.name}
-                  onDelete={() => {
-                    setDeleteError(null);
-                    setIsDeleteModalOpen(true);
-                  }}
-                />
+                {canAssignRoles && (
+                  <button
+                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                    type="button"
+                    onClick={() => setIsAssigningRoles(true)}
+                  >
+                    <FiShield aria-hidden="true" className="h-4 w-4" />
+                    Assign roles
+                  </button>
+                )}
+                {canEditUser && (
+                  <button
+                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                    type="button"
+                    onClick={() => setIsEditing(true)}
+                  >
+                    <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                    Edit user
+                  </button>
+                )}
+
+                {canDeleteUser && (
+                  <UserDeleteButton
+                    name={user.name}
+                    onDelete={() => {
+                      setDeleteError(null);
+                      setIsDeleteModalOpen(true);
+                    }}
+                  />
+                )}
               </div>
             </header>
 
@@ -156,7 +170,10 @@ export function UserDetailPage() {
                         key={role}
                         className="rounded-full bg-brand-soft uppercase px-2.5 py-1 text-xs font-medium text-brand"
                       >
-                        {(role).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                        {role
+                          .split("_")
+                          .map((w) => w.charAt(0) + w.slice(1))
+                          .join(" ")}
                       </span>
                     ))}
                   </span>
@@ -172,7 +189,10 @@ export function UserDetailPage() {
                         key={permission}
                         className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand"
                       >
-                        {(permission).split("_").map((w) => w.charAt(0) + w.slice(1)).join(" ")}
+                        {permission
+                          .split("_")
+                          .map((w) => w.charAt(0) + w.slice(1))
+                          .join(" ")}
                       </span>
                     ))}
                   </span>
