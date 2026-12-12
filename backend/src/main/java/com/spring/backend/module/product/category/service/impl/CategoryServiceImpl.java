@@ -20,7 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,10 +33,11 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "categoryAll")
     public List<CategoryResponse> getAllCategories() {
         return categoryRepository.findAll().stream()
-                .map(CategoryEntity -> categoryMapper.toResponse(CategoryEntity))
-                .toList();
+                .map(categoryMapper::toResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -74,7 +77,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-//    @CacheEvict(value = "categoryPagesAll", allEntries = true)
+    @CacheEvict(value = "categoryAll", allEntries = true)
     public CategoryResponse createCategory(CategoryCreateRequest request) {
 
         if (categoryRepository.existsByCategoryName(request.getCategoryName())) {
@@ -93,7 +96,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Caching(
             put = @CachePut(value = "category", key = "#id"),
             evict = @CacheEvict(
-                    cacheNames = {"categoryPagesAll", "product", "productPagesAll", "productPagesSku", "productPagesCategory"},
+                    cacheNames = {"categoryAll", "product", "productAll"},
                     allEntries = true)
     )
     public CategoryResponse updateCategoryById(Long id, CategoryUpdateRequest request) {
@@ -120,7 +123,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Caching(evict = {
             @CacheEvict(value = "category", key = "#id"),
             @CacheEvict(
-                    cacheNames = {"categoryPagesAll", "product", "productPagesAll", "productPagesSku", "productPagesCategory"},
+                    cacheNames = {"categoryAll", "product", "productAll"},
                     allEntries = true)
     })
     public void deleteCategoryById(Long id) {
@@ -133,14 +136,11 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = "category", allEntries = true),
-            @CacheEvict(
-                    cacheNames = {"categoryPagesAll", "product", "productPagesAll", "productPagesSku", "productPagesCategory"},
-                    allEntries = true)
-    })
+    @CacheEvict(
+            cacheNames = {"category", "categoryAll", "product", "productAll"},
+            allEntries = true
+    )
     public void deleteAllCategories() {
-
         categoryRepository.deleteAll();
     }
 }
