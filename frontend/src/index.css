@@ -27,6 +27,10 @@
   --color-tone-amber-soft: var(--tone-amber-soft);
   --color-tone-sky: var(--tone-sky);
   --color-tone-sky-soft: var(--tone-sky-soft);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-teal-soft: var(--tone-teal-soft);
+  --color-tone-orange: var(--tone-orange);
+  --color-tone-orange-soft: var(--tone-orange-soft);
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -56,6 +60,10 @@
   --tone-amber-soft: #fef3c7;
   --tone-sky: #0284c7;
   --tone-sky-soft: #e0f2fe;
+  --tone-teal: #0f766e;
+  --tone-teal-soft: #ccfbf1;
+  --tone-orange: #ea580c;
+  --tone-orange-soft: #ffedd5;
 }
 
 .dark {
@@ -83,6 +91,10 @@
   --tone-amber-soft: #451a03;
   --tone-sky: #38bdf8;
   --tone-sky-soft: #0c4a6e;
+  --tone-teal: #2dd4bf;
+  --tone-teal-soft: #134e4a;
+  --tone-orange: #fb923c;
+  --tone-orange-soft: #7c2d12;
 }
 
 html {

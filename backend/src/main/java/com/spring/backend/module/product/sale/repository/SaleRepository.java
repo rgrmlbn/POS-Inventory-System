@@ -1,6 +1,7 @@
 package com.spring.backend.module.product.sale.repository;
 
 import com.spring.backend.module.product.sale.entity.SaleEntity;
+import com.spring.backend.module.product.sale.enums.SaleStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -22,6 +23,15 @@ public interface SaleRepository extends JpaRepository<SaleEntity, Long> {
 
     @Query("SELECT SUM(saleEntity.totalAmount) FROM  SaleEntity saleEntity")
     Optional<BigDecimal> sumSaleTotalAmount();
+
+    @Query("SELECT SUM(saleEntity.totalAmount) FROM SaleEntity saleEntity " +
+            "WHERE saleEntity.saleStatus = :saleStatus")
+    Optional<BigDecimal> sumSaleTotalAmountBySaleStatus(SaleStatus saleStatus);
+
+    @Query("SELECT SUM(saleItemEntity.unitCost * saleItemEntity.saleQuantity) " +
+            "FROM SaleItemEntity saleItemEntity " +
+            "WHERE saleItemEntity.sale.saleStatus = :saleStatus")
+    Optional<BigDecimal> sumSaleItemCostBySaleStatus(SaleStatus saleStatus);
 
 
 }

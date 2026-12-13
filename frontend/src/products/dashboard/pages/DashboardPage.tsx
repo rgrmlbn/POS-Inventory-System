@@ -1,9 +1,11 @@
 import {
   RiAlertFill,
   RiBox3Fill,
-  RiLineChartFill,
+  RiFundsBoxFill,
+  RiShoppingBasket2Fill,
   RiShoppingCart2Fill,
   RiStackFill,
+  RiLineChartFill,
 } from "react-icons/ri";
 import { TbCurrencyPeso } from "react-icons/tb";
 import type { IconType } from "react-icons";
@@ -85,18 +87,18 @@ export function DashboardPage() {
 
   const metrics: DashboardMetricItemProps[] = [
     {
-      label: "Total products",
-      value: dashboard.productCount.toLocaleString(),
-      description: "Products registered in your catalog.",
-      icon: RiBox3Fill,
-      iconClassName: "bg-tone-blue-soft text-tone-blue",
+      label: "Gross profit",
+      value: formatAmount(dashboard.grossProfit),
+      description: "Total sales revenue minus the cost of goods sold.",
+      icon: RiFundsBoxFill,
+      iconClassName: "bg-tone-teal-soft text-tone-teal",
     },
     {
-      label: "Inventory quantity",
-      value: dashboard.inventoryProductQuantity.toLocaleString(),
-      description: "Total quantity recorded across inventory.",
-      icon: RiStackFill,
-      iconClassName: "bg-tone-violet-soft text-tone-violet",
+      label: "Sales total amount",
+      value: formatAmount(dashboard.saleTotalAmount),
+      description: "Total amount recorded for sales.",
+      icon: RiLineChartFill,
+      iconClassName: "bg-tone-sky-soft text-tone-sky",
     },
     {
       label: "Out of stock",
@@ -104,6 +106,14 @@ export function DashboardPage() {
       description: "Products currently reported out of stock.",
       icon: RiAlertFill,
       iconClassName: "bg-tone-red-soft text-tone-red",
+    },
+    {
+      label: "At or below reorder level",
+      value: dashboard.belowReorderLevelProductCount.toLocaleString(),
+      description:
+        "Products that have reached or fallen below their reorder level.",
+      icon: RiShoppingBasket2Fill,
+      iconClassName: "bg-tone-orange-soft text-tone-orange",
     },
     {
       label: "Inventory value",
@@ -120,11 +130,18 @@ export function DashboardPage() {
       iconClassName: "bg-tone-amber-soft text-tone-amber",
     },
     {
-      label: "Sales total amount",
-      value: formatAmount(dashboard.saleTotalAmount),
-      description: "Total amount recorded for sales.",
-      icon: RiLineChartFill,
-      iconClassName: "bg-tone-sky-soft text-tone-sky",
+      label: "Inventory quantity",
+      value: dashboard.inventoryProductQuantity.toLocaleString(),
+      description: "Total quantity recorded across inventory.",
+      icon: RiStackFill,
+      iconClassName: "bg-tone-violet-soft text-tone-violet",
+    },
+    {
+      label: "Total products",
+      value: dashboard.productCount.toLocaleString(),
+      description: "Products registered in your catalog.",
+      icon: RiBox3Fill,
+      iconClassName: "bg-tone-blue-soft text-tone-blue",
     },
   ];
 
@@ -151,7 +168,7 @@ export function DashboardPage() {
         </p>
       )}
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {metrics.map((metric) => (
           <DashboardMetricItem key={metric.label} {...metric} />
         ))}

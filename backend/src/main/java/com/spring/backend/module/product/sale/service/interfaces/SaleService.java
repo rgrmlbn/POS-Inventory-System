@@ -11,6 +11,8 @@ public interface SaleService {
 
     BigDecimal getSaleTotalAmount();
 
+    BigDecimal getGrossProfit();
+
     List<SaleResponse> getAllSales();
 
     Page<SaleResponse> getAllSalesByProductName(String productName, int page, int size);

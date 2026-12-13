@@ -29,6 +29,18 @@ public class InventoryController {
         return ResponseEntity.ok(inventoryService.getAllInventories());
     }
 
+    @GetMapping("/belowReorderLevel")
+    @PreAuthorize("hasAuthority('INVENTORY_READ')")
+    public ResponseEntity<List<InventoryResponse>> getAllInventoriesBelowReorderLevel() {
+        return ResponseEntity.ok(inventoryService.getAllInventoriesBelowReorderLevel());
+    }
+
+    @GetMapping("/belowReorderLevel/count")
+    @PreAuthorize("hasAuthority('INVENTORY_READ')")
+    public ResponseEntity<Long> getAllBelowReorderLevelProductCount() {
+        return ResponseEntity.ok(inventoryService.getAllBelowReorderLevelProductCount());
+    }
+
     @GetMapping("/productName")
     @PreAuthorize("hasAuthority('INVENTORY_READ')")
     public ResponseEntity<Page<InventoryResponse>> getAllInventoriesByProductName(

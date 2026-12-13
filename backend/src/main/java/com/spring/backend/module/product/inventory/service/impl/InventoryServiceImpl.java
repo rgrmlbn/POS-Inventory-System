@@ -2,8 +2,6 @@ package com.spring.backend.module.product.inventory.service.impl;
 
 import com.spring.backend.module.exception.common.ResourceNotFoundException;
 
-import com.spring.backend.module.product.category.dto.response.CategoryResponse;
-import com.spring.backend.module.product.category.entity.CategoryEntity;
 import com.spring.backend.module.product.inventory.dto.request.InventoryUpdateRequest;
 import com.spring.backend.module.product.inventory.dto.response.InventoryResponse;
 import com.spring.backend.module.product.inventory.entity.InventoryEntity;
@@ -21,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -47,6 +46,21 @@ public class InventoryServiceImpl implements InventoryService {
     public BigDecimal getInventoryValue() {
         return inventoryRepository.sumInventoryValue().orElse(BigDecimal.ZERO);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<InventoryResponse> getAllInventoriesBelowReorderLevel() {
+        return inventoryRepository.findAllBelowReorderLevel().stream()
+                .map(inventoryMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long getAllBelowReorderLevelProductCount() {
+        return inventoryRepository.countAllBelowReorderLevel();
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -138,16 +152,28 @@ public class InventoryServiceImpl implements InventoryService {
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
-    public void increaseStock(Long productId, int productQuantity) {
+    public void receiveStock(Long productId, int purchaseQuantity, BigDecimal unitCost) {
 
-        if (productQuantity <= 0) {
+        if (purchaseQuantity <= 0) {
             throw new IllegalArgumentException("Stock quantity must be greater than zero.");
+        }
+        if (unitCost == null || unitCost.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Unit cost must be greater than zero.");
         }
 
         InventoryEntity inventory = inventoryRepository.findByProductId(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory"));
 
-        inventory.setProductQuantity(inventory.getProductQuantity() + productQuantity);
+        int currentQuantity = inventory.getProductQuantity();
+        long updatedQuantity = (long) currentQuantity + purchaseQuantity;
+        BigDecimal currentStockValue = inventory.getProduct().getCostPrice()
+                .multiply(BigDecimal.valueOf(currentQuantity));
+        BigDecimal receivedStockValue = unitCost.multiply(BigDecimal.valueOf(purchaseQuantity));
+        BigDecimal weightedAverageCost = currentStockValue.add(receivedStockValue)
+                .divide(BigDecimal.valueOf(updatedQuantity), 2, RoundingMode.HALF_UP);
+
+        inventory.getProduct().setCostPrice(weightedAverageCost);
+        inventory.setProductQuantity(Math.toIntExact(updatedQuantity));
         inventoryRepository.save(inventory);
     }
 

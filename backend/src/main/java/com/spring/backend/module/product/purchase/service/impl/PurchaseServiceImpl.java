@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -34,7 +35,6 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "purchaseTotalCost")
     public BigDecimal getPurchaseTotalCost() {
         return purchaseRepository.sumPurchaseTotalCost().orElse(BigDecimal.ZERO);
     }
@@ -88,7 +88,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Caching(evict = {
             @CacheEvict(value = "purchase", allEntries = true),
             @CacheEvict(value = "purchaseAll", allEntries = true),
-            @CacheEvict(value = "purchaseTotalCost", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
     public PurchaseResponse createPurchase(PurchaseCreateRequest request) {
@@ -96,9 +95,11 @@ public class PurchaseServiceImpl implements PurchaseService {
         ProductEntity product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product"));
 
-        inventoryService.increaseStock(product.getId(), request.getPurchaseQuantity());
+        BigDecimal unitCost = request.getUnitCost().setScale(2, RoundingMode.HALF_UP);
+        inventoryService.receiveStock(product.getId(), request.getPurchaseQuantity(), unitCost);
 
         PurchaseEntity purchase = purchaseMapper.toEntity(request, product);
+        purchase.setUnitCost(unitCost);
 
         purchase.setTotalCost(
                 purchase.getUnitCost().multiply(

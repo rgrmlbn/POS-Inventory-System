@@ -16,6 +16,10 @@ public interface InventoryService {
 
     BigDecimal getInventoryValue();
 
+    List<InventoryResponse> getAllInventoriesBelowReorderLevel();
+
+    Long getAllBelowReorderLevelProductCount();
+
     List<InventoryResponse> getAllInventories();
 
     Page<InventoryResponse> getAllInventoriesByProductName(String productName, int page, int size);
@@ -26,7 +30,7 @@ public interface InventoryService {
 
     InventoryResponse updateInventoryById(Long id, InventoryUpdateRequest request);
 
-    void increaseStock(Long productId, int productQuantity);   // used by purchase
+    void receiveStock(Long productId, int purchaseQuantity, BigDecimal unitCost);
     void decreaseStock(Long productId, int productQuantity);   // used by sale, throws if quantity > stock
 
 }

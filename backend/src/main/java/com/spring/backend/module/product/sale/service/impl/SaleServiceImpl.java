@@ -40,9 +40,21 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "saleTotalAmount")
     public BigDecimal getSaleTotalAmount() {
         return saleRepository.sumSaleTotalAmount().orElse(BigDecimal.ZERO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal getGrossProfit() {
+        BigDecimal completedSalesRevenue = saleRepository
+                .sumSaleTotalAmountBySaleStatus(SaleStatus.COMPLETED)
+                .orElse(BigDecimal.ZERO);
+        BigDecimal completedSalesCost = saleRepository
+                .sumSaleItemCostBySaleStatus(SaleStatus.COMPLETED)
+                .orElse(BigDecimal.ZERO);
+
+        return completedSalesRevenue.subtract(completedSalesCost);
     }
 
     @Override
@@ -92,7 +104,6 @@ public class SaleServiceImpl implements SaleService {
     @Caching(evict = {
             @CacheEvict(value = "sale", allEntries = true),
             @CacheEvict(value = "saleAll", allEntries = true),
-            @CacheEvict(value = "saleTotalAmount", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
     public SaleResponse createSale(SaleCreateRequest request) {

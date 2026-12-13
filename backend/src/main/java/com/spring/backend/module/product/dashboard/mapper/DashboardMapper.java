@@ -13,7 +13,10 @@ public class DashboardMapper {
             Long outOfStockProductCount,
             BigDecimal inventoryValue,
             BigDecimal purchaseTotalCost,
-            BigDecimal saleTotalAmount) {
+            BigDecimal saleTotalAmount,
+            Long belowReorderLevelProductCount,
+            BigDecimal grossProfit
+            ) {
         return DashboardResponse.builder()
                 .productCount(productCount)
                 .inventoryProductQuantity(inventoryProductQuantity)
@@ -21,6 +24,8 @@ public class DashboardMapper {
                 .inventoryValue(inventoryValue)
                 .purchaseTotalCost(purchaseTotalCost)
                 .saleTotalAmount(saleTotalAmount)
+                .belowReorderLevelProductCount(belowReorderLevelProductCount)
+                .grossProfit(grossProfit)
                 .build();
     }
 }

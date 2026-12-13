@@ -34,6 +34,8 @@ public class DashboardServiceImpl implements DashboardService {
         BigDecimal inventoryValue = inventoryService.getInventoryValue();
         BigDecimal purchaseTotalCost = purchaseService.getPurchaseTotalCost();
         BigDecimal saleTotalAmount = saleService.getSaleTotalAmount();
+        Long belowReorderLevelProductCount = inventoryService.getAllBelowReorderLevelProductCount();
+        BigDecimal grossProfit = saleService.getGrossProfit();
 
         return dashboardMapper.toDashboardResponse(
                 productCount,
@@ -41,6 +43,9 @@ public class DashboardServiceImpl implements DashboardService {
                 outOfStockProductCount,
                 inventoryValue,
                 purchaseTotalCost,
-                saleTotalAmount);
+                saleTotalAmount,
+                belowReorderLevelProductCount,
+                grossProfit
+        );
     }
 }

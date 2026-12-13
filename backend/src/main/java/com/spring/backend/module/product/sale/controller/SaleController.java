@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -26,6 +27,12 @@ public class SaleController {
     public ResponseEntity<List<SaleResponse>> getAllSales() {
 
         return ResponseEntity.ok(saleService.getAllSales());
+    }
+
+    @GetMapping("/grossProfit")
+    @PreAuthorize("hasAuthority('SALE_READ')")
+    public ResponseEntity<BigDecimal> getGrossProfit() {
+        return ResponseEntity.ok(saleService.getGrossProfit());
     }
 
     @GetMapping("/productName")

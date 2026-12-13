@@ -20,4 +20,6 @@ public class DashboardResponse {
     private BigDecimal inventoryValue;
     private BigDecimal purchaseTotalCost;
     private BigDecimal saleTotalAmount;
+    private Long belowReorderLevelProductCount;
+    private BigDecimal grossProfit;
 }
