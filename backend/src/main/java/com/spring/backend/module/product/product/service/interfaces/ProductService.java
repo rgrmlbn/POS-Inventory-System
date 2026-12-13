@@ -8,10 +8,13 @@ import com.spring.backend.module.product.product.dto.response.ProductResponse;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ProductService {
 
     Long getProductCount();
+
+    Map<String, Long> getProductCountsByCategory();
 
     List<ProductResponse> getAllOutOfStockProducts();
 

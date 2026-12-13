@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public class DashboardServiceImpl implements DashboardService {
         BigDecimal saleTotalAmount = saleService.getSaleTotalAmount();
         Long belowReorderLevelProductCount = inventoryService.getAllBelowReorderLevelProductCount();
         BigDecimal grossProfit = saleService.getGrossProfit();
+        Map<String, Long> productCountsByCategory = productService.getProductCountsByCategory();
 
         return dashboardMapper.toDashboardResponse(
                 productCount,
@@ -45,7 +47,8 @@ public class DashboardServiceImpl implements DashboardService {
                 purchaseTotalCost,
                 saleTotalAmount,
                 belowReorderLevelProductCount,
-                grossProfit
+                grossProfit,
+                productCountsByCategory
         );
     }
 }

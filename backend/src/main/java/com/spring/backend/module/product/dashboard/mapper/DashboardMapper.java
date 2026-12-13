@@ -4,6 +4,7 @@ import com.spring.backend.module.product.dashboard.dto.response.DashboardRespons
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Component
 public class DashboardMapper {
@@ -15,7 +16,8 @@ public class DashboardMapper {
             BigDecimal purchaseTotalCost,
             BigDecimal saleTotalAmount,
             Long belowReorderLevelProductCount,
-            BigDecimal grossProfit
+            BigDecimal grossProfit,
+            Map<String, Long> productCountsByCategory
             ) {
         return DashboardResponse.builder()
                 .productCount(productCount)
@@ -26,6 +28,7 @@ public class DashboardMapper {
                 .saleTotalAmount(saleTotalAmount)
                 .belowReorderLevelProductCount(belowReorderLevelProductCount)
                 .grossProfit(grossProfit)
+                .productCountsByCategory(productCountsByCategory)
                 .build();
     }
 }

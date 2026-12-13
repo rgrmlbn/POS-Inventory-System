@@ -11,6 +11,7 @@ export function useCreateProductMutation() {
       ProductService.createProduct(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "all"] });
     },
   });
 

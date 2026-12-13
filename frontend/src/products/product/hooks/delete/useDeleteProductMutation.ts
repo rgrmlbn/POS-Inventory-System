@@ -9,6 +9,7 @@ export function useDeleteProductMutation() {
     onSuccess: (_, id) => {
       queryClient.removeQueries({ queryKey: ["product", id] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "all"] });
     },
   });
 

@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -40,6 +41,13 @@ public class ProductController {
 
         return ResponseEntity.ok(productService.getAllProducts());
     }
+
+    @GetMapping("/category-counts")
+    @PreAuthorize("hasAuthority('PRODUCT_READ')")
+    public ResponseEntity<Map<String, Long>> getProductCountsByCategory() {
+        return ResponseEntity.ok(productService.getProductCountsByCategory());
+    }
+
     @GetMapping("/outOfStockProducts")
     @PreAuthorize("hasAuthority('PRODUCT_READ')")
     public ResponseEntity<List<ProductResponse>> getAllOutOfStockProducts() {

@@ -4,6 +4,7 @@ import com.spring.backend.module.product.dashboard.dto.response.DashboardRespons
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -21,7 +22,8 @@ class DashboardMapperTest {
                 new BigDecimal("2622.50"),
                 new BigDecimal("857.25"),
                 3L,
-                new BigDecimal("125.75")
+                new BigDecimal("125.75"),
+                Map.of("Beverages", 4L, "Snacks", 4L)
         );
 
         assertEquals(3L, response.getBelowReorderLevelProductCount());

@@ -5,7 +5,7 @@ export type Dashboard = {
   inventoryValue: number;
   purchaseTotalCost: number;
   saleTotalAmount: number;
-  belowReorderLevelProductCount: number
-  grossProfit: number
-  
+  belowReorderLevelProductCount: number;
+  grossProfit: number;
+  productCountsByCategory: Record<string, number>;
 };

@@ -26,7 +26,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,6 +46,24 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public Long getProductCount() {
         return productRepository.count();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Long> getProductCountsByCategory() {
+        Map<String, Long> counts = new HashMap<>();
+
+        for (ProductEntity product : productRepository.findAll()) {
+            String categoryName = product.getCategory().getCategoryName();
+
+            if (counts.containsKey(categoryName)) {
+                counts.put(categoryName, counts.get(categoryName) + 1);
+            } else {
+                counts.put(categoryName, 1L);
+            }
+        }
+
+        return counts;
     }
 
     @Override

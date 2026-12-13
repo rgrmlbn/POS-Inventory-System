@@ -10,6 +10,7 @@ import {
 import { TbCurrencyPeso } from "react-icons/tb";
 import type { IconType } from "react-icons";
 import { useDashboardQuery } from "../hooks/useDashboardQuery";
+import { CategoryProductCountChart } from "../components/CategoryProductCountChart";
 
 interface DashboardMetricItemProps {
   label: string;
@@ -173,6 +174,8 @@ export function DashboardPage() {
           <DashboardMetricItem key={metric.label} {...metric} />
         ))}
       </dl>
+
+      <CategoryProductCountChart counts={dashboard.productCountsByCategory} />
     </div>
   );
 }

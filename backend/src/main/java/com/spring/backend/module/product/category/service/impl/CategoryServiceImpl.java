@@ -77,7 +77,10 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "categoryAll", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "categoryAll", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public CategoryResponse createCategory(CategoryCreateRequest request) {
 
         if (categoryRepository.existsByCategoryName(request.getCategoryName())) {
@@ -102,6 +105,7 @@ public class CategoryServiceImpl implements CategoryService {
                     @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
                     @CacheEvict(cacheNames = "inventory", allEntries = true),
                     @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
+                    @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
             }
     )
     public CategoryResponse updateCategoryById(Long id, CategoryUpdateRequest request) {
@@ -132,7 +136,8 @@ public class CategoryServiceImpl implements CategoryService {
             @CacheEvict(cacheNames = "productAll", allEntries = true),
             @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
             @CacheEvict(cacheNames = "inventory", allEntries = true),
-            @CacheEvict(cacheNames = "inventoryAll", allEntries = true)
+            @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
+            @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
     })
     public void deleteCategoryById(Long id) {
 
@@ -151,7 +156,8 @@ public class CategoryServiceImpl implements CategoryService {
             @CacheEvict(cacheNames = "productAll", allEntries = true),
             @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
             @CacheEvict(cacheNames = "inventory", allEntries = true),
-            @CacheEvict(cacheNames = "inventoryAll", allEntries = true)
+            @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
+            @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
     })
     public void deleteAllCategories() {
         categoryRepository.deleteAll();

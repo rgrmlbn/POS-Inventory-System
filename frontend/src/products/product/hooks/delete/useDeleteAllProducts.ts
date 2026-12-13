@@ -9,6 +9,7 @@ export function useDeleteAllCategoriesMutation() {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: ["product"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "all"] });
     },
   });
 

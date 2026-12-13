@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.text.Bidi;
+import java.util.Map;
 
 @Getter
 @Builder
@@ -22,4 +22,5 @@ public class DashboardResponse {
     private BigDecimal saleTotalAmount;
     private Long belowReorderLevelProductCount;
     private BigDecimal grossProfit;
+    private Map<String, Long> productCountsByCategory;
 }
