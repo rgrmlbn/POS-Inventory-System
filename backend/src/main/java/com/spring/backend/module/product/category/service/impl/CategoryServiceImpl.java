@@ -95,9 +95,14 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     @Caching(
             put = @CachePut(value = "category", key = "#id"),
-            evict = @CacheEvict(
-                    cacheNames = {"categoryAll", "product", "productAll"},
-                    allEntries = true)
+            evict = {
+                    @CacheEvict(cacheNames = "categoryAll", allEntries = true),
+                    @CacheEvict(cacheNames = "product", allEntries = true),
+                    @CacheEvict(cacheNames = "productAll", allEntries = true),
+                    @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
+                    @CacheEvict(cacheNames = "inventory", allEntries = true),
+                    @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
+            }
     )
     public CategoryResponse updateCategoryById(Long id, CategoryUpdateRequest request) {
 
@@ -122,9 +127,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "category", key = "#id"),
-            @CacheEvict(
-                    cacheNames = {"categoryAll", "product", "productAll"},
-                    allEntries = true)
+            @CacheEvict(cacheNames = "categoryAll", allEntries = true),
+            @CacheEvict(cacheNames = "product", allEntries = true),
+            @CacheEvict(cacheNames = "productAll", allEntries = true),
+            @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
+            @CacheEvict(cacheNames = "inventory", allEntries = true),
+            @CacheEvict(cacheNames = "inventoryAll", allEntries = true)
     })
     public void deleteCategoryById(Long id) {
 
@@ -136,10 +144,15 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @CacheEvict(
-            cacheNames = {"category", "categoryAll", "product", "productAll"},
-            allEntries = true
-    )
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "category", allEntries = true),
+            @CacheEvict(cacheNames = "categoryAll", allEntries = true),
+            @CacheEvict(cacheNames = "product", allEntries = true),
+            @CacheEvict(cacheNames = "productAll", allEntries = true),
+            @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
+            @CacheEvict(cacheNames = "inventory", allEntries = true),
+            @CacheEvict(cacheNames = "inventoryAll", allEntries = true)
+    })
     public void deleteAllCategories() {
         categoryRepository.deleteAll();
     }

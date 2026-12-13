@@ -12,6 +12,9 @@ import com.spring.backend.module.product.purchase.mapper.PurchaseMapper;
 import com.spring.backend.module.product.purchase.repository.PurchaseRepository;
 import com.spring.backend.module.product.purchase.service.interfaces.PurchaseService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,11 +33,15 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final  InventoryService inventoryService;
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "purchaseTotalCost")
     public BigDecimal getPurchaseTotalCost() {
         return purchaseRepository.sumPurchaseTotalCost().orElse(BigDecimal.ZERO);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "purchaseAll")
     public List<PurchaseResponse> getAllPurchases() {
 
         return purchaseRepository.findAll().stream()
@@ -43,6 +50,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<PurchaseResponse> getAllPurchasesByProductName(
             String productName,
             int page,
@@ -65,6 +73,8 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "purchase", key = "#id")
     public PurchaseResponse getPurchaseById(Long id) {
 
         PurchaseEntity purchase = purchaseRepository.findPurchaseById(id)
@@ -75,6 +85,12 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "purchase", allEntries = true),
+            @CacheEvict(value = "purchaseAll", allEntries = true),
+            @CacheEvict(value = "purchaseTotalCost", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public PurchaseResponse createPurchase(PurchaseCreateRequest request) {
 
         ProductEntity product = productRepository.findById(request.getProductId())

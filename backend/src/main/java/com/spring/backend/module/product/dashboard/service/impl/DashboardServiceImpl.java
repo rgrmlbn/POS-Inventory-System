@@ -8,6 +8,7 @@ import com.spring.backend.module.product.product.service.interfaces.ProductServi
 import com.spring.backend.module.product.purchase.service.interfaces.PurchaseService;
 import com.spring.backend.module.product.sale.service.interfaces.SaleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "dataDashboard")
     public DashboardResponse getDashboardData() {
         Long productCount = productService.getProductCount();
         Long inventoryProductQuantity = inventoryService.getInventoryProductQuantity();

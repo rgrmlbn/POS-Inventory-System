@@ -47,6 +47,7 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "userAll")
     public List<UserResponse> getAllUsers() {
         return userRepository.findAll().stream()
                 .map(userMapper::toResponse)
@@ -116,7 +117,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Transactional
     @Caching(
             put = @CachePut(value = "user", key = "#id"),
-            evict = @CacheEvict(value = "userPagesAll", allEntries = true)
+            evict = @CacheEvict(value = "userAll", allEntries = true)
     )
     public UserResponse updateUserById(Long id, UpdateUserRequest update) {
         UserEntity user = userRepository.findWithRolesById(id)
@@ -151,10 +152,7 @@ public class UserAdminServiceImpl implements UserAdminService {
      */
     @Override
     @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = "user", key = "#id"),
-            @CacheEvict(value = "userPagesAll", allEntries = true)
-    })
+    @CacheEvict(value = "user", key = "#id")
     public void changePasswordById(Long id, ChangePasswordRequest request) {
         UserEntity user = userRepository.findWithRolesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));
@@ -187,7 +185,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "user", key = "#id"),
-            @CacheEvict(value = "userPagesAll", allEntries = true)
+            @CacheEvict(value = "userAll", allEntries = true)
     })
     public void deleteUserById(Long id) {
         UserEntity user = userRepository.findWithRolesById(id)

@@ -47,6 +47,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Cacheable(value = "outOfStockProducts")
     public List<ProductResponse> getAllOutOfStockProducts() {
         return productRepository.findAllOutOfStock().stream()
                 .map(ProductEntity -> productMapper.toResponse(ProductEntity))
@@ -89,7 +90,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-//    @Cacheable(value = "product", key = "#id")
+    @Cacheable(value = "product", key = "#id")
     public ProductDetailedResponse getProductById(Long id) {
 
         ProductEntity product = productRepository.findProductById(id)
@@ -122,6 +123,11 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "productAll", allEntries = true),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public ProductResponse createProduct(ProductCreateRequest request) {
 
         CategoryEntity category = categoryRepository.findById(request.getCategoryId())
@@ -138,7 +144,18 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-//    @CachePut(value = "product", key = "#id")
+    @Caching(evict = {
+            @CacheEvict(value = "product", key = "#id"),
+            @CacheEvict(value = "productAll", allEntries = true),
+            @CacheEvict(value = "inventory", allEntries = true),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "purchase", allEntries = true),
+            @CacheEvict(value = "purchaseAll", allEntries = true),
+            @CacheEvict(value = "sale", allEntries = true),
+            @CacheEvict(value = "saleAll", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public ProductDetailedResponse updateProductById(Long id, ProductUpdateRequest update) {
 
         ProductEntity product = productRepository.findProductById(id)
@@ -201,8 +218,16 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "product", key = "#id"),
-            @CacheEvict(value = "inventory", key = "#id")
+            @CacheEvict(value = "product", allEntries = true),
+            @CacheEvict(value = "productAll", allEntries = true),
+            @CacheEvict(value = "inventory", allEntries = true),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "purchase", allEntries = true),
+            @CacheEvict(value = "purchaseAll", allEntries = true),
+            @CacheEvict(value = "sale", allEntries = true),
+            @CacheEvict(value = "saleAll", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
     })
     public void deleteProductById(Long id) {
 
@@ -216,7 +241,18 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "product", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "product", allEntries = true),
+            @CacheEvict(value = "productAll", allEntries = true),
+            @CacheEvict(value = "inventory", allEntries = true),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "purchase", allEntries = true),
+            @CacheEvict(value = "purchaseAll", allEntries = true),
+            @CacheEvict(value = "sale", allEntries = true),
+            @CacheEvict(value = "saleAll", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public void deleteAllProducts() {
 
         List<String> imagePublicIds = productRepository.findAll().stream()

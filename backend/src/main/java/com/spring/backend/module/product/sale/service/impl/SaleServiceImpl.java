@@ -13,11 +13,14 @@ import com.spring.backend.module.product.sale.enums.SaleStatus;
 import com.spring.backend.module.product.sale.mapper.SaleMapper;
 import com.spring.backend.module.product.sale.repository.SaleRepository;
 import com.spring.backend.module.product.sale.service.interfaces.SaleService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,11 +39,15 @@ public class SaleServiceImpl implements SaleService {
     private final ProductRepository productRepository;
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "saleTotalAmount")
     public BigDecimal getSaleTotalAmount() {
         return saleRepository.sumSaleTotalAmount().orElse(BigDecimal.ZERO);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "saleAll")
     public List<SaleResponse> getAllSales(){
 
         return saleRepository.findAll().stream()
@@ -49,6 +56,7 @@ public class SaleServiceImpl implements SaleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<SaleResponse> getAllSalesByProductName(String productName, int page, int size) {
 
         Pageable pageable = Pageable.ofSize(size).withPage(page);
@@ -69,6 +77,8 @@ public class SaleServiceImpl implements SaleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "sale", key = "#id")
     public SaleResponse getSaleById(Long id) {
 
         SaleEntity sale = saleRepository.findSaleById(id)
@@ -79,6 +89,12 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "sale", allEntries = true),
+            @CacheEvict(value = "saleAll", allEntries = true),
+            @CacheEvict(value = "saleTotalAmount", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public SaleResponse createSale(SaleCreateRequest request) {
 
         SaleEntity sale = saleMapper.toEntity(request);

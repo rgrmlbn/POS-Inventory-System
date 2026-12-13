@@ -39,7 +39,7 @@ public class UserRoleServiceImpl implements UserRoleService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "user", key = "#id"),
-            @CacheEvict(value = "userPagesAll", allEntries = true)
+            @CacheEvict(value = "userAll", allEntries = true)
     })
     public UserResponse assignRolesById(Long id, AssignRolesRequest request) {
         UserEntity user = userRepository.findWithRolesById(id)

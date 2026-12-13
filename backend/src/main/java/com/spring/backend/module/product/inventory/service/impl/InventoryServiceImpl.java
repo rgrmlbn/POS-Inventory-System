@@ -14,6 +14,7 @@ import com.spring.backend.module.product.product.entity.ProductEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "inventoryAll")
     public List<InventoryResponse> getAllInventories(){
 
         return inventoryRepository.findAll().stream()
@@ -94,7 +96,13 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "inventory", key = "#id")
+    @Caching(evict = {
+            @CacheEvict(value = "inventory", key = "#id"),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "product", key = "#result.productId", condition = "#result != null"),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public InventoryResponse updateInventoryById(Long id, InventoryUpdateRequest request) {
         InventoryEntity inventory = inventoryRepository.findInventoryById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory"));
@@ -105,6 +113,12 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "product", key = "#product.id"),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public void createInventory(ProductEntity product) {
 
         InventoryEntity inventory = InventoryEntity.builder()
@@ -117,6 +131,13 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "inventory", allEntries = true),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "product", key = "#productId"),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public void increaseStock(Long productId, int productQuantity) {
 
         if (productQuantity <= 0) {
@@ -132,6 +153,13 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "inventory", allEntries = true),
+            @CacheEvict(value = "inventoryAll", allEntries = true),
+            @CacheEvict(value = "product", key = "#productId"),
+            @CacheEvict(value = "outOfStockProducts", allEntries = true),
+            @CacheEvict(value = "dataDashboard", allEntries = true)
+    })
     public void decreaseStock(Long productId, int productQuantity) {
 
         if (productQuantity <= 0) {
