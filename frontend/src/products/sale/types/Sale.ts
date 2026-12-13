@@ -12,10 +12,13 @@ export interface Sale {
   subtotal: number;
   discount: number;
   totalAmount: number;
-  amountPaid: number;
-  changeAmount: number;
   paymentMethod:  "CASH" | "CARD" | "EWALLET";
   status: "COMPLETED" | "VOIDED";
+}
+
+export interface SaleDetailed extends Sale {
+  amountPaid: number;
+  changeAmount: number;
   createdAt: string;
   items: SaleItem[];
 }

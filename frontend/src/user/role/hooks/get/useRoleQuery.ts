@@ -5,7 +5,7 @@ export function useRoleQuery(id: number) {
   const query = useQuery({
     queryKey: ["role", id],
     queryFn: () => RoleService.getRoleById(id),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 0,
   });
 
   return {

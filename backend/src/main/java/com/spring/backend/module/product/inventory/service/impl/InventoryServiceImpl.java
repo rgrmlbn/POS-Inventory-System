@@ -99,7 +99,6 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "inventory", key = "#id")
     public InventoryResponse getInventoryById(Long id) {
 
         InventoryEntity inventory = inventoryRepository.findInventoryById(id)
@@ -111,9 +110,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "inventory", key = "#id"),
             @CacheEvict(value = "inventoryAll", allEntries = true),
-            @CacheEvict(value = "product", key = "#result.productId", condition = "#result != null"),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
@@ -129,7 +126,6 @@ public class InventoryServiceImpl implements InventoryService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "inventoryAll", allEntries = true),
-            @CacheEvict(value = "product", key = "#product.id"),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
@@ -146,9 +142,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "inventory", allEntries = true),
             @CacheEvict(value = "inventoryAll", allEntries = true),
-            @CacheEvict(value = "product", key = "#productId"),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
@@ -180,9 +174,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "inventory", allEntries = true),
             @CacheEvict(value = "inventoryAll", allEntries = true),
-            @CacheEvict(value = "product", key = "#productId"),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })

@@ -9,6 +9,9 @@ export function useDeleteRoleMutation() {
     onSuccess: (_, id) => {
       queryClient.removeQueries({ queryKey: ["role", id] });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["myPermissions"] });
     },
   });
 

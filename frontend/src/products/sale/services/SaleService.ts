@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { Sale, SalePage, SaleCreateRequest } from "../types/Sale";
+import type { Sale, SaleDetailed, SalePage, SaleCreateRequest } from "../types/Sale";
 
 export const SaleService = {
   // -> GET ENDPOINTS
@@ -29,7 +29,7 @@ export const SaleService = {
   },
 
   async getSaleById(id: number) {
-    const response = await axios.get<Sale>("/api/v1/sales/" + id);
+    const response = await axios.get<SaleDetailed>("/api/v1/sales/" + id);
 
     return response.data;
   },

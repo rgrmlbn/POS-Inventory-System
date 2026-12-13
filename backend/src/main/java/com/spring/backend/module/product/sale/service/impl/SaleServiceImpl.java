@@ -6,6 +6,7 @@ import com.spring.backend.module.product.product.entity.ProductEntity;
 import com.spring.backend.module.product.product.repository.ProductRepository;
 import com.spring.backend.module.product.sale.dto.request.SaleCreateRequest;
 import com.spring.backend.module.product.sale.dto.request.SaleItemCreateRequest;
+import com.spring.backend.module.product.sale.dto.response.SaleDetailedResponse;
 import com.spring.backend.module.product.sale.dto.response.SaleResponse;
 import com.spring.backend.module.product.sale.entity.SaleEntity;
 import com.spring.backend.module.product.sale.entity.SaleItemEntity;
@@ -90,19 +91,17 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "sale", key = "#id")
-    public SaleResponse getSaleById(Long id) {
+    public SaleDetailedResponse getSaleById(Long id) {
 
         SaleEntity sale = saleRepository.findSaleById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sale"));
 
-        return saleMapper.toResponse(sale);
+        return saleMapper.toDetailedResponse(sale);
     }
 
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "sale", allEntries = true),
             @CacheEvict(value = "saleAll", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })

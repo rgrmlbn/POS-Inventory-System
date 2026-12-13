@@ -23,11 +23,7 @@ public class SaleResponse {
     private BigDecimal subtotal;
     private BigDecimal discount;
     private BigDecimal totalAmount;
-    private BigDecimal amountPaid;
-    private BigDecimal changeAmount;
     private PaymentMethod paymentMethod;
     private SaleStatus status;
-    private Instant createdAt;       // match your BaseEntity field/type
-    private List<SaleItemResponse> items;
 
 }

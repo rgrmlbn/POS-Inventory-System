@@ -74,7 +74,6 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "purchase", key = "#id")
     public PurchaseResponse getPurchaseById(Long id) {
 
         PurchaseEntity purchase = purchaseRepository.findPurchaseById(id)
@@ -86,7 +85,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "purchase", allEntries = true),
             @CacheEvict(value = "purchaseAll", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })

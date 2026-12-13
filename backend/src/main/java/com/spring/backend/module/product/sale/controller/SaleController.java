@@ -1,6 +1,7 @@
 package com.spring.backend.module.product.sale.controller;
 
 import com.spring.backend.module.product.sale.dto.request.SaleCreateRequest;
+import com.spring.backend.module.product.sale.dto.response.SaleDetailedResponse;
 import com.spring.backend.module.product.sale.dto.response.SaleResponse;
 import com.spring.backend.module.product.sale.service.interfaces.SaleService;
 import jakarta.validation.Valid;
@@ -47,7 +48,7 @@ public class SaleController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('SALE_READ')")
-    public ResponseEntity<SaleResponse> getSaleById(
+    public ResponseEntity<SaleDetailedResponse> getSaleById(
             @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(saleService.getSaleById(id));

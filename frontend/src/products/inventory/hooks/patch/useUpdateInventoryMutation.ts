@@ -17,6 +17,9 @@ export function useUpdateInventoryMutation() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["inventory", id] });
       queryClient.invalidateQueries({ queryKey: ["inventories"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "all"] });
     },
   });
 

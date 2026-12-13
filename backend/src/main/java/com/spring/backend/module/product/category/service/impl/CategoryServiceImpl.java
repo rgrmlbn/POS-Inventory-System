@@ -12,7 +12,6 @@ import com.spring.backend.module.product.category.service.interfaces.CategorySer
 import com.spring.backend.module.product.product.entity.ProductEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
@@ -66,7 +65,6 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "category", key = "#id")
     public CategoryResponse getCategoryById(Long id) {
 
         CategoryEntity category = categoryRepository.findById(id)
@@ -96,18 +94,13 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @Caching(
-            put = @CachePut(value = "category", key = "#id"),
-            evict = {
+    @Caching(evict = {
                     @CacheEvict(cacheNames = "categoryAll", allEntries = true),
-                    @CacheEvict(cacheNames = "product", allEntries = true),
                     @CacheEvict(cacheNames = "productAll", allEntries = true),
                     @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
-                    @CacheEvict(cacheNames = "inventory", allEntries = true),
                     @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
                     @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
-            }
-    )
+    })
     public CategoryResponse updateCategoryById(Long id, CategoryUpdateRequest request) {
 
         CategoryEntity category = categoryRepository.findById(id)
@@ -130,12 +123,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "category", key = "#id"),
             @CacheEvict(cacheNames = "categoryAll", allEntries = true),
-            @CacheEvict(cacheNames = "product", allEntries = true),
             @CacheEvict(cacheNames = "productAll", allEntries = true),
             @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
-            @CacheEvict(cacheNames = "inventory", allEntries = true),
             @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
             @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
     })
@@ -150,12 +140,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(cacheNames = "category", allEntries = true),
             @CacheEvict(cacheNames = "categoryAll", allEntries = true),
-            @CacheEvict(cacheNames = "product", allEntries = true),
             @CacheEvict(cacheNames = "productAll", allEntries = true),
             @CacheEvict(cacheNames = "outOfStockProducts", allEntries = true),
-            @CacheEvict(cacheNames = "inventory", allEntries = true),
             @CacheEvict(cacheNames = "inventoryAll", allEntries = true),
             @CacheEvict(cacheNames = "dataDashboard", allEntries = true)
     })

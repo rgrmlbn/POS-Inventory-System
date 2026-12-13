@@ -3,6 +3,7 @@ package com.spring.backend.module.product.sale.mapper;
 import com.spring.backend.module.product.product.entity.ProductEntity;
 import com.spring.backend.module.product.sale.dto.request.SaleCreateRequest;
 import com.spring.backend.module.product.sale.dto.request.SaleItemCreateRequest;
+import com.spring.backend.module.product.sale.dto.response.SaleDetailedResponse;
 import com.spring.backend.module.product.sale.dto.response.SaleItemResponse;
 import com.spring.backend.module.product.sale.dto.response.SaleResponse;
 import com.spring.backend.module.product.sale.entity.SaleEntity;
@@ -33,11 +34,23 @@ public class SaleMapper {
     }
 
     public SaleResponse toResponse(SaleEntity sale) {
+        return SaleResponse.builder()
+                .id(sale.getId())
+                .receiptNumber(sale.getReceiptNumber())
+                .subtotal(sale.getSubTotal())
+                .discount(sale.getDiscount())
+                .totalAmount(sale.getTotalAmount())
+                .paymentMethod(sale.getPaymentMethod())
+                .status(sale.getSaleStatus())
+                .build();
+    }
+
+    public SaleDetailedResponse toDetailedResponse(SaleEntity sale) {
         List<SaleItemResponse> items = sale.getSaleItems().stream()
-                .map(this::toItemResponse)      // fixed: was shadowing `items`
+                .map(this::toItemResponse)
                 .toList();
 
-        return SaleResponse.builder()
+        return SaleDetailedResponse.builder()
                 .id(sale.getId())
                 .receiptNumber(sale.getReceiptNumber())
                 .subtotal(sale.getSubTotal())
@@ -47,7 +60,7 @@ public class SaleMapper {
                 .changeAmount(sale.getChangeAmount())
                 .paymentMethod(sale.getPaymentMethod())
                 .status(sale.getSaleStatus())
-                .createdAt(sale.getCreatedAt())   // use your BaseEntity's field name
+                .createdAt(sale.getCreatedAt())
                 .items(items)
                 .build();
     }

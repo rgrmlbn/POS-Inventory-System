@@ -15,7 +15,6 @@ import com.spring.backend.module.product.product.mapper.ProductMapper;
 import com.spring.backend.module.product.product.repository.ProductRepository;
 import com.spring.backend.module.product.product.service.interfaces.ProductService;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.transaction.annotation.Transactional;
@@ -110,7 +109,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "product", key = "#id")
     public ProductDetailedResponse getProductById(Long id) {
 
         ProductEntity product = productRepository.findProductById(id)
@@ -165,14 +163,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "product", key = "#id"),
             @CacheEvict(value = "productAll", allEntries = true),
-            @CacheEvict(value = "inventory", allEntries = true),
             @CacheEvict(value = "inventoryAll", allEntries = true),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
-            @CacheEvict(value = "purchase", allEntries = true),
             @CacheEvict(value = "purchaseAll", allEntries = true),
-            @CacheEvict(value = "sale", allEntries = true),
             @CacheEvict(value = "saleAll", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
@@ -238,14 +232,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "product", allEntries = true),
             @CacheEvict(value = "productAll", allEntries = true),
-            @CacheEvict(value = "inventory", allEntries = true),
             @CacheEvict(value = "inventoryAll", allEntries = true),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
-            @CacheEvict(value = "purchase", allEntries = true),
             @CacheEvict(value = "purchaseAll", allEntries = true),
-            @CacheEvict(value = "sale", allEntries = true),
             @CacheEvict(value = "saleAll", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
@@ -262,14 +252,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     @Caching(evict = {
-            @CacheEvict(value = "product", allEntries = true),
             @CacheEvict(value = "productAll", allEntries = true),
-            @CacheEvict(value = "inventory", allEntries = true),
             @CacheEvict(value = "inventoryAll", allEntries = true),
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
-            @CacheEvict(value = "purchase", allEntries = true),
             @CacheEvict(value = "purchaseAll", allEntries = true),
-            @CacheEvict(value = "sale", allEntries = true),
             @CacheEvict(value = "saleAll", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
