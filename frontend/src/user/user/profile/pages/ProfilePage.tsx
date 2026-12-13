@@ -5,8 +5,6 @@ import { ProfileDeleteButton } from "../components/ProfileDeleteButton";
 import { ProfileEditForm } from "../components/ProfileEditForm";
 import { ProfilePasswordForm } from "../components/ProfilePasswordForm";
 import { useProfileQuery } from "../hooks/get/useProfileQuery";
-import { useUserPermissionQuery } from "../../../permission/hooks/get/useUserPermissionQuery";
-
 interface ProfileDetailItemProps {
   label: string;
   value: string | ReactNode;
@@ -28,9 +26,6 @@ export function ProfilePage() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isEditingPassword, setIsEditingPassword] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const { permissions } = useUserPermissionQuery();
-  const canEditProfile = permissions.includes("USER_UPDATE");
-  const canDeleteProfile = permissions.includes("USER_DELETE");
 
   if (loading && !successMessage) {
     return (
@@ -72,31 +67,25 @@ export function ProfilePage() {
                 </h1>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-                {canEditProfile && (
-                  <>
-                    <button
-                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                      type="button"
-                      onClick={() => setIsEditingProfile(true)}
-                    >
-                      <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                      Edit user
-                    </button>
+                <button
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                  type="button"
+                  onClick={() => setIsEditingProfile(true)}
+                >
+                  <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                  Edit user
+                </button>
 
-                    <button
-                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
-                      type="button"
-                      onClick={() => setIsEditingPassword(true)}
-                    >
-                      <FiLock aria-hidden="true" className="h-4 w-4" />
-                      Edit password
-                    </button>
-                  </>
-                )}
-                {canDeleteProfile && (
-                  <ProfileDeleteButton id={profile.id} />
-                )}
+                <button
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-auto sm:text-sm"
+                  type="button"
+                  onClick={() => setIsEditingPassword(true)}
+                >
+                  <FiLock aria-hidden="true" className="h-4 w-4" />
+                  Edit password
+                </button>
 
+                <ProfileDeleteButton id={profile.id} />
               </div>
             </header>
             <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
