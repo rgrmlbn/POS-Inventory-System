@@ -92,7 +92,7 @@ function getLinkClass(
   activeClass = "bg-brand text-on-brand shadow-sm",
   iconOnly = false,
 ) {
-  const sizeClass = compact ? "px-3 py-2 text-xs" : "px-3 py-2.5 text-sm";
+  const sizeClass = compact ? "px-3 py-2.5 text-xs" : "px-3 py-2.5 text-sm";
   const alignmentClass = iconOnly ? "justify-center gap-0 px-2" : "";
   const colorClass = isActive
     ? activeClass
@@ -169,11 +169,11 @@ export function Sidebar({ expanded }: SidebarProps) {
     <aside className="border-border bg-surface lg:sticky lg:top-0 lg:h-screen lg:self-start lg:border-r">
       <div
         className={`hidden flex-col gap-8 pt-6 pb-2 lg:flex lg:h-full lg:pt-4 lg:pb-2 ${
-          expanded ? "px-4 lg:px-5" : "px-2"
+          expanded ? "px-4" : "px-2"
         }`}
       >
         <div
-          className={`flex items-center px-1 ${
+          className={`flex items-center ${
             expanded ? "gap-3" : "justify-center"
           }`}
         >
@@ -188,7 +188,7 @@ export function Sidebar({ expanded }: SidebarProps) {
               <p className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 PIMS
               </p>
-              <p className="text-xs text-muted">Store workspace</p>
+              <p className="text-xs text-muted">Workspace</p>
             </div>
           )}
         </div>
