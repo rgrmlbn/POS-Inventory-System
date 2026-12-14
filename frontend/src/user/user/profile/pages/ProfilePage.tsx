@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiCheck, FiEdit2, FiLock } from "react-icons/fi";
 import { Modal } from "../../../../shared/components/Modal";
+import { AuthService } from "../../../auth/services/AuthService";
 import { ProfileDeleteButton } from "../components/ProfileDeleteButton";
 import { ProfileEditForm } from "../components/ProfileEditForm";
 import { ProfilePasswordForm } from "../components/ProfilePasswordForm";
 import { useProfileQuery } from "../hooks/get/useProfileQuery";
+
 interface ProfileDetailItemProps {
   label: string;
   value: string | ReactNode;
@@ -23,6 +26,7 @@ function ProfileDetailItem({ label, value }: ProfileDetailItemProps) {
 
 export function ProfilePage() {
   const { profile, loading, error } = useProfileQuery();
+  const navigate = useNavigate();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isEditingPassword, setIsEditingPassword] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -153,8 +157,8 @@ export function ProfilePage() {
           <ProfilePasswordForm
             onCancel={() => setIsEditingPassword(false)}
             onSuccess={() => {
-              setIsEditingPassword(false);
-              setSuccessMessage("Password changed successfully.");
+              AuthService.clearTokens();
+              navigate("/", { replace: true });
             }}
           />
         </Modal>

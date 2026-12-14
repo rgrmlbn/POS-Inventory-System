@@ -48,7 +48,7 @@ export const AuthService = {
 
   async logout() {
     await axios.post("/api/v1/auth/logout");
-    AuthService.clearTokens();
+
   },
 
   async refreshToken(request: RefreshTokenRequest) {
