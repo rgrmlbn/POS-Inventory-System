@@ -1,5 +1,6 @@
 import { FiArrowLeft, FiSidebar } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
+import { NotificationBell } from "../../notification/components/NotificationBell";
 import { ProfileButton } from "../../user/user/profile/components/ProfileButton";
 import { ThemeToggle } from "../theme/button/ThemeToggle";
 
@@ -64,7 +65,7 @@ export function Navbar({ sidebarExpanded, onToggleSidebar }: NavbarProps) {
           {backRoute && (
             <Link
               aria-label={`Back to ${backRoute.label}`}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface p-0 text-muted transition duration-150 ease-in-out hover:bg-page hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface p-0 text-muted transition duration-150 ease-in-out hover:bg-page hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:inline-flex"
               title={`Back to ${backRoute.label}`}
               to={backRoute.to}
             >
@@ -74,6 +75,7 @@ export function Navbar({ sidebarExpanded, onToggleSidebar }: NavbarProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <NotificationBell />
           <ThemeToggle />
           <ProfileButton />
         </div>

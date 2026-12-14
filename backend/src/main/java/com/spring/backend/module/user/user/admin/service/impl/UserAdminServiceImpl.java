@@ -5,6 +5,7 @@ import com.spring.backend.module.exception.user.user.DuplicateEmailException;
 import com.spring.backend.module.exception.user.user.IncorrectCurrentPasswordException;
 import com.spring.backend.module.exception.user.user.PasswordMismatchException;
 import com.spring.backend.module.exception.user.user.PasswordReuseException;
+import com.spring.backend.module.notification.repository.NotificationRepository;
 
 import com.spring.backend.module.user.token.service.interfaces.RefreshTokenService;
 import com.spring.backend.module.user.user.dto.request.ChangePasswordRequest;
@@ -39,6 +40,7 @@ import java.util.List;
 public class UserAdminServiceImpl implements UserAdminService {
 
     private final UserRepository userRepository;
+    private final NotificationRepository notificationRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
@@ -183,6 +185,7 @@ public class UserAdminServiceImpl implements UserAdminService {
 
         // → Access tokens are not stored server-side, so revoking refresh tokens is what stops the deleted user from renewing their session
         refreshTokenService.deleteAllByUser(user);
+        notificationRepository.deleteAllByUser_Id(id);
         userRepository.delete(user);
     }
 

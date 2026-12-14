@@ -4,6 +4,8 @@ create table products (cost_price decimal(10,2) not null, is_active bit not null
 create table role_permissions (permission_id bigint not null, role_id bigint not null, primary key (permission_id, role_id)) engine=InnoDB;
 create table roles (created_at datetime(6) not null, id bigint not null auto_increment, updated_at datetime(6), name varchar(50) not null, description varchar(255), primary key (id)) engine=InnoDB;
 create table user_refresh_token (revoked bit not null, expires_at datetime(6) not null, id bigint not null auto_increment, user_id bigint not null, token varchar(512) not null, primary key (id)) engine=InnoDB;
+create table notifications (created_at datetime(6) not null, id bigint not null auto_increment, read_at datetime(6), updated_at datetime(6), user_id bigint not null, message varchar(1000) not null, notification_type varchar(100) not null, title varchar(255) not null, primary key (id)) engine=InnoDB;
+create index idx_notifications_user_created_at on notifications (user_id, created_at);
 create table user_roles (role_id bigint not null, user_id bigint not null, primary key (role_id, user_id)) engine=InnoDB;
 create table users (created_at datetime(6) not null, id bigint not null auto_increment, updated_at datetime(6), email varchar(255) not null, name varchar(255) not null, password varchar(255) not null, primary key (id)) engine=InnoDB;
 alter table permissions add constraint UKpnvtwliis6p05pn6i3ndjrqt2 unique (name);
@@ -17,6 +19,7 @@ alter table products add constraint FK6t5dtw6tyo83ywljwohuc6g7k foreign key (cat
 alter table role_permissions add constraint FKegdk29eiy7mdtefy5c7eirr6e foreign key (permission_id) references permissions (id);
 alter table role_permissions add constraint FKn5fotdgk8d1xvo8nav9uv3muc foreign key (role_id) references roles (id);
 alter table user_refresh_token add constraint FK72q98p8p0ts1xumvhkiy0ogih foreign key (user_id) references users (id);
+alter table notifications add constraint FK_notifications_user foreign key (user_id) references users (id);
 alter table user_roles add constraint FKh8ciramu9cc9q3qcqiv4ue8a6 foreign key (role_id) references roles (id);
 alter table user_roles add constraint FKhfh9dx7w3ubf1co1vdev94g3f foreign key (user_id) references users (id);
 create table permissions (created_at datetime(6) not null, id bigint not null auto_increment, updated_at datetime(6), name varchar(100) not null, primary key (id)) engine=InnoDB;
@@ -25,6 +28,8 @@ create table products (cost_price decimal(10,2) not null, is_active bit not null
 create table role_permissions (permission_id bigint not null, role_id bigint not null, primary key (permission_id, role_id)) engine=InnoDB;
 create table roles (created_at datetime(6) not null, id bigint not null auto_increment, updated_at datetime(6), name varchar(50) not null, description varchar(255), primary key (id)) engine=InnoDB;
 create table user_refresh_token (revoked bit not null, expires_at datetime(6) not null, id bigint not null auto_increment, user_id bigint not null, token varchar(512) not null, primary key (id)) engine=InnoDB;
+create table notifications (created_at datetime(6) not null, id bigint not null auto_increment, read_at datetime(6), updated_at datetime(6), user_id bigint not null, message varchar(1000) not null, notification_type varchar(100) not null, title varchar(255) not null, primary key (id)) engine=InnoDB;
+create index idx_notifications_user_created_at on notifications (user_id, created_at);
 create table user_roles (role_id bigint not null, user_id bigint not null, primary key (role_id, user_id)) engine=InnoDB;
 create table users (created_at datetime(6) not null, id bigint not null auto_increment, updated_at datetime(6), email varchar(255) not null, name varchar(255) not null, password varchar(255) not null, primary key (id)) engine=InnoDB;
 alter table permissions add constraint UKpnvtwliis6p05pn6i3ndjrqt2 unique (name);
@@ -38,5 +43,6 @@ alter table products add constraint FK6t5dtw6tyo83ywljwohuc6g7k foreign key (cat
 alter table role_permissions add constraint FKegdk29eiy7mdtefy5c7eirr6e foreign key (permission_id) references permissions (id);
 alter table role_permissions add constraint FKn5fotdgk8d1xvo8nav9uv3muc foreign key (role_id) references roles (id);
 alter table user_refresh_token add constraint FK72q98p8p0ts1xumvhkiy0ogih foreign key (user_id) references users (id);
+alter table notifications add constraint FK_notifications_user foreign key (user_id) references users (id);
 alter table user_roles add constraint FKh8ciramu9cc9q3qcqiv4ue8a6 foreign key (role_id) references roles (id);
 alter table user_roles add constraint FKhfh9dx7w3ubf1co1vdev94g3f foreign key (user_id) references users (id);

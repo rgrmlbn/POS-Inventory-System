@@ -31,9 +31,9 @@ export function Modal({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] ${
         size === "wide" ? "max-w-4xl" : "max-w-lg"
-      } overflow-y-auto border-0 bg-transparent p-0 text-foreground backdrop:bg-slate-950/60`}
+      } overflow-hidden border-0 bg-transparent p-0 text-foreground backdrop:bg-slate-950/60`}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
 
@@ -41,8 +41,8 @@ export function Modal({
         onClose();
       }}
     >
-      <section className="w-full min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-6">
-        <header className="mb-5 flex items-start justify-between gap-4">
+      <section className="flex max-h-[calc(100dvh_-_2rem)] min-h-0 w-full min-w-0 flex-col rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <header className="mb-5 flex shrink-0 items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold text-foreground">
             {title}
           </h2>
@@ -55,7 +55,9 @@ export function Modal({
             <FiX aria-hidden="true" className="h-5 w-5" />
           </button>
         </header>
-        {children}
+        <div className="min-h-0 max-h-[calc(100dvh_-_10rem)] overflow-y-auto overscroll-contain">
+          {children}
+        </div>
       </section>
     </dialog>
   );

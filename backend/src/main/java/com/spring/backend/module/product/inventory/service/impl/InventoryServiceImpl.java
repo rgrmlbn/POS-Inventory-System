@@ -2,6 +2,7 @@ package com.spring.backend.module.product.inventory.service.impl;
 
 import com.spring.backend.module.exception.common.ResourceNotFoundException;
 
+import com.spring.backend.module.notification.service.interfaces.NotificationService;
 import com.spring.backend.module.product.inventory.dto.request.InventoryUpdateRequest;
 import com.spring.backend.module.product.inventory.dto.response.InventoryResponse;
 import com.spring.backend.module.product.inventory.entity.InventoryEntity;
@@ -28,6 +29,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository inventoryRepository;
     private final InventoryMapper inventoryMapper;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional(readOnly = true)
@@ -118,8 +120,16 @@ public class InventoryServiceImpl implements InventoryService {
         InventoryEntity inventory = inventoryRepository.findInventoryById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory"));
 
-        inventory.setProductQuantity(request.getQuantity());
-        return inventoryMapper.toResponse(inventoryRepository.save(inventory));
+        int previousQuantity = inventory.getProductQuantity();
+        Integer updatedQuantity = request.getQuantity();
+        inventory.setProductQuantity(updatedQuantity);
+
+        InventoryEntity updatedInventory = inventoryRepository.save(inventory);
+        if (updatedQuantity != null) {
+            notifyIfStockDroppedBelowReorderLevel(inventory, previousQuantity, updatedQuantity);
+        }
+
+        return inventoryMapper.toResponse(updatedInventory);
     }
 
     @Override
@@ -191,8 +201,33 @@ public class InventoryServiceImpl implements InventoryService {
             throw new IllegalArgumentException("Insufficient stock for product: " + inventory.getProduct().getProductName());
         }
 
-        inventory.setProductQuantity(inventory.getProductQuantity() - productQuantity);
+        int previousQuantity = inventory.getProductQuantity();
+        int updatedQuantity = previousQuantity - productQuantity;
+
+        inventory.setProductQuantity(updatedQuantity);
         inventoryRepository.save(inventory);
 
+        notifyIfStockDroppedBelowReorderLevel(inventory, previousQuantity, updatedQuantity);
+
+    }
+
+    private void notifyIfStockDroppedBelowReorderLevel(
+            InventoryEntity inventory,
+            int previousQuantity,
+            int updatedQuantity) {
+
+        int reorderLevel = inventory.getProduct().getReorderLevel();
+        if (previousQuantity >= reorderLevel && updatedQuantity < reorderLevel) {
+            String productName = inventory.getProduct().getProductName();
+            String message = productName + " is below its reorder level. Current stock: "
+                    + updatedQuantity + ", reorder level: " + reorderLevel + ".";
+
+            notificationService.sendToUsersWithPermission(
+                    "INVENTORY_READ",
+                    "LOW_STOCK",
+                    "Low stock alert",
+                    message
+            );
+        }
     }
 }
