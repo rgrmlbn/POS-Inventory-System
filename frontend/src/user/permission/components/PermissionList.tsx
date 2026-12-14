@@ -1,4 +1,5 @@
 import type { Permission } from "../types/Permission";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface PermissionListProps {
   permissions: Permission[];
@@ -26,14 +27,7 @@ export function PermissionList({
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                role="status"
-              >
-                Loading permissions...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={1} label="Loading permissions..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

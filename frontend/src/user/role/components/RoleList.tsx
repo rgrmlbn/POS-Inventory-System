@@ -1,6 +1,7 @@
 import { FiEye } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import type { Role } from "../types/Role";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface RoleListProps {
   roles: Role[];
@@ -67,15 +68,7 @@ export function RoleList({ roles, loading, error }: RoleListProps) {
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={3}
-                role="status"
-              >
-                Loading roles...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={3} label="Loading roles..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

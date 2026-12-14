@@ -84,7 +84,11 @@ export function SalePage() {
           />
         </div>
 
-        <SaleList sales={sales} loading={loading} error={error} />
+        <SaleList
+          sales={sales}
+          loading={loading || switching}
+          error={error}
+        />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination

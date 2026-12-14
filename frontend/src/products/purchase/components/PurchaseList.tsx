@@ -1,6 +1,7 @@
 import { FiEye } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import type { Purchase } from "../types/Purchase";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface PurchaseListProps {
   purchases: Purchase[];
@@ -96,14 +97,7 @@ export function PurchaseList({
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={6}
-              >
-                Loading purchases...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={6} label="Loading purchases..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

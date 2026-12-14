@@ -16,7 +16,7 @@ export function useRolesPageQuery(
   return {
     roles: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
-    loading: query.isLoading,
+    loading: query.isFetching,
     switching: query.isPlaceholderData, // add this
     error: query.error,
   };

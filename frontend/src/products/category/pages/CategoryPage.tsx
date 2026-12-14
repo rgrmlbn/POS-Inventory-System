@@ -114,7 +114,7 @@ export function CategoryPage() {
 
         <CategoryList
           categories={categories}
-          loading={loading}
+          loading={loading || switching}
           error={error}
           onEdit={setEditingCategory}
           canEditCategory={canEditCategory}

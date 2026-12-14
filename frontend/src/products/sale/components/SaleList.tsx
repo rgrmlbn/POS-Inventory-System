@@ -1,6 +1,7 @@
 import { FiEye } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import type { Sale } from "../types/Sale";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface SaleListProps {
   sales: Sale[];
@@ -101,14 +102,7 @@ export function SaleList({ sales, loading, error }: SaleListProps) {
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={7}
-              >
-                Loading sales...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={7} label="Loading sales..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

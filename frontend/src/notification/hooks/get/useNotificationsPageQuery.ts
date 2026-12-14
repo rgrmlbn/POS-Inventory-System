@@ -9,7 +9,7 @@ export function useNotificationsPageQuery(page: number, size: number) {
 
   return {
     notifications: query.data?.content ?? [],
-    loading: query.isLoading,
+    loading: query.isFetching,
     error: query.error,
     refetch: query.refetch,
   };

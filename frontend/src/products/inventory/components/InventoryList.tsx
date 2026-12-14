@@ -1,6 +1,7 @@
 import { FiEye } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import type { Inventory } from "../types/Inventory";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface InventoryListProps {
   inventories: Inventory[];
@@ -98,14 +99,7 @@ export function InventoryList({
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={6}
-              >
-                Loading inventory...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={6} label="Loading inventory..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

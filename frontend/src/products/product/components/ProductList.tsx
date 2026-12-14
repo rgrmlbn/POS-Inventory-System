@@ -1,6 +1,7 @@
 import { FiEye, FiImage, FiShoppingCart } from "react-icons/fi";
 import type { Product } from "../types/Product";
 import { Link } from "react-router-dom";
+import { TableSkeleton } from "../../../shared/components/TableSkeleton";
 
 interface ProductListProps {
   products: Product[];
@@ -99,14 +100,7 @@ export function ProductList({ products, loading, error }: ProductListProps) {
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={4}
-              >
-                Loading products...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={4} label="Loading products..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

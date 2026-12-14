@@ -62,7 +62,7 @@ export function PermissionsPage() {
 
         <PermissionList
           permissions={permissions}
-          loading={loading}
+          loading={loading || switching}
           error={error}
         />
 

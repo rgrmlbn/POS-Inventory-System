@@ -84,7 +84,11 @@ export function RolesPage() {
           />
         </div>
 
-        <RoleList roles={roles} loading={loading} error={error} />
+        <RoleList
+          roles={roles}
+          loading={loading || switching}
+          error={error}
+        />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination

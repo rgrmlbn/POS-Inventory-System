@@ -65,7 +65,11 @@ export function UserPage() {
           />
         </div>
 
-        <UserList users={users} loading={loading} error={error} />
+        <UserList
+          users={users}
+          loading={loading || switching}
+          error={error}
+        />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination

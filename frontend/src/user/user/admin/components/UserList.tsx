@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { FiEye } from "react-icons/fi";
 import type { User } from "../../types/User";
+import { TableSkeleton } from "../../../../shared/components/TableSkeleton";
 
 interface UserListProps {
   users: User[];
@@ -87,15 +88,7 @@ export function UserList({ users, loading, error }: UserListProps) {
         </thead>
         <tbody>
           {loading && (
-            <tr className="border-t border-border">
-              <td
-                className="px-4 py-8 text-center text-sm text-muted sm:px-6"
-                colSpan={4}
-                role="status"
-              >
-                Loading users...
-              </td>
-            </tr>
+            <TableSkeleton columnCount={4} label="Loading users..." />
           )}
           {!loading && Boolean(error) && (
             <tr className="border-t border-border">

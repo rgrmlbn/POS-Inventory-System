@@ -81,7 +81,11 @@ export function PurchasePage() {
           />
         </div>
 
-        <PurchaseList purchases={purchases} loading={loading} error={error} />
+        <PurchaseList
+          purchases={purchases}
+          loading={loading || switching}
+          error={error}
+        />
 
         <div className="border-t border-border px-4 py-4 sm:px-6">
           <Pagination

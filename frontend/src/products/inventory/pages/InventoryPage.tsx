@@ -64,7 +64,7 @@ export function InventoryPage() {
 
         <InventoryList
           inventories={inventories}
-          loading={loading}
+          loading={loading || switching}
           error={error}
         />
 

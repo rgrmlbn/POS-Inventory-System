@@ -135,9 +135,27 @@ export function NotificationBell() {
 
           <div className="max-h-[min(24rem,calc(100dvh_-_11rem))] overflow-y-auto overscroll-contain lg:max-h-96">
             {loading ? (
-              <p className="px-3 py-8 text-center text-xs text-muted sm:px-4 sm:text-sm" role="status">
-                Loading notifications...
-              </p>
+              <div className="px-3 sm:px-4">
+                <span className="sr-only" role="status">
+                  Loading notifications...
+                </span>
+                <ul aria-hidden="true" className="divide-y divide-border">
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <li
+                      className="flex h-32 shrink-0 items-start gap-2 overflow-hidden py-3 sm:gap-3"
+                      key={index}
+                    >
+                      <div className="min-w-0 flex-1 space-y-2 pt-1">
+                        <div className="h-4 w-2/3 rounded bg-border motion-safe:animate-pulse" />
+                        <div className="h-3 w-full rounded bg-border motion-safe:animate-pulse" />
+                        <div className="h-3 w-4/5 rounded bg-border motion-safe:animate-pulse" />
+                        <div className="h-3 w-1/3 rounded bg-border motion-safe:animate-pulse" />
+                      </div>
+                      <div className="h-11 w-11 shrink-0 rounded-md bg-border motion-safe:animate-pulse" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : error ? (
               <div className="px-3 py-8 text-center sm:px-4">
                 <p className="text-xs text-danger sm:text-sm" role="alert">

@@ -18,7 +18,7 @@ export function useProductsPageQuery(
   return {
     products: query.data?.content ?? [],
     totalPages: query.data?.totalPages ?? 0,
-    loading: query.isLoading,
+    loading: query.isFetching,
     switching: query.isPlaceholderData,
     error: query.error,
   };
