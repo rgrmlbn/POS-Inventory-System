@@ -3,9 +3,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Client } from "@stomp/stompjs";
 import { AuthService } from "../../user/auth/services/AuthService";
 
-const NOTIFICATION_DESTINATION = "/user/queue/notifications";
-
 function getWebSocketUrl() {
+  if (window.location.hostname.endsWith(".vercel.app")) {
+    return "wss://pos-inventory-system-production-b0b4d8ac.up.railway.app/ws";
+  }
+
   const url = new URL("/ws", window.location.origin);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
@@ -45,7 +47,7 @@ export function useNotificationWebSocket() {
 
     client.onConnect = () => {
       setConnected(true);
-      client.subscribe(NOTIFICATION_DESTINATION, () => {
+      client.subscribe("/user/queue/notifications", () => {
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
       });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
