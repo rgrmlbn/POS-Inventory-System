@@ -1,5 +1,6 @@
 package com.spring.backend.module.product.inventory.service.impl;
 
+import com.spring.backend.module.notification.service.interfaces.NotificationService;
 import com.spring.backend.module.product.inventory.dto.response.InventoryResponse;
 import com.spring.backend.module.product.inventory.entity.InventoryEntity;
 import com.spring.backend.module.product.inventory.mapper.InventoryMapper;
@@ -23,7 +24,8 @@ class InventoryServiceImplTest {
         InventoryRepository inventoryRepository = mock(InventoryRepository.class);
         InventoryServiceImpl inventoryService = new InventoryServiceImpl(
                 inventoryRepository,
-                mock(InventoryMapper.class)
+                mock(InventoryMapper.class),
+                mock(NotificationService.class)
         );
         when(inventoryRepository.countByProductQuantity(0)).thenReturn(3L);
 
@@ -37,7 +39,8 @@ class InventoryServiceImplTest {
         InventoryMapper inventoryMapper = mock(InventoryMapper.class);
         InventoryServiceImpl inventoryService = new InventoryServiceImpl(
                 inventoryRepository,
-                inventoryMapper
+                inventoryMapper,
+                mock(NotificationService.class)
         );
         InventoryEntity inventory = new InventoryEntity();
         InventoryResponse response = InventoryResponse.builder().productId(1L).build();
@@ -54,7 +57,8 @@ class InventoryServiceImplTest {
         InventoryRepository inventoryRepository = mock(InventoryRepository.class);
         InventoryServiceImpl inventoryService = new InventoryServiceImpl(
                 inventoryRepository,
-                mock(InventoryMapper.class)
+                mock(InventoryMapper.class),
+                mock(NotificationService.class)
         );
         when(inventoryRepository.countAllBelowReorderLevel()).thenReturn(4L);
 
@@ -67,7 +71,8 @@ class InventoryServiceImplTest {
         InventoryRepository inventoryRepository = mock(InventoryRepository.class);
         InventoryServiceImpl inventoryService = new InventoryServiceImpl(
                 inventoryRepository,
-                mock(InventoryMapper.class)
+                mock(InventoryMapper.class),
+                mock(NotificationService.class)
         );
         ProductEntity product = ProductEntity.builder()
                 .costPrice(new BigDecimal("15.00"))

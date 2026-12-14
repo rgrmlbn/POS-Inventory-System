@@ -1,5 +1,6 @@
 package com.spring.backend.module.user.user.admin.service.impl;
 
+import com.spring.backend.module.notification.repository.NotificationRepository;
 import com.spring.backend.module.user.token.service.interfaces.RefreshTokenService;
 import com.spring.backend.module.user.user.dto.response.UserResponse;
 import com.spring.backend.module.user.user.entity.UserEntity;
@@ -24,6 +25,7 @@ class UserAdminServiceImplTest {
         UserMapper userMapper = mock(UserMapper.class);
         UserAdminServiceImpl userAdminService = new UserAdminServiceImpl(
                 userRepository,
+                mock(NotificationRepository.class),
                 userMapper,
                 mock(PasswordEncoder.class),
                 mock(RefreshTokenService.class)
