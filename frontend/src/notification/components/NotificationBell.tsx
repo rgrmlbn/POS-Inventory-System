@@ -90,8 +90,8 @@ export function NotificationBell() {
           className="fixed top-[4.5rem] left-1/2 z-50 max-h-[calc(100dvh_-_6rem)] w-[calc(100vw_-_1.5rem)] max-w-md -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-surface shadow-xl lg:absolute lg:top-12 lg:right-0 lg:left-auto lg:w-[min(22rem,calc(100vw_-_3rem))] lg:translate-x-0"
           id="notification-list"
         >
-          <header className="flex flex-col items-start gap-3 border-b border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-            <div className="min-w-0">
+          <header className="flex items-start justify-between gap-3 border-b border-border px-3 py-3 sm:items-center sm:px-4">
+            <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-foreground sm:text-base">
                 Notifications
               </h2>
@@ -106,7 +106,7 @@ export function NotificationBell() {
               </p>
             </div>
             <button
-              className="inline-flex min-h-10 w-full cursor-pointer items-center justify-start rounded-lg text-xs font-medium text-brand hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto sm:justify-center"
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-xs font-medium text-brand hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
               disabled={unreadCount === 0 || markingAll}
               onClick={() => markAllNotificationsAsRead()}
               type="button"
