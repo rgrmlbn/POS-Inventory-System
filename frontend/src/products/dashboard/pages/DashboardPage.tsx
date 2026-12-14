@@ -11,6 +11,7 @@ import { TbCurrencyPeso } from "react-icons/tb";
 import type { IconType } from "react-icons";
 import { useDashboardQuery } from "../hooks/useDashboardQuery";
 import { CategoryProductCountChart } from "../components/CategoryProductCountChart";
+import { DashboardSkeleton } from "../components/DashboardSkeleton";
 
 interface DashboardMetricItemProps {
   label: string;
@@ -59,92 +60,67 @@ function formatAmount(value: number) {
 export function DashboardPage() {
   const { dashboard, loading, error } = useDashboardQuery();
 
-  if (loading && !dashboard) {
-    return (
-      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
-        Loading dashboard...
-      </p>
-    );
-  }
-
-  if (error && !dashboard) {
-    return (
-      <p
-        className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
-        role="alert"
-      >
-        Failed to load dashboard.
-      </p>
-    );
-  }
-
-  if (!dashboard) {
-    return (
-      <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
-        Dashboard data not found.
-      </p>
-    );
-  }
-
-  const metrics: DashboardMetricItemProps[] = [
-    {
-      label: "Gross profit",
-      value: formatAmount(dashboard.grossProfit),
-      description: "Total sales revenue minus the cost of goods sold.",
-      icon: RiFundsBoxFill,
-      iconClassName: "bg-tone-teal-soft text-tone-teal",
-    },
-    {
-      label: "Sales total amount",
-      value: formatAmount(dashboard.saleTotalAmount),
-      description: "Total amount recorded for sales.",
-      icon: RiLineChartFill,
-      iconClassName: "bg-tone-sky-soft text-tone-sky",
-    },
-    {
-      label: "Out of stock",
-      value: dashboard.outOfStockProductCount.toLocaleString(),
-      description: "Products currently reported out of stock.",
-      icon: RiAlertFill,
-      iconClassName: "bg-tone-red-soft text-tone-red",
-    },
-    {
-      label: "At or below reorder level",
-      value: dashboard.belowReorderLevelProductCount.toLocaleString(),
-      description:
-        "Products that have reached or fallen below their reorder level.",
-      icon: RiShoppingBasket2Fill,
-      iconClassName: "bg-tone-orange-soft text-tone-orange",
-    },
-    {
-      label: "Inventory value",
-      value: formatAmount(dashboard.inventoryValue),
-      description: "Current value of inventory on hand.",
-      icon: TbCurrencyPeso,
-      iconClassName: "bg-tone-green-soft text-tone-green",
-    },
-    {
-      label: "Purchase total cost",
-      value: formatAmount(dashboard.purchaseTotalCost),
-      description: "Total cost recorded for purchases.",
-      icon: RiShoppingCart2Fill,
-      iconClassName: "bg-tone-amber-soft text-tone-amber",
-    },
-    {
-      label: "Inventory quantity",
-      value: dashboard.inventoryProductQuantity.toLocaleString(),
-      description: "Total quantity recorded across inventory.",
-      icon: RiStackFill,
-      iconClassName: "bg-tone-violet-soft text-tone-violet",
-    },
-    {
-      label: "Total products",
-      value: dashboard.productCount.toLocaleString(),
-      description: "Products registered in your catalog.",
-      icon: RiBox3Fill,
-      iconClassName: "bg-tone-blue-soft text-tone-blue",
-    },
-  ];
+  const metrics: DashboardMetricItemProps[] = dashboard
+    ? [
+        {
+          label: "Gross profit",
+          value: formatAmount(dashboard.grossProfit),
+          description: "Total sales revenue minus the cost of goods sold.",
+          icon: RiFundsBoxFill,
+          iconClassName: "bg-tone-teal-soft text-tone-teal",
+        },
+        {
+          label: "Sales total amount",
+          value: formatAmount(dashboard.saleTotalAmount),
+          description: "Total amount recorded for sales.",
+          icon: RiLineChartFill,
+          iconClassName: "bg-tone-sky-soft text-tone-sky",
+        },
+        {
+          label: "Out of stock",
+          value: dashboard.outOfStockProductCount.toLocaleString(),
+          description: "Products currently reported out of stock.",
+          icon: RiAlertFill,
+          iconClassName: "bg-tone-red-soft text-tone-red",
+        },
+        {
+          label: "At or below reorder level",
+          value: dashboard.belowReorderLevelProductCount.toLocaleString(),
+          description:
+            "Products that have reached or fallen below their reorder level.",
+          icon: RiShoppingBasket2Fill,
+          iconClassName: "bg-tone-orange-soft text-tone-orange",
+        },
+        {
+          label: "Inventory value",
+          value: formatAmount(dashboard.inventoryValue),
+          description: "Current value of inventory on hand.",
+          icon: TbCurrencyPeso,
+          iconClassName: "bg-tone-green-soft text-tone-green",
+        },
+        {
+          label: "Purchase total cost",
+          value: formatAmount(dashboard.purchaseTotalCost),
+          description: "Total cost recorded for purchases.",
+          icon: RiShoppingCart2Fill,
+          iconClassName: "bg-tone-amber-soft text-tone-amber",
+        },
+        {
+          label: "Inventory quantity",
+          value: dashboard.inventoryProductQuantity.toLocaleString(),
+          description: "Total quantity recorded across inventory.",
+          icon: RiStackFill,
+          iconClassName: "bg-tone-violet-soft text-tone-violet",
+        },
+        {
+          label: "Total products",
+          value: dashboard.productCount.toLocaleString(),
+          description: "Products registered in your catalog.",
+          icon: RiBox3Fill,
+          iconClassName: "bg-tone-blue-soft text-tone-blue",
+        },
+      ]
+    : [];
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -160,7 +136,24 @@ export function DashboardPage() {
         </p>
       </header>
 
-      {error && (
+      {loading && !dashboard && <DashboardSkeleton />}
+
+      {error && !dashboard && (
+        <p
+          className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-8 text-center text-sm text-danger"
+          role="alert"
+        >
+          Failed to load dashboard.
+        </p>
+      )}
+
+      {!loading && !error && !dashboard && (
+        <p className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+          Dashboard data not found.
+        </p>
+      )}
+
+      {dashboard && error && (
         <p
           className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger"
           role="status"
@@ -169,13 +162,19 @@ export function DashboardPage() {
         </p>
       )}
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <DashboardMetricItem key={metric.label} {...metric} />
-        ))}
-      </dl>
+      {dashboard && (
+        <>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+            {metrics.map((metric) => (
+              <DashboardMetricItem key={metric.label} {...metric} />
+            ))}
+          </dl>
 
-      <CategoryProductCountChart counts={dashboard.productCountsByCategory} />
+          <CategoryProductCountChart
+            counts={dashboard.productCountsByCategory}
+          />
+        </>
+      )}
     </div>
   );
 }
