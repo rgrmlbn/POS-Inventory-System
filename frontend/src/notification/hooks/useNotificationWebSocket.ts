@@ -6,11 +6,7 @@ import { AuthService } from "../../user/auth/services/AuthService";
 const NOTIFICATION_DESTINATION = "/user/queue/notifications";
 
 function getWebSocketUrl() {
-  const apiUrl = import.meta.env.VITE_API_URL;
-  const apiOrigin = apiUrl
-    ? new URL(apiUrl, window.location.origin).origin
-    : window.location.origin;
-  const url = new URL("/ws", apiOrigin);
+  const url = new URL("/ws", window.location.origin);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
   return url.toString();

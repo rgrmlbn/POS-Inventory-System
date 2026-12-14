@@ -9,8 +9,6 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _authRetry?: boolean;
 };
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
 let refreshRequest: Promise<AuthResponse> | null = null;
 
 function isApiRequest(config: InternalAxiosRequestConfig) {
@@ -18,11 +16,7 @@ function isApiRequest(config: InternalAxiosRequestConfig) {
     config.url ?? "",
     config.baseURL ?? window.location.origin,
   );
-  const apiOrigin = new URL(
-    BASE_URL || window.location.origin,
-    window.location.origin,
-  ).origin;
-  return requestUrl.origin === apiOrigin;
+  return requestUrl.origin === window.location.origin;
 }
 
 function isAuthRequest(config: InternalAxiosRequestConfig) {

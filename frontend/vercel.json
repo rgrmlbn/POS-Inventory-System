@@ -5,6 +5,10 @@
       "destination": "https://pos-inventory-system-production-b0b4d8ac.up.railway.app/api/:path*"
     },
     {
+      "source": "/ws",
+      "destination": "https://pos-inventory-system-production-b0b4d8ac.up.railway.app/ws"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
