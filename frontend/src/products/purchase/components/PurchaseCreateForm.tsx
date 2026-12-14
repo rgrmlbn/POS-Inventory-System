@@ -239,6 +239,10 @@ export function PurchaseCreateForm({
                 {errors.unitCost.message}
               </p>
             )}
+            <p className="text-xs leading-5 text-muted">
+              Current Product Cost Price:{" "}
+              {selectedProduct ? selectedProduct.costPrice.toFixed(2) : "—"}
+            </p>
           </div>
 
           <div className="flex min-w-0 flex-col gap-2">

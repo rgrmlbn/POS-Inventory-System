@@ -142,9 +142,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
 
               return (
                 <div key={field.id} className="flex flex-col gap-3">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Item {index + 1}
-                  </h2>
                   <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                     <div className="flex min-w-0 flex-col gap-2">
                       <label

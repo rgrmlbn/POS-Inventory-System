@@ -32,6 +32,7 @@ public class ProductMapper {
                 .categoryId(entity.getCategory().getId())
                 .categoryName(entity.getCategory().getCategoryName())
                 .sellingPrice(entity.getSellingPrice())
+                .costPrice(entity.getCostPrice())
                 .imageUrl(entity.getImageUrl())
                 .build();
     }
