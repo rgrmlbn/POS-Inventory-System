@@ -1,4 +1,4 @@
-import { FiEye, FiImage, FiShoppingCart } from "react-icons/fi";
+import { FiEye, FiImage } from "react-icons/fi";
 import type { Product } from "../types/Product";
 import { Link } from "react-router-dom";
 import { TableSkeleton } from "../../../shared/components/TableSkeleton";
@@ -45,13 +45,6 @@ function ProductItem({ product }: ProductItemProps) {
       </td>
       <td className="px-3 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            type="button"
-            title="Add to Cart"
-          >
-            <FiShoppingCart aria-hidden="true" className="h-4 w-4" />
-          </button>
           <Link
             aria-label={`View details for ${product.productName}`}
             className="inline-flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-brand/30 bg-brand-soft px-3 py-2 text-sm font-medium text-brand transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"

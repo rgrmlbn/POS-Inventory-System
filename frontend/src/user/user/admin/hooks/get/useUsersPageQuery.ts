@@ -6,7 +6,7 @@ export function useUsersPageQuery(name: string, page: number, size: number) {
     queryKey: ["users", name, page, size],
     queryFn: () => UserAdminService.getAllUsersByName(name, page, size),
     placeholderData: keepPreviousData,
-    gcTime: 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

@@ -15,7 +15,7 @@ export function usePermissionsPageQuery(
         size,
       ),
     placeholderData: keepPreviousData,
-    gcTime: 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {

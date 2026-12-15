@@ -5,7 +5,6 @@ export function useSaleQuery(id: number) {
   const query = useQuery({
     queryKey: ["sale", id],
     queryFn: () => SaleService.getSaleById(id),
-    gcTime: 0,
   });
 
   return {

@@ -5,7 +5,6 @@ export function useProductQuery(id: number) {
   const query = useQuery({
     queryKey: ["product", id],
     queryFn: () => ProductService.getProductById(id),
-    gcTime: 0,
   });
 
   return {

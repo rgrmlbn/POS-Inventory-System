@@ -5,7 +5,6 @@ export function useUserQuery(id: number) {
   const query = useQuery({
     queryKey: ["user", id],
     queryFn: () => UserAdminService.getUserById(id),
-    gcTime: 0,
   });
 
   return {

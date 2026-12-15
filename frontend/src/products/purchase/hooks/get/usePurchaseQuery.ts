@@ -5,7 +5,6 @@ export function usePurchaseQuery(id: number) {
   const query = useQuery({
     queryKey: ["purchase", id],
     queryFn: () => PurchaseService.getPurchaseById(id),
-    gcTime: 0,
   });
 
   return {
