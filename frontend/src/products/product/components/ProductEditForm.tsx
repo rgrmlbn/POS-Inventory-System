@@ -5,10 +5,10 @@ import { useForm } from "react-hook-form";
 import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { useCategoriesQuery } from "../../category/hooks/get/useCategoriesQuery";
 import { useUpdateProductMutation } from "../hooks/patch/useUpdateProductMutation";
-import type { Product, ProductFormValues } from "../types/Product";
+import type { ProductDetailed, ProductFormValues } from "../types/Product";
 
 interface ProductEditFormProps {
-  product: Product;
+  product: ProductDetailed;
   onCancel: () => void;
   onSuccess: () => void;
 }
