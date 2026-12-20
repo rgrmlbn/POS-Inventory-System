@@ -21,6 +21,9 @@ function getInputClass(hasError: boolean) {
   }`;
 }
 
+const itemActionButtonClass =
+  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70";
+
 export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const { createSale, creating } = useCreateSaleMutation();
   const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
@@ -227,31 +230,36 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                     </div>
                   </div>
                   {selectedProduct && (
-                    <p className="text-xs leading-5 text-muted">
-                      Unit price: {selectedProduct.sellingPrice}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs leading-4 text-muted">
+                      <p>Unit price: {selectedProduct.sellingPrice}</p>
+                      <p>Stock: {selectedProduct.availableQuantity}</p>
+                    </div>
                   )}
 
-                  <button
-                    className="inline-flex min-h-9 w-fit cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70"
-                    type="button"
-                    disabled={creating || fields.length === 1}
-                    onClick={() => remove(index)}
-                  >
-                    Remove item
-                  </button>
+                  <div className="grid w-full max-w-[17rem] grid-cols-2 gap-2">
+                    {index === fields.length - 1 && (
+                      <button
+                        className={itemActionButtonClass}
+                        type="button"
+                        disabled={creating}
+                        onClick={() => append({ productId: 0, quantity: 1 })}
+                      >
+                        <FiPlus aria-hidden="true" className="h-4 w-4" />
+                        Add item
+                      </button>
+                    )}
+                    <button
+                      className={itemActionButtonClass}
+                      type="button"
+                      disabled={creating || fields.length === 1}
+                      onClick={() => remove(index)}
+                    >
+                      Remove item
+                    </button>
+                  </div>
                 </div>
               );
             })}
-            <button
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-              type="button"
-              disabled={creating}
-              onClick={() => append({ productId: 0, quantity: 1 })}
-            >
-              <FiPlus aria-hidden="true" className="h-4 w-4" />
-              Add item
-            </button>
 
             {productsLoading && (
               <p className="text-sm text-muted" role="status">

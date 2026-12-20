@@ -19,4 +19,5 @@ public class ProductResponse {
     private BigDecimal sellingPrice;
     private BigDecimal costPrice;
     private String imageUrl;
+    private Integer availableQuantity;
 }

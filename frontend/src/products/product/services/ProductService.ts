@@ -1,19 +1,19 @@
 import axios from "axios";
 import type {
   Product,
+  ProductDetailed,
   ProductPage,
   ProductCreateSubmission,
   ProductUpdateSubmission,
-  CloudinaryUploadSignature
+  CloudinaryUploadSignature,
 } from "../types/Product";
-
 
 async function uploadProductImage(image: File) {
   const signatureResponse = await axios.post<CloudinaryUploadSignature>(
     "/api/v1/products/image-upload-signature",
   );
   const upload = signatureResponse.data;
-  
+
   const formData = new FormData();
   formData.append("file", image);
   formData.append("upload_preset", upload.uploadPreset);
@@ -61,17 +61,13 @@ export const ProductService = {
   },
 
   async getAllProducts() {
-    const response = await axios.get<Product[]>(
-      "/api/v1/products",
-    );
+    const response = await axios.get<Product[]>("/api/v1/products");
 
     return response.data;
   },
 
   async getProductById(id: number) {
-    const response = await axios.get<Product>(
-      "/api/v1/products/" + id,
-    );
+    const response = await axios.get<ProductDetailed>("/api/v1/products/" + id);
 
     return response.data;
   },
@@ -81,10 +77,10 @@ export const ProductService = {
     const { image, ...product } = request;
     const imageDetails = await uploadProductImage(image);
 
-    const response = await axios.post<Product>(
-      "/api/v1/products/create",
-      { ...product, ...imageDetails },
-    );
+    const response = await axios.post<Product>("/api/v1/products/create", {
+      ...product,
+      ...imageDetails,
+    });
     return response.data;
   },
 
@@ -101,7 +97,7 @@ export const ProductService = {
       };
     }
 
-    const response = await axios.patch<Product>(
+    const response = await axios.patch<ProductDetailed>(
       "/api/v1/products/" + id + "/update",
       requestWithImage,
     );

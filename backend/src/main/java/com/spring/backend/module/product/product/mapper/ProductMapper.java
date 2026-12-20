@@ -34,6 +34,7 @@ public class ProductMapper {
                 .sellingPrice(entity.getSellingPrice())
                 .costPrice(entity.getCostPrice())
                 .imageUrl(entity.getImageUrl())
+                .availableQuantity(entity.getInventory().getProductQuantity())
                 .build();
     }
 
