@@ -1,13 +1,10 @@
 import axios from "axios";
-import type { NotificationPage } from "../types/Notification";
+import type { Notification } from "../types/Notification";
 
 export const NotificationService = {
-  async getMyNotifications(page: number = 0, size: number = 10) {
-    const response = await axios.get<NotificationPage>(
-      "/api/v1/notifications",
-      {
-        params: { page, size },
-      },
+  async getMyNotifications() {
+    const response = await axios.get<Notification[]>(
+      "/api/v1/notifications"
     );
 
     return response.data;

@@ -3,10 +3,14 @@ package com.spring.backend.module.notification.service.interfaces;
 import com.spring.backend.module.notification.dto.response.NotificationResponse;
 import org.springframework.data.domain.Page;
 
+import java.util.List;
+
 /** Sends real-time notifications to connected users. */
 public interface NotificationService {
 
-    Page<NotificationResponse> getMyNotifications(int page, int size);
+//    Page<NotificationResponse> getMyNotifications(int page, int size);
+
+    List<NotificationResponse> getMyNotifications();
 
     Long getMyUnreadNotificationCount();
 

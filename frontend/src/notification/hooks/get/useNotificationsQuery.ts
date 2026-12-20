@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { NotificationService } from "../../services/NotificationService";
 
-export function useNotificationsPageQuery(page: number, size: number) {
+export function useNotificationsQuery() {
   const query = useQuery({
-    queryKey: ["notifications", page, size],
-    queryFn: () => NotificationService.getMyNotifications(page, size),
+    queryKey: ["notifications", "all"],
+    queryFn: () => NotificationService.getMyNotifications(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   return {
-    notifications: query.data?.content ?? [],
+    notifications: query.data ?? [],
     loading: query.isLoading,
     error: query.error,
     refetch: query.refetch,

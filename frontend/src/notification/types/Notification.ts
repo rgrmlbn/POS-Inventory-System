@@ -6,8 +6,3 @@ export interface Notification {
   createdAt: string;
   readAt: string | null;
 }
-
-export interface NotificationPage {
-  content: Notification[];
-  totalPages: number;
-}

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,14 +29,26 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationMapper notificationMapper;
     private final ApplicationEventPublisher eventPublisher;
 
+//    @Override
+//    @Transactional(readOnly = true)
+//    public Page<NotificationResponse> getMyNotifications(int page, int size) {
+//        Pageable pageable = Pageable.ofSize(size).withPage(page);
+//
+//        return notificationRepository
+//                .findAllByUser_IdOrderByCreatedAtDesc(CurrentUser.id(), pageable)
+//                .map(notificationMapper::toResponse);
+//    }
+
     @Override
     @Transactional(readOnly = true)
-    public Page<NotificationResponse> getMyNotifications(int page, int size) {
-        Pageable pageable = Pageable.ofSize(size).withPage(page);
+    public List<NotificationResponse> getMyNotifications() {
 
         return notificationRepository
-                .findAllByUser_IdOrderByCreatedAtDesc(CurrentUser.id(), pageable)
-                .map(notificationMapper::toResponse);
+                .findAllByUser_IdOrderByCreatedAtDesc(CurrentUser.id())
+                .stream()
+                .map(NotificationEntity -> notificationMapper.toResponse(NotificationEntity))
+                .toList();
+
     }
 
     @Override

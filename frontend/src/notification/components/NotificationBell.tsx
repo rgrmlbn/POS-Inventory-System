@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiBell } from "react-icons/fi";
 import { useMarkAllNotificationsAsReadMutation } from "../hooks/patch/useMarkAllNotificationsAsReadMutation";
 import { useMarkNotificationAsReadMutation } from "../hooks/patch/useMarkNotificationAsReadMutation";
-import { useNotificationsPageQuery } from "../hooks/get/useNotificationsPageQuery";
+import { useNotificationsQuery } from "../hooks/get/useNotificationsQuery";
 import { useUnreadNotificationCountQuery } from "../hooks/get/useUnreadNotificationCountQuery";
 import { useNotificationWebSocket } from "../hooks/useNotificationWebSocket";
 
@@ -10,10 +10,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
   const { connected } = useNotificationWebSocket();
-  const { notifications, loading, error, refetch } = useNotificationsPageQuery(
-    0,
-    10,
-  );
+  const { notifications, loading, error, refetch } = useNotificationsQuery();
   const { unreadCount, error: unreadCountError } =
     useUnreadNotificationCountQuery();
   const {
