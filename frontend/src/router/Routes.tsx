@@ -22,6 +22,7 @@ import { RolesPage } from "../user/role/pages/RolesPage";
 import { RoleDetailPage } from "../user/role/pages/RoleDetailPage";
 import { PermissionsPage } from "../user/permission/pages/PermissionsPage";
 import { RequirePermission } from "../user/permission/components/RequirePermission";
+import { ReportPage } from "../products/report/pages/ReportPage";
 
 export function AppRoutes() {
   return (
@@ -83,6 +84,17 @@ export function AppRoutes() {
           <Route element={<Layout />}>
             <Route path="/purchases" element={<PurchasePage />} />
             <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
+          </Route>
+        </Route>
+        <Route
+          element={
+            <RequirePermission
+              permission={["SALE_READ", "INVENTORY_READ", "PURCHASE_READ"]}
+            />
+          }
+        >
+          <Route element={<Layout />}>
+            <Route path="/reports" element={<ReportPage />} />
           </Route>
         </Route>
       </Route>

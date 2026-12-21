@@ -4,11 +4,16 @@ import { useUserPermissionQuery } from "../hooks/get/useUserPermissionQuery";
 import { ThemeToggle } from "../../../shared/theme/button/ThemeToggle";
 
 interface RequirePermissionProps {
-  permission: string;
+  permission: string | string[];
 }
 
 export function RequirePermission({ permission }: RequirePermissionProps) {
   const { permissions, loading, error } = useUserPermissionQuery();
+  const hasPermission = Array.isArray(permission)
+    ? permission.some((requiredPermission) =>
+        permissions.includes(requiredPermission),
+      )
+    : permissions.includes(permission);
 
   if (loading) {
     return (
@@ -31,7 +36,7 @@ export function RequirePermission({ permission }: RequirePermissionProps) {
     );
   }
 
-  if (error || !permissions.includes(permission)) {
+  if (error || !hasPermission) {
     return <PermissionAccessPage verificationFailed={Boolean(error)} />;
   }
 

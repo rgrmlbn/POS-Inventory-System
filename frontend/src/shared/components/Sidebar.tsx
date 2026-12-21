@@ -7,6 +7,7 @@ import {
   FaChevronDown,
   FaClipboardList,
   FaCog,
+  FaFileAlt,
   FaShoppingCart,
   FaTags,
   FaTachometerAlt,
@@ -47,6 +48,12 @@ const processMenus = [
     icon: FaTruck,
     permission: "PURCHASE_READ",
   },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: FaFileAlt,
+    permissions: ["SALE_READ", "INVENTORY_READ", "PURCHASE_READ"],
+  },
 ];
 
 const settingsMenus = [
@@ -71,6 +78,7 @@ interface MenuItem {
   path: string;
   icon: IconType;
   permission?: string;
+  permissions?: string[];
 }
 
 interface MenuLinksProps {
@@ -145,8 +153,16 @@ export function Sidebar({ expanded }: SidebarProps) {
   const { permissions, loading, error } = useUserPermissionQuery();
   const { pathname } = useLocation();
   const permissionNames = new Set(permissions);
-  const canView = (menu: MenuItem) =>
-    !menu.permission || permissionNames.has(menu.permission);
+  const canView = (menu: MenuItem) => {
+    if (menu.permission) {
+      return permissionNames.has(menu.permission);
+    }
+
+    return (
+      !menu.permissions ||
+      menu.permissions.some((permission) => permissionNames.has(permission))
+    );
+  };
   const visibleProcessMenus = processMenus.filter(canView);
   const visibleSettingsMenus = settingsMenus.filter(canView);
   const processActive = isMenuActive(pathname, visibleProcessMenus);

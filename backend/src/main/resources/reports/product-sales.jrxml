@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport name="product-sales" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
-    <style name="TableHeader" mode="Opaque" backcolor="#E8EDF3" forecolor="#1E293B" fontName="SansSerif" fontSize="8.0" bold="true"/>
+    <style name="TableHeader" mode="Opaque" backcolor="#E8EDF3" forecolor="#1E293B" fontName="SansSerif" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+        <box leftPadding="6" rightPadding="6"><pen lineWidth="0.5" lineColor="#CBD5E1"/></box>
+    </style>
+    <style name="TableCell" mode="Opaque" backcolor="#FFFFFF" forecolor="#1E293B" fontName="SansSerif" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+        <box leftPadding="6" rightPadding="6"><pen lineWidth="0.5" lineColor="#CBD5E1"/></box>
+    </style>
     <parameter name="startDate" class="java.lang.String"/>
     <parameter name="endDate" class="java.lang.String"/>
     <parameter name="netSales" class="java.math.BigDecimal"/>
@@ -17,44 +22,48 @@
     <field name="costOfGoodsSold" class="java.math.BigDecimal"/>
     <field name="grossProfit" class="java.math.BigDecimal"/>
     <field name="grossMarginPercent" class="java.math.BigDecimal"/>
-    <title height="55">
-        <element kind="staticText" x="0" y="0" width="802" height="26" fontSize="18.0" bold="true"><text><![CDATA[Sales by Product and Category]]></text></element>
-        <element kind="textField" x="0" y="32" width="802" height="18"><expression><![CDATA["Period: " + $P{startDate} + " to " + $P{endDate}]]></expression></element>
+    <title height="70">
+        <element kind="image" x="0" y="0" width="38" height="38" scaleImage="RetainShape" vImageAlign="Middle" onErrorType="Blank"><expression><![CDATA["reports/assets/pims-icon.png"]]></expression></element>
+        <element kind="staticText" x="54" y="0" width="66" height="42" fontName="SansSerif" fontSize="22.0" bold="true" forecolor="#1E293B" vTextAlign="Middle"><text><![CDATA[PIMS]]></text></element>
+        <element kind="staticText" x="116" y="0" width="686" height="42" fontName="SansSerif" fontSize="18.0" bold="true" forecolor="#1E293B" vTextAlign="Middle"><text><![CDATA[Sales by Product and Category]]></text></element>
+        <element kind="textField" x="0" y="48" width="802" height="18" fontSize="9.0" forecolor="#64748B" vTextAlign="Middle"><expression><![CDATA["Date Period: " + $P{startDate} + " to " + $P{endDate}]]></expression></element>
     </title>
-    <columnHeader height="20">
-        <element kind="staticText" x="0" y="0" width="130" height="20" style="TableHeader"><text><![CDATA[Product]]></text></element>
-        <element kind="staticText" x="130" y="0" width="75" height="20" style="TableHeader"><text><![CDATA[SKU]]></text></element>
-        <element kind="staticText" x="205" y="0" width="105" height="20" style="TableHeader"><text><![CDATA[Category]]></text></element>
-        <element kind="staticText" x="310" y="0" width="55" height="20" style="TableHeader"><text><![CDATA[Qty]]></text></element>
-        <element kind="staticText" x="365" y="0" width="82" height="20" style="TableHeader"><text><![CDATA[Gross sales]]></text></element>
-        <element kind="staticText" x="447" y="0" width="76" height="20" style="TableHeader"><text><![CDATA[Discount]]></text></element>
-        <element kind="staticText" x="523" y="0" width="82" height="20" style="TableHeader"><text><![CDATA[Net sales]]></text></element>
-        <element kind="staticText" x="605" y="0" width="72" height="20" style="TableHeader"><text><![CDATA[COGS]]></text></element>
-        <element kind="staticText" x="677" y="0" width="72" height="20" style="TableHeader"><text><![CDATA[Profit]]></text></element>
-        <element kind="staticText" x="749" y="0" width="53" height="20" style="TableHeader"><text><![CDATA[Margin %]]></text></element>
+    <columnHeader height="30">
+        <element kind="staticText" x="0" y="0" width="130" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Product]]></text></element>
+        <element kind="staticText" x="130" y="0" width="75" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[SKU]]></text></element>
+        <element kind="staticText" x="205" y="0" width="105" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Category]]></text></element>
+        <element kind="staticText" x="310" y="0" width="55" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Qty]]></text></element>
+        <element kind="staticText" x="365" y="0" width="82" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Gross sales]]></text></element>
+        <element kind="staticText" x="447" y="0" width="76" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Discount]]></text></element>
+        <element kind="staticText" x="523" y="0" width="82" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Net sales]]></text></element>
+        <element kind="staticText" x="605" y="0" width="72" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[COGS]]></text></element>
+        <element kind="staticText" x="677" y="0" width="72" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Profit]]></text></element>
+        <element kind="staticText" x="749" y="0" width="53" height="30" style="TableHeader" vTextAlign="Middle"><text><![CDATA[Margin %]]></text></element>
     </columnHeader>
     <detail>
         <band height="18">
-            <element kind="textField" x="0" y="0" width="130" height="18"><expression><![CDATA[$F{productName}]]></expression></element>
-            <element kind="textField" x="130" y="0" width="75" height="18"><expression><![CDATA[$F{sku}]]></expression></element>
-            <element kind="textField" x="205" y="0" width="105" height="18"><expression><![CDATA[$F{categoryName}]]></expression></element>
-            <element kind="textField" x="310" y="0" width="55" height="18" pattern="#,##0"><expression><![CDATA[$F{quantitySold}]]></expression></element>
-            <element kind="textField" x="365" y="0" width="82" height="18" pattern="#,##0.00"><expression><![CDATA[$F{grossSales}]]></expression></element>
-            <element kind="textField" x="447" y="0" width="76" height="18" pattern="#,##0.00"><expression><![CDATA[$F{discounts}]]></expression></element>
-            <element kind="textField" x="523" y="0" width="82" height="18" pattern="#,##0.00"><expression><![CDATA[$F{netSales}]]></expression></element>
-            <element kind="textField" x="605" y="0" width="72" height="18" pattern="#,##0.00"><expression><![CDATA[$F{costOfGoodsSold}]]></expression></element>
-            <element kind="textField" x="677" y="0" width="72" height="18" pattern="#,##0.00"><expression><![CDATA[$F{grossProfit}]]></expression></element>
-            <element kind="textField" x="749" y="0" width="53" height="18" pattern="#,##0.00"><expression><![CDATA[$F{grossMarginPercent}]]></expression></element>
+            <element kind="textField" x="0" y="0" width="130" height="18" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{productName}]]></expression></element>
+            <element kind="textField" x="130" y="0" width="75" height="18" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{sku}]]></expression></element>
+            <element kind="textField" x="205" y="0" width="105" height="18" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{categoryName}]]></expression></element>
+            <element kind="textField" x="310" y="0" width="55" height="18" pattern="#,##0" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{quantitySold}]]></expression></element>
+            <element kind="textField" x="365" y="0" width="82" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{grossSales}]]></expression></element>
+            <element kind="textField" x="447" y="0" width="76" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{discounts}]]></expression></element>
+            <element kind="textField" x="523" y="0" width="82" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{netSales}]]></expression></element>
+            <element kind="textField" x="605" y="0" width="72" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{costOfGoodsSold}]]></expression></element>
+            <element kind="textField" x="677" y="0" width="72" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{grossProfit}]]></expression></element>
+            <element kind="textField" x="749" y="0" width="53" height="18" pattern="#,##0.00" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{grossMarginPercent}]]></expression></element>
         </band>
     </detail>
-    <summary height="48">
-        <element kind="staticText" x="0" y="10" width="80" height="16"><text><![CDATA[Net sales:]]></text></element>
-        <element kind="textField" x="80" y="10" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{netSales}]]></expression></element>
-        <element kind="staticText" x="205" y="10" width="100" height="16"><text><![CDATA[Discounts:]]></text></element>
-        <element kind="textField" x="305" y="10" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{discounts}]]></expression></element>
-        <element kind="staticText" x="430" y="10" width="110" height="16"><text><![CDATA[Cost of goods:]]></text></element>
-        <element kind="textField" x="540" y="10" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{costOfGoodsSold}]]></expression></element>
-        <element kind="staticText" x="665" y="10" width="80" height="16"><text><![CDATA[Gross profit:]]></text></element>
-        <element kind="textField" x="745" y="10" width="57" height="16" pattern="#,##0.00"><expression><![CDATA[$P{grossProfit}]]></expression></element>
+    <summary height="128">
+        <element kind="staticText" x="0" y="16" width="600" height="24" style="TableHeader"><text><![CDATA[Summary metric]]></text></element>
+        <element kind="staticText" x="600" y="16" width="202" height="24" style="TableHeader"><text><![CDATA[Value]]></text></element>
+        <element kind="staticText" x="0" y="40" width="600" height="22" style="TableCell"><text><![CDATA[Net sales]]></text></element>
+        <element kind="textField" x="600" y="40" width="202" height="22" pattern="#,##0.00" style="TableCell"><expression><![CDATA[$P{netSales}]]></expression></element>
+        <element kind="staticText" x="0" y="62" width="600" height="22" style="TableCell"><text><![CDATA[Discounts]]></text></element>
+        <element kind="textField" x="600" y="62" width="202" height="22" pattern="#,##0.00" style="TableCell"><expression><![CDATA[$P{discounts}]]></expression></element>
+        <element kind="staticText" x="0" y="84" width="600" height="22" style="TableCell"><text><![CDATA[Cost of goods sold]]></text></element>
+        <element kind="textField" x="600" y="84" width="202" height="22" pattern="#,##0.00" style="TableCell"><expression><![CDATA[$P{costOfGoodsSold}]]></expression></element>
+        <element kind="staticText" x="0" y="106" width="600" height="22" style="TableCell"><text><![CDATA[Gross profit]]></text></element>
+        <element kind="textField" x="600" y="106" width="202" height="22" pattern="#,##0.00" style="TableCell"><expression><![CDATA[$P{grossProfit}]]></expression></element>
     </summary>
 </jasperReport>

@@ -37,7 +37,7 @@ public class ReportController {
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
 
-        return createPdfResponse(
+        return  createPdfResponse(
                 "sales-summary-" + startDate + "-to-" + endDate + ".pdf",
                 salesSummaryReportService.generateSalesSummaryReport(startDate, endDate)
         );
