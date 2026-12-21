@@ -1,6 +1,7 @@
-package com.spring.backend.module.notification.config;
+package com.spring.backend.module.config;
 
 import com.spring.backend.module.security.interceptor.StompAuthenticationInterceptor;
+import com.spring.backend.module.security.interceptor.StompDestinationAuthorizationInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -12,13 +13,14 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 import java.util.List;
 
-/** Configures the STOMP endpoint and the in-memory broker used for notifications. */
+/** Configures the shared STOMP endpoint, broker, and inbound security interceptors. */
 @Configuration
 @EnableWebSocketMessageBroker
 @RequiredArgsConstructor
-public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfigurer {
+public class StompWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final StompAuthenticationInterceptor stompAuthenticationInterceptor;
+    private final StompDestinationAuthorizationInterceptor stompDestinationAuthorizationInterceptor;
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -38,6 +40,6 @@ public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfig
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(stompAuthenticationInterceptor);
+        registration.interceptors(stompAuthenticationInterceptor, stompDestinationAuthorizationInterceptor);
     }
 }
