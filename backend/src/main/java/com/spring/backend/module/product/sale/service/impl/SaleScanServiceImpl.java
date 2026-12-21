@@ -29,8 +29,9 @@ public class SaleScanServiceImpl implements SaleScanService {
     @Transactional(readOnly = true)
     public void scanBarcode(UUID sessionId, Long userId, String barcode) {
         String destination = SCAN_QUEUE + sessionId;
+        Long ownerUserId = saleScanSessionService.getOwnerUserId(sessionId).orElse(null);
 
-        if (!saleScanSessionService.isOwnedBy(sessionId, userId)) {
+        if (ownerUserId == null) {
             sendMessage(userId, destination, new SaleScanMessage(
                     "ERROR",
                     barcode,
@@ -43,7 +44,7 @@ public class SaleScanServiceImpl implements SaleScanService {
         String cleanBarcode = barcode.trim();
         ProductEntity product = productRepository.findByBarcode(cleanBarcode).orElse(null);
         if (product == null) {
-            sendMessage(userId, destination, new SaleScanMessage(
+            sendToSessionUsers(ownerUserId, userId, destination, new SaleScanMessage(
                     "PRODUCT_NOT_FOUND",
                     cleanBarcode,
                     null,
@@ -53,7 +54,7 @@ public class SaleScanServiceImpl implements SaleScanService {
         }
 
         ProductResponse productResponse = productMapper.toResponse(product);
-        sendMessage(userId, destination, new SaleScanMessage(
+        sendToSessionUsers(ownerUserId, userId, destination, new SaleScanMessage(
                 "PRODUCT_SCANNED",
                 cleanBarcode,
                 productResponse,
@@ -79,5 +80,17 @@ public class SaleScanServiceImpl implements SaleScanService {
 
     private void sendMessage(Long userId, String destination, SaleScanMessage message) {
         messagingTemplate.convertAndSendToUser(String.valueOf(userId), destination, message);
+    }
+
+    private void sendToSessionUsers(
+            Long ownerUserId,
+            Long scannerUserId,
+            String destination,
+            SaleScanMessage message
+    ) {
+        sendMessage(ownerUserId, destination, message);
+        if (!ownerUserId.equals(scannerUserId)) {
+            sendMessage(scannerUserId, destination, message);
+        }
     }
 }

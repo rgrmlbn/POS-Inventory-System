@@ -28,8 +28,8 @@ import java.util.regex.Pattern;
 
 /**
  * Authenticates STOMP connections with the same bearer JWT used by the REST API.
- * Client connections can subscribe only to their own queues and can send
- * barcode messages for their authenticated sale scan sessions.
+ * Client connections can subscribe to their own user queues and send barcode
+ * messages for active sale scan sessions.
  */
 @Component
 @RequiredArgsConstructor
@@ -120,9 +120,8 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
         }
 
         UUID sessionId = UUID.fromString(matcher.group(1));
-        Long userId = getUserId(authentication);
-        if (!saleScanSessionService.isOwnedBy(sessionId, userId)) {
-            throw new AccessDeniedException("This sale scan session is not available to this user.");
+        if (!saleScanSessionService.isActive(sessionId)) {
+            throw new AccessDeniedException("This sale scan session is no longer available.");
         }
     }
 
@@ -145,11 +144,4 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
                 .anyMatch(SALE_CREATE_PERMISSION::equals);
     }
 
-    private Long getUserId(Authentication authentication) {
-        if (authentication.getPrincipal() instanceof WebSocketPrincipal principal) {
-            return principal.id();
-        }
-
-        throw new BadCredentialsException("The connected user could not be identified.");
-    }
 }

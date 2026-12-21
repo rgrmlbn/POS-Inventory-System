@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -29,18 +30,34 @@ public class SaleScanSessionServiceImpl implements SaleScanSessionService {
     }
 
     @Override
+    public boolean isActive(UUID sessionId) {
+        return getValidSession(sessionId) != null;
+    }
+
+    @Override
+    public Optional<Long> getOwnerUserId(UUID sessionId) {
+        SaleScanSession session = getValidSession(sessionId);
+        return session == null ? Optional.empty() : Optional.of(session.userId());
+    }
+
+    @Override
     public boolean isOwnedBy(UUID sessionId, Long userId) {
+        SaleScanSession session = getValidSession(sessionId);
+        return session != null && session.userId().equals(userId);
+    }
+
+    private SaleScanSession getValidSession(UUID sessionId) {
         SaleScanSession session = sessions.get(sessionId);
         if (session == null) {
-            return false;
+            return null;
         }
 
         if (session.expiresAt().isBefore(Instant.now())) {
             sessions.remove(sessionId, session);
-            return false;
+            return null;
         }
 
-        return session.userId().equals(userId);
+        return session;
     }
 
     @Override

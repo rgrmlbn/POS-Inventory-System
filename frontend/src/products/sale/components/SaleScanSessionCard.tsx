@@ -52,8 +52,8 @@ export function SaleScanSessionCard({
       <div className="min-w-0 flex flex-col gap-2 text-sm leading-6">
         <p className="font-semibold text-foreground">Connect your phone</p>
         <p className="text-muted">
-          Sign in to the same account on your phone, then scan this QR code to
-          open the product scanner.
+          Sign in with an account that can create sales, then scan this QR code
+          to open the product scanner.
         </p>
         <p className="break-all text-xs text-muted">Session: {sessionId}</p>
         <a
