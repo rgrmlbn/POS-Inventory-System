@@ -27,6 +27,9 @@ public interface InventoryRepository extends JpaRepository<InventoryEntity, Long
     Optional<InventoryEntity> findByProductId(Long productId);
 
     @EntityGraph(attributePaths = {"product", "product.category"})
+    List<InventoryEntity> findAllByOrderByProductProductNameAsc();
+
+    @EntityGraph(attributePaths = {"product", "product.category"})
     @Query("SELECT inventoryEntity FROM InventoryEntity inventoryEntity " +
             "JOIN inventoryEntity.product productEntity " +
             "WHERE inventoryEntity.productQuantity < productEntity.reorderLevel")

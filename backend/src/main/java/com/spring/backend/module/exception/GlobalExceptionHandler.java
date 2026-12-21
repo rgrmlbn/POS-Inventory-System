@@ -2,6 +2,7 @@ package com.spring.backend.module.exception;
 
 import com.spring.backend.module.exception.common.ResourceNotFoundException;
 import com.spring.backend.module.exception.products.products.CloudinaryOperationException;
+import com.spring.backend.module.exception.reports.InvalidReportDateRangeException;
 import com.spring.backend.module.exception.user.auth.InvalidTokenException;
 import com.spring.backend.module.exception.user.auth.TokenExpiredException;
 import com.spring.backend.module.exception.user.auth.TokenRevokedException;
@@ -49,6 +50,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CloudinaryOperationException.class)
     public ResponseEntity<ApiResponse> handleCloudinaryOperationException(CloudinaryOperationException ex) {
         return apiResponseBuilder.error(HttpStatus.BAD_GATEWAY, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidReportDateRangeException.class)
+    public ResponseEntity<ApiResponse> handleInvalidReportDateRangeException(InvalidReportDateRangeException ex) {
+        return apiResponseBuilder.error(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     // → USER

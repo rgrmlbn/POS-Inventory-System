@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="sales-summary" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <style name="TableHeader" mode="Opaque" backcolor="#E8EDF3" forecolor="#1E293B" fontName="SansSerif" fontSize="8.0" bold="true"/>
+    <parameter name="startDate" class="java.lang.String"/>
+    <parameter name="endDate" class="java.lang.String"/>
+    <parameter name="saleCount" class="java.lang.Long"/>
+    <parameter name="subtotal" class="java.math.BigDecimal"/>
+    <parameter name="discounts" class="java.math.BigDecimal"/>
+    <parameter name="netSales" class="java.math.BigDecimal"/>
+    <parameter name="costOfGoodsSold" class="java.math.BigDecimal"/>
+    <parameter name="grossProfit" class="java.math.BigDecimal"/>
+    <parameter name="grossMarginPercent" class="java.math.BigDecimal"/>
+    <parameter name="voidedSaleCount" class="java.lang.Long"/>
+    <parameter name="voidedSaleTotal" class="java.math.BigDecimal"/>
+    <field name="saleDate" class="java.time.LocalDate"/>
+    <field name="paymentMethod" class="java.lang.String"/>
+    <field name="saleCount" class="java.lang.Long"/>
+    <field name="subtotal" class="java.math.BigDecimal"/>
+    <field name="discounts" class="java.math.BigDecimal"/>
+    <field name="netSales" class="java.math.BigDecimal"/>
+    <field name="costOfGoodsSold" class="java.math.BigDecimal"/>
+    <field name="grossProfit" class="java.math.BigDecimal"/>
+    <title height="55">
+        <element kind="staticText" x="0" y="0" width="555" height="26" fontSize="18.0" bold="true"><text><![CDATA[Sales Summary]]></text></element>
+        <element kind="textField" x="0" y="32" width="555" height="18"><expression><![CDATA["Period: " + $P{startDate} + " to " + $P{endDate}]]></expression></element>
+    </title>
+    <columnHeader height="20">
+        <element kind="staticText" x="0" y="0" width="68" height="20" style="TableHeader"><text><![CDATA[Date]]></text></element>
+        <element kind="staticText" x="68" y="0" width="68" height="20" style="TableHeader"><text><![CDATA[Payment]]></text></element>
+        <element kind="staticText" x="136" y="0" width="42" height="20" style="TableHeader"><text><![CDATA[Sales]]></text></element>
+        <element kind="staticText" x="178" y="0" width="68" height="20" style="TableHeader"><text><![CDATA[Subtotal]]></text></element>
+        <element kind="staticText" x="246" y="0" width="62" height="20" style="TableHeader"><text><![CDATA[Discount]]></text></element>
+        <element kind="staticText" x="308" y="0" width="68" height="20" style="TableHeader"><text><![CDATA[Net sales]]></text></element>
+        <element kind="staticText" x="376" y="0" width="72" height="20" style="TableHeader"><text><![CDATA[COGS]]></text></element>
+        <element kind="staticText" x="448" y="0" width="107" height="20" style="TableHeader"><text><![CDATA[Gross profit]]></text></element>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <element kind="textField" x="0" y="0" width="68" height="18"><expression><![CDATA[$F{saleDate}]]></expression></element>
+            <element kind="textField" x="68" y="0" width="68" height="18"><expression><![CDATA[$F{paymentMethod}]]></expression></element>
+            <element kind="textField" x="136" y="0" width="42" height="18" pattern="#,##0"><expression><![CDATA[$F{saleCount}]]></expression></element>
+            <element kind="textField" x="178" y="0" width="68" height="18" pattern="#,##0.00"><expression><![CDATA[$F{subtotal}]]></expression></element>
+            <element kind="textField" x="246" y="0" width="62" height="18" pattern="#,##0.00"><expression><![CDATA[$F{discounts}]]></expression></element>
+            <element kind="textField" x="308" y="0" width="68" height="18" pattern="#,##0.00"><expression><![CDATA[$F{netSales}]]></expression></element>
+            <element kind="textField" x="376" y="0" width="72" height="18" pattern="#,##0.00"><expression><![CDATA[$F{costOfGoodsSold}]]></expression></element>
+            <element kind="textField" x="448" y="0" width="107" height="18" pattern="#,##0.00"><expression><![CDATA[$F{grossProfit}]]></expression></element>
+        </band>
+    </detail>
+    <summary height="92">
+        <element kind="staticText" x="0" y="8" width="95" height="16"><text><![CDATA[Completed sales:]]></text></element>
+        <element kind="textField" x="95" y="8" width="70" height="16" pattern="#,##0"><expression><![CDATA[$P{saleCount}]]></expression></element>
+        <element kind="staticText" x="220" y="8" width="60" height="16"><text><![CDATA[Subtotal:]]></text></element>
+        <element kind="textField" x="280" y="8" width="80" height="16" pattern="#,##0.00"><expression><![CDATA[$P{subtotal}]]></expression></element>
+        <element kind="staticText" x="370" y="8" width="70" height="16"><text><![CDATA[Discounts:]]></text></element>
+        <element kind="textField" x="440" y="8" width="90" height="16" pattern="#,##0.00"><expression><![CDATA[$P{discounts}]]></expression></element>
+        <element kind="staticText" x="0" y="28" width="95" height="16"><text><![CDATA[Net sales:]]></text></element>
+        <element kind="textField" x="95" y="28" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{netSales}]]></expression></element>
+        <element kind="staticText" x="220" y="28" width="110" height="16"><text><![CDATA[Cost of goods:]]></text></element>
+        <element kind="textField" x="330" y="28" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{costOfGoodsSold}]]></expression></element>
+        <element kind="staticText" x="0" y="48" width="95" height="16"><text><![CDATA[Gross profit:]]></text></element>
+        <element kind="textField" x="95" y="48" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{grossProfit}]]></expression></element>
+        <element kind="staticText" x="220" y="48" width="110" height="16"><text><![CDATA[Gross margin (%):]]></text></element>
+        <element kind="textField" x="330" y="48" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{grossMarginPercent}]]></expression></element>
+        <element kind="staticText" x="0" y="68" width="125" height="16"><text><![CDATA[Voided sales (count):]]></text></element>
+        <element kind="textField" x="125" y="68" width="55" height="16" pattern="#,##0"><expression><![CDATA[$P{voidedSaleCount}]]></expression></element>
+        <element kind="staticText" x="220" y="68" width="105" height="16"><text><![CDATA[Voided total:]]></text></element>
+        <element kind="textField" x="325" y="68" width="110" height="16" pattern="#,##0.00"><expression><![CDATA[$P{voidedSaleTotal}]]></expression></element>
+    </summary>
+</jasperReport>

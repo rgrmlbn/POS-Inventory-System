@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="inventory" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <style name="TableHeader" mode="Opaque" backcolor="#E8EDF3" forecolor="#1E293B" fontName="SansSerif" fontSize="8.0" bold="true"/>
+    <parameter name="productCount" class="java.lang.Long"/>
+    <parameter name="belowReorderLevelCount" class="java.lang.Long"/>
+    <parameter name="outOfStockCount" class="java.lang.Long"/>
+    <parameter name="inventoryCostValue" class="java.math.BigDecimal"/>
+    <parameter name="inventoryRetailValue" class="java.math.BigDecimal"/>
+    <field name="productName" class="java.lang.String"/>
+    <field name="sku" class="java.lang.String"/>
+    <field name="categoryName" class="java.lang.String"/>
+    <field name="quantityOnHand" class="java.lang.Integer"/>
+    <field name="reorderLevel" class="java.lang.Integer"/>
+    <field name="stockStatus" class="java.lang.String"/>
+    <field name="unitCost" class="java.math.BigDecimal"/>
+    <field name="sellingPrice" class="java.math.BigDecimal"/>
+    <field name="inventoryCostValue" class="java.math.BigDecimal"/>
+    <field name="inventoryRetailValue" class="java.math.BigDecimal"/>
+    <title height="55">
+        <element kind="staticText" x="0" y="0" width="802" height="26" fontSize="18.0" bold="true"><text><![CDATA[Inventory and Reorder Report]]></text></element>
+        <element kind="staticText" x="0" y="32" width="802" height="18"><text><![CDATA[Current inventory snapshot]]></text></element>
+    </title>
+    <columnHeader height="20">
+        <element kind="staticText" x="0" y="0" width="115" height="20" style="TableHeader"><text><![CDATA[Product]]></text></element>
+        <element kind="staticText" x="115" y="0" width="65" height="20" style="TableHeader"><text><![CDATA[SKU]]></text></element>
+        <element kind="staticText" x="180" y="0" width="95" height="20" style="TableHeader"><text><![CDATA[Category]]></text></element>
+        <element kind="staticText" x="275" y="0" width="52" height="20" style="TableHeader"><text><![CDATA[On hand]]></text></element>
+        <element kind="staticText" x="327" y="0" width="58" height="20" style="TableHeader"><text><![CDATA[Reorder]]></text></element>
+        <element kind="staticText" x="385" y="0" width="87" height="20" style="TableHeader"><text><![CDATA[Status]]></text></element>
+        <element kind="staticText" x="472" y="0" width="68" height="20" style="TableHeader"><text><![CDATA[Unit cost]]></text></element>
+        <element kind="staticText" x="540" y="0" width="70" height="20" style="TableHeader"><text><![CDATA[Sell price]]></text></element>
+        <element kind="staticText" x="610" y="0" width="96" height="20" style="TableHeader"><text><![CDATA[Stock cost value]]></text></element>
+        <element kind="staticText" x="706" y="0" width="96" height="20" style="TableHeader"><text><![CDATA[Retail value]]></text></element>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <element kind="textField" x="0" y="0" width="115" height="18"><expression><![CDATA[$F{productName}]]></expression></element>
+            <element kind="textField" x="115" y="0" width="65" height="18"><expression><![CDATA[$F{sku}]]></expression></element>
+            <element kind="textField" x="180" y="0" width="95" height="18"><expression><![CDATA[$F{categoryName}]]></expression></element>
+            <element kind="textField" x="275" y="0" width="52" height="18" pattern="#,##0"><expression><![CDATA[$F{quantityOnHand}]]></expression></element>
+            <element kind="textField" x="327" y="0" width="58" height="18" pattern="#,##0"><expression><![CDATA[$F{reorderLevel}]]></expression></element>
+            <element kind="textField" x="385" y="0" width="87" height="18"><expression><![CDATA[$F{stockStatus}]]></expression></element>
+            <element kind="textField" x="472" y="0" width="68" height="18" pattern="#,##0.00"><expression><![CDATA[$F{unitCost}]]></expression></element>
+            <element kind="textField" x="540" y="0" width="70" height="18" pattern="#,##0.00"><expression><![CDATA[$F{sellingPrice}]]></expression></element>
+            <element kind="textField" x="610" y="0" width="96" height="18" pattern="#,##0.00"><expression><![CDATA[$F{inventoryCostValue}]]></expression></element>
+            <element kind="textField" x="706" y="0" width="96" height="18" pattern="#,##0.00"><expression><![CDATA[$F{inventoryRetailValue}]]></expression></element>
+        </band>
+    </detail>
+    <summary height="48">
+        <element kind="staticText" x="0" y="10" width="95" height="16"><text><![CDATA[Products:]]></text></element>
+        <element kind="textField" x="95" y="10" width="55" height="16" pattern="#,##0"><expression><![CDATA[$P{productCount}]]></expression></element>
+        <element kind="staticText" x="170" y="10" width="125" height="16"><text><![CDATA[Below reorder level:]]></text></element>
+        <element kind="textField" x="295" y="10" width="55" height="16" pattern="#,##0"><expression><![CDATA[$P{belowReorderLevelCount}]]></expression></element>
+        <element kind="staticText" x="370" y="10" width="100" height="16"><text><![CDATA[Out of stock:]]></text></element>
+        <element kind="textField" x="470" y="10" width="55" height="16" pattern="#,##0"><expression><![CDATA[$P{outOfStockCount}]]></expression></element>
+        <element kind="staticText" x="0" y="30" width="125" height="16"><text><![CDATA[Inventory cost value:]]></text></element>
+        <element kind="textField" x="125" y="30" width="105" height="16" pattern="#,##0.00"><expression><![CDATA[$P{inventoryCostValue}]]></expression></element>
+        <element kind="staticText" x="260" y="30" width="125" height="16"><text><![CDATA[Inventory retail value:]]></text></element>
+        <element kind="textField" x="385" y="30" width="105" height="16" pattern="#,##0.00"><expression><![CDATA[$P{inventoryRetailValue}]]></expression></element>
+    </summary>
+</jasperReport>

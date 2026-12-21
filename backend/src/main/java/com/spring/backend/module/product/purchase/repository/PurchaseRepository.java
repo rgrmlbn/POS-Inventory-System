@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface PurchaseRepository extends JpaRepository<PurchaseEntity, Long> {
@@ -24,6 +26,12 @@ public interface PurchaseRepository extends JpaRepository<PurchaseEntity, Long> 
 
     @EntityGraph(attributePaths = {"product", "product.category"})
     Optional<PurchaseEntity> findPurchaseById(Long id);
+
+    @EntityGraph(attributePaths = {"product", "product.category"})
+    List<PurchaseEntity> findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAsc(
+            Instant startInclusive,
+            Instant endExclusive
+    );
 
     @Query("SELECT SUM(purchaseEntity.totalCost) FROM  PurchaseEntity purchaseEntity")
     Optional<BigDecimal> sumPurchaseTotalCost();
