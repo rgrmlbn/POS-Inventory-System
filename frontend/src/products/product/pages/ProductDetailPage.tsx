@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
 import { ProductDeleteButton } from "../button/ProductDeleteButton";
+import { ProductBarcode } from "../components/ProductBarcode";
 import { ProductEditForm } from "../components/ProductEditForm";
 import { Modal } from "../../../shared/components/Modal";
 import { useProductQuery } from "../hooks/get/useProductQuery";
@@ -155,7 +156,7 @@ export function ProductDetailPage() {
 
               <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <ProductDetailItem label="SKU" value={product.sku} />
-                <ProductDetailItem label="Barcode" value={product.barcode} />
+                <ProductBarcode value={product.barcode} />
                 <ProductDetailItem
                   label="Cost price"
                   value={product.costPrice}

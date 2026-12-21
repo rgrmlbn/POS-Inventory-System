@@ -113,6 +113,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@page {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
