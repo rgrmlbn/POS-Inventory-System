@@ -1,12 +1,20 @@
 import axios from "axios";
-import { useState } from "react";
-import { FiCheck, FiPlus, FiX } from "react-icons/fi";
+import { useCallback, useEffect, useState } from "react";
+import { FiCamera, FiCheck, FiX } from "react-icons/fi";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { TransactionSummary } from "../../../shared/components/TransactionSummary";
-import { useProductsQuery } from "../../product/hooks/get/useProductsQuery";
+import type { Product } from "../../product/types/Product";
 import { useCreateSaleMutation } from "../hooks/post/useCreateSaleMutation";
-import type { SaleCreateRequest, SaleFormValues } from "../types/Sale";
+import { useCreateSaleScanSessionMutation } from "../hooks/post/useCreateSaleScanSessionMutation";
+import { useSaleScanSession } from "../hooks/useSaleScanSession";
+import { SaleService } from "../services/SaleService";
+import type {
+  SaleCreateRequest,
+  SaleFormValues,
+  SaleScanMessage,
+} from "../types/Sale";
+import { SaleScanSessionCard } from "./SaleScanSessionCard";
 
 interface SaleCreateFormProps {
   onCancel: () => void;
@@ -21,31 +29,32 @@ function getInputClass(hasError: boolean) {
   }`;
 }
 
-const itemActionButtonClass =
-  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70";
-
 export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const { createSale, creating } = useCreateSaleMutation();
+  const { createScanSession, creatingScanSession } =
+    useCreateSaleScanSessionMutation();
   const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
     null,
   );
-  const {
-    products,
-    loading: productsLoading,
-    error: productsError,
-  } = useProductsQuery();
+  const [scanSessionId, setScanSessionId] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const [closingScanSession, setClosingScanSession] = useState(false);
+  const [scannedProducts, setScannedProducts] = useState<Product[]>([]);
 
   const {
     register,
     control,
     handleSubmit,
+    getValues,
     reset,
+    setValue,
     setError,
     clearErrors,
     formState: { errors },
   } = useForm<SaleFormValues>({
     defaultValues: {
-      items: [{ productId: 0, quantity: 1 }],
+      items: [],
       discount: 0,
       paymentMethod: "CASH",
       amountPaid: 0,
@@ -57,12 +66,72 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
     name: "items",
   });
 
+  const handleScanMessage = useCallback(
+    (message: SaleScanMessage) => {
+      setScanMessage(message.message);
+
+      if (message.status === "SESSION_CLOSED") {
+        setScanSessionId(null);
+        return;
+      }
+
+      if (message.status !== "PRODUCT_SCANNED" || !message.product) {
+        return;
+      }
+
+      const scannedProduct = message.product;
+      setScannedProducts((currentProducts) => {
+        const productIndex = currentProducts.findIndex(
+          (product) => product.id === scannedProduct.id,
+        );
+        if (productIndex < 0) {
+          return [...currentProducts, scannedProduct];
+        }
+
+        return currentProducts.map((product, index) =>
+          index === productIndex ? scannedProduct : product,
+        );
+      });
+
+      const items = getValues("items");
+      const productIndex = items.findIndex(
+        (item) => item.productId === scannedProduct.id,
+      );
+      if (productIndex >= 0) {
+        const currentQuantity = Number(items[productIndex].quantity) || 0;
+        setValue(`items.${productIndex}.quantity`, currentQuantity + 1, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+        return;
+      }
+
+      append({ productId: scannedProduct.id, quantity: 1 });
+    },
+    [append, getValues, setValue],
+  );
+
+  const { connected: scanConnected, connectionError } = useSaleScanSession(
+    scanSessionId,
+    handleScanMessage,
+  );
+
+  useEffect(() => {
+    if (!scanSessionId) return;
+
+    return () => {
+      void SaleService.closeScanSession(scanSessionId).catch((error: unknown) => {
+        console.error("Could not close the sale scan session.", error);
+      });
+    };
+  }, [scanSessionId]);
+
   const watchedItems = useWatch({ control, name: "items" });
   const watchedDiscount = useWatch({ control, name: "discount" });
   const watchedAmountPaid = useWatch({ control, name: "amountPaid" });
 
   const subtotal = (watchedItems ?? []).reduce((sum, item) => {
-    const product = products.find(
+    const product = scannedProducts.find(
       (candidate) => candidate.id === item.productId,
     );
     const quantity = Number(item.quantity) || 0;
@@ -95,12 +164,46 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
     });
   }
 
+  function startPhoneScanning() {
+    setScanError(null);
+    setScanMessage(null);
+    createScanSession(undefined, {
+      onSuccess: (session) => setScanSessionId(session.sessionId),
+      onError: (error) => {
+        const message = axios.isAxiosError(error)
+          ? (error.response?.data?.message ?? "Failed to start phone scanning.")
+          : "Failed to start phone scanning.";
+        setScanError(message);
+      },
+    });
+  }
+
+  async function finishPhoneScanning() {
+    if (!scanSessionId) return;
+
+    setClosingScanSession(true);
+    setScanError(null);
+    try {
+      await SaleService.closeScanSession(scanSessionId);
+      setScanSessionId(null);
+      setScanMessage("Phone scanning ended.");
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? (error.response?.data?.message ?? "Failed to end phone scanning.")
+        : "Failed to end phone scanning.";
+      setScanError(message);
+    } finally {
+      setClosingScanSession(false);
+    }
+  }
+
   function confirmCreate() {
     if (!pendingSale) return;
 
     createSale(pendingSale, {
       onSuccess: () => {
         reset();
+        setScannedProducts([]);
         onSuccess();
       },
       onError: (error) => {
@@ -134,64 +237,81 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+          <section className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-foreground">
+                  Scan products with your phone
+                </h2>
+                <p className="mt-1 text-sm leading-5 text-muted">
+                  Connect a phone camera to add scanned products to this sale.
+                </p>
+              </div>
+              {!scanSessionId && (
+                <button
+                  className="inline-flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                  type="button"
+                  disabled={creating || creatingScanSession}
+                  onClick={startPhoneScanning}
+                >
+                  <FiCamera aria-hidden="true" className="h-4 w-4" />
+                  {creatingScanSession ? "Starting..." : "Connect phone"}
+                </button>
+              )}
+            </div>
+
+            {scanSessionId && (
+              <>
+                <p className="text-sm text-muted" role="status">
+                  {scanConnected
+                    ? "Ready. Scan the QR code with your phone."
+                    : connectionError ?? "Connecting to the scan service..."}
+                </p>
+                {scanConnected && (
+                  <SaleScanSessionCard
+                    sessionId={scanSessionId}
+                    closing={closingScanSession}
+                    message={scanMessage}
+                    onClose={finishPhoneScanning}
+                  />
+                )}
+              </>
+            )}
+            {scanMessage && !scanSessionId && (
+              <p className="text-sm text-muted" role="status">
+                {scanMessage}
+              </p>
+            )}
+            {scanError && (
+              <p className="text-sm text-danger" role="alert">
+                {scanError}
+              </p>
+            )}
+          </section>
+
           <div className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold text-foreground">
+              Scanned products
+            </h2>
             {fields.map((field, index) => {
-              const productIdError = errors.items?.[index]?.productId;
               const quantityError = errors.items?.[index]?.quantity;
               const productId = watchedItems?.[index]?.productId;
-              const selectedProduct = products.find(
+              const selectedProduct = scannedProducts.find(
                 (product) => product.id === productId,
               );
 
               return (
-                <div key={field.id} className="flex flex-col gap-3">
-                  <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                    <div className="flex min-w-0 flex-col gap-2">
-                      <label
-                        className="text-xs font-medium text-foreground sm:text-sm"
-                        htmlFor={`sale-product-${field.id}`}
-                      >
-                        Product
-                      </label>
-                      <select
-                        id={`sale-product-${field.id}`}
-                        aria-invalid={Boolean(productIdError)}
-                        aria-describedby={
-                          productIdError
-                            ? `sale-product-error-${field.id}`
-                            : undefined
-                        }
-                        disabled={
-                          creating ||
-                          productsLoading ||
-                          Boolean(productsError) ||
-                          products.length === 0
-                        }
-                        className={getInputClass(Boolean(productIdError))}
-                        {...register(`items.${index}.productId`, {
-                          valueAsNumber: true,
-                          validate: (value) =>
-                            (Number.isInteger(value) && value > 0) ||
-                            "A product is required",
-                        })}
-                      >
-                        <option value={0}>Select a product</option>
-                        {products.map((product) => (
-                          <option key={product.id} value={product.id}>
-                            {product.productName}
-                          </option>
-                        ))}
-                      </select>
-                      {productIdError && (
-                        <p
-                          id={`sale-product-error-${field.id}`}
-                          className="text-sm text-danger"
-                        >
-                          {productIdError.message}
-                        </p>
-                      )}
+                <div
+                  key={field.id}
+                  className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
+                >
+                  <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-end">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-muted">Product</p>
+                      <p className="mt-1 break-words text-sm font-semibold text-foreground">
+                        {selectedProduct?.productName ?? `Product ${productId}`}
+                      </p>
                     </div>
-
                     <div className="flex min-w-0 flex-col gap-2">
                       <label
                         className="text-xs font-medium text-foreground sm:text-sm"
@@ -235,44 +355,23 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                       <p>Stock: {selectedProduct.availableQuantity}</p>
                     </div>
                   )}
-
-                  <div className="grid w-full max-w-[17rem] grid-cols-2 gap-2">
-                    {index === fields.length - 1 && (
-                      <button
-                        className={itemActionButtonClass}
-                        type="button"
-                        disabled={creating}
-                        onClick={() => append({ productId: 0, quantity: 1 })}
-                      >
-                        <FiPlus aria-hidden="true" className="h-4 w-4" />
-                        Add item
-                      </button>
-                    )}
-                    <button
-                      className={itemActionButtonClass}
-                      type="button"
-                      disabled={creating || fields.length === 1}
-                      onClick={() => remove(index)}
-                    >
-                      Remove item
-                    </button>
-                  </div>
+                  <button
+                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-fit"
+                    type="button"
+                    disabled={creating}
+                    onClick={() => remove(index)}
+                  >
+                    Remove product
+                  </button>
                 </div>
               );
             })}
 
-            {productsLoading && (
+            {fields.length === 0 && (
               <p className="text-sm text-muted" role="status">
-                Loading products...
+                No products scanned yet. Connect your phone and scan a product
+                barcode.
               </p>
-            )}
-            {productsError && (
-              <p className="text-sm text-danger" role="alert">
-                Failed to load products.
-              </p>
-            )}
-            {!productsLoading && !productsError && products.length === 0 && (
-              <p className="text-sm text-muted">No products found.</p>
             )}
           </div>
 
@@ -402,14 +501,18 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        {scanSessionId && (
+          <p className="self-center text-sm text-muted" role="status">
+            Finish phone scanning before reviewing the sale.
+          </p>
+        )}
         <button
           className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
           type="submit"
           disabled={
             creating ||
-            productsLoading ||
-            Boolean(productsError) ||
-            products.length === 0
+            Boolean(scanSessionId) ||
+            fields.length === 0
           }
         >
           <FiCheck aria-hidden="true" className="h-4 w-4" />

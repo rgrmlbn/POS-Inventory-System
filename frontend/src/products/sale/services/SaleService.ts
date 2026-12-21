@@ -1,5 +1,11 @@
 import axios from "axios";
-import type { Sale, SaleDetailed, SalePage, SaleCreateRequest } from "../types/Sale";
+import type {
+  Sale,
+  SaleCreateRequest,
+  SaleDetailed,
+  SalePage,
+  SaleScanSession,
+} from "../types/Sale";
 
 export const SaleService = {
   // -> GET ENDPOINTS
@@ -40,6 +46,18 @@ export const SaleService = {
       "/api/v1/sales/create",
       request,
     );
-    return response.data
+    return response.data;
+  },
+
+  async createScanSession() {
+    const response = await axios.post<SaleScanSession>(
+      "/api/v1/sales/scan-sessions",
+    );
+
+    return response.data;
+  },
+
+  async closeScanSession(sessionId: string) {
+    await axios.delete(`/api/v1/sales/scan-sessions/${sessionId}`);
   },
 };

@@ -1,3 +1,5 @@
+import type { Product } from "../../product/types/Product";
+
 export interface SaleItem {
   productId: number;
   productName: string;
@@ -50,4 +52,19 @@ export interface SaleCreateRequest {
   discount?: number;
   paymentMethod: "CASH" | "CARD" | "EWALLET";
   amountPaid: number;
+}
+export interface SaleScanSession {
+  sessionId: string;
+  expiresAt: string;
+}
+
+export interface SaleScanMessage {
+  status:
+    | "PRODUCT_SCANNED"
+    | "PRODUCT_NOT_FOUND"
+    | "ERROR"
+    | "SESSION_CLOSED";
+  barcode: string;
+  product: Product | null;
+  message: string;
 }

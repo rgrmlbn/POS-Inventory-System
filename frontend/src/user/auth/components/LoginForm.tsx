@@ -2,7 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { FiEye, FiEyeOff, FiLock, FiLogIn, FiMail } from "react-icons/fi";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../hooks/post/useLoginMutation";
 import type { LoginFormValues } from "../types/Auth";
 
@@ -15,6 +15,7 @@ const demoAccounts = [
 export function LoginForm() {
   const { login, loggingIn } = useLoginMutation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -34,7 +35,15 @@ export function LoginForm() {
     login(
       { ...values, email: values.email.trim() },
       {
-        onSuccess: () => navigate("/dashboard", { replace: true }),
+        onSuccess: () => {
+          const from = location.state?.from as
+            | { pathname?: string; search?: string; hash?: string }
+            | undefined;
+          const destination = from?.pathname
+            ? `${from.pathname}${from.search ?? ""}${from.hash ?? ""}`
+            : "/dashboard";
+          navigate(destination, { replace: true });
+        },
         onError: (error) => {
           const message = axios.isAxiosError(error)
             ? (error.response?.data?.message ?? "Failed to sign in.")

@@ -7,6 +7,7 @@ import { InventoryPage } from "../products/inventory/pages/InventoryPage";
 import { InventoryDetailPage } from "../products/inventory/pages/InventoryDetailPage";
 import { SalePage } from "../products/sale/pages/SalePage";
 import { SaleDetailPage } from "../products/sale/pages/SaleDetailPage";
+import { SalePhoneScannerPage } from "../products/sale/pages/SalePhoneScannerPage";
 import { PurchasePage } from "../products/purchase/pages/PurchasePage";
 import { PurchaseDetailPage } from "../products/purchase/pages/PurchaseDetailPage";
 import { Layout } from "../shared/components/Layout";
@@ -78,6 +79,14 @@ export function AppRoutes() {
           <Route element={<Layout />}>
             <Route path="/sales" element={<SalePage />} />
             <Route path="/sales/:id" element={<SaleDetailPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequirePermission permission="SALE_CREATE" />}>
+          <Route element={<Layout />}>
+            <Route
+              path="/sales/scan/:sessionId"
+              element={<SalePhoneScannerPage />}
+            />
           </Route>
         </Route>
         <Route element={<RequirePermission permission="PURCHASE_READ" />}>
