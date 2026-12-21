@@ -21,6 +21,12 @@ interface SaleCreateFormProps {
   onSuccess: () => void;
 }
 
+interface SaleScanToast {
+  title: string;
+  message: string;
+  tone: "success" | "error";
+}
+
 function getInputClass(hasError: boolean) {
   return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
     hasError
@@ -39,6 +45,7 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const [scanSessionId, setScanSessionId] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const [scanToast, setScanToast] = useState<SaleScanToast | null>(null);
   const [closingScanSession, setClosingScanSession] = useState(false);
   const [scannedProducts, setScannedProducts] = useState<Product[]>([]);
 
@@ -75,11 +82,23 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
         return;
       }
 
-      if (message.status !== "PRODUCT_SCANNED" || !message.product) {
+      if (!message.product) {
+        setScanToast({
+          title: "Product not added",
+          message: message.message,
+          tone: "error",
+        });
         return;
       }
 
       const scannedProduct = message.product;
+      const items = getValues("items");
+      const productIndex = items.findIndex(
+        (item) => item.productId === scannedProduct.id,
+      );
+      const currentQuantity =
+        productIndex >= 0 ? Number(items[productIndex].quantity) || 0 : 0;
+
       setScannedProducts((currentProducts) => {
         const productIndex = currentProducts.findIndex(
           (product) => product.id === scannedProduct.id,
@@ -93,20 +112,56 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
         );
       });
 
-      const items = getValues("items");
-      const productIndex = items.findIndex(
-        (item) => item.productId === scannedProduct.id,
-      );
+      if (message.status === "OUT_OF_STOCK") {
+        setScanToast({
+          title: "Out of stock",
+          message: message.message,
+          tone: "error",
+        });
+        return;
+      }
+
+      if (message.status !== "PRODUCT_SCANNED") {
+        setScanToast({
+          title: "Product not added",
+          message: message.message,
+          tone: "error",
+        });
+        return;
+      }
+
+      if (scannedProduct.availableQuantity <= currentQuantity) {
+        setScanToast({
+          title: "Not enough stock",
+          message:
+            scannedProduct.availableQuantity <= 0
+              ? `${scannedProduct.productName} is out of stock.`
+              : `Only ${scannedProduct.availableQuantity} in stock; this sale already has ${currentQuantity}.`,
+          tone: "error",
+        });
+        return;
+      }
+
       if (productIndex >= 0) {
-        const currentQuantity = Number(items[productIndex].quantity) || 0;
+        const nextQuantity = currentQuantity + 1;
         setValue(`items.${productIndex}.quantity`, currentQuantity + 1, {
           shouldDirty: true,
           shouldValidate: true,
+        });
+        setScanToast({
+          title: "Quantity increased",
+          message: `${scannedProduct.productName} quantity is now ${nextQuantity}.`,
+          tone: "success",
         });
         return;
       }
 
       append({ productId: scannedProduct.id, quantity: 1 });
+      setScanToast({
+        title: "Product added",
+        message: `${scannedProduct.productName} was added to the sale.`,
+        tone: "success",
+      });
     },
     [append, getValues, setValue],
   );
@@ -125,6 +180,13 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
       });
     };
   }, [scanSessionId]);
+
+  useEffect(() => {
+    if (!scanToast) return;
+
+    const timeoutId = window.setTimeout(() => setScanToast(null), 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [scanToast]);
 
   const watchedItems = useWatch({ control, name: "items" });
   const watchedDiscount = useWatch({ control, name: "discount" });
@@ -235,6 +297,44 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
+      {scanToast && (
+        <div
+          aria-live={scanToast.tone === "error" ? "assertive" : "polite"}
+          className={`sticky top-0 z-20 flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg ${
+            scanToast.tone === "error"
+              ? "border-danger/25 bg-danger/10 text-danger"
+              : "border-emerald-500/25 bg-emerald-500/10 text-foreground"
+          }`}
+          role={scanToast.tone === "error" ? "alert" : "status"}
+        >
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+              scanToast.tone === "error"
+                ? "bg-danger/10 text-danger"
+                : "bg-emerald-500/15 text-emerald-700"
+            }`}
+          >
+            {scanToast.tone === "error" ? (
+              <FiX className="h-4 w-4" />
+            ) : (
+              <FiCheck className="h-4 w-4" />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">{scanToast.title}</p>
+            <p className="mt-0.5 text-sm leading-5">{scanToast.message}</p>
+          </div>
+          <button
+            aria-label="Dismiss scan notification"
+            className="-mr-2 -mt-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-current/70 transition hover:bg-black/5 hover:text-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            type="button"
+            onClick={() => setScanToast(null)}
+          >
+            <FiX aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
           <section className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5">
@@ -329,14 +429,24 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                         }
                         type="number"
                         min="1"
+                        max={selectedProduct?.availableQuantity}
                         step="1"
                         disabled={creating}
                         className={getInputClass(Boolean(quantityError))}
                         {...register(`items.${index}.quantity`, {
                           valueAsNumber: true,
-                          validate: (value) =>
-                            (Number.isInteger(value) && value > 0) ||
-                            "Quantity must be a positive whole number",
+                          validate: (value) => {
+                            if (!Number.isInteger(value) || value < 1) {
+                              return "Quantity must be a positive whole number";
+                            }
+                            if (
+                              selectedProduct &&
+                              value > selectedProduct.availableQuantity
+                            ) {
+                              return `Only ${selectedProduct.availableQuantity} in stock`;
+                            }
+                            return true;
+                          },
                         })}
                       />
                       {quantityError && (

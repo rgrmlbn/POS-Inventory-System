@@ -62,6 +62,7 @@ export interface SaleScanMessage {
   status:
     | "PRODUCT_SCANNED"
     | "PRODUCT_NOT_FOUND"
+    | "OUT_OF_STOCK"
     | "ERROR"
     | "SESSION_CLOSED";
   barcode: string;

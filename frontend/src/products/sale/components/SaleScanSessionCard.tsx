@@ -44,11 +44,7 @@ export function SaleScanSessionCard({
   }, [scannerUrl]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4 sm:flex-row sm:items-center">
-      <div
-        ref={qrCodeRef}
-        className="flex h-[220px] w-[220px] shrink-0 items-center justify-center self-center rounded-lg bg-white p-2"
-      />
+    <div className="grid grid-cols-1 items-center gap-4 rounded-lg border border-border bg-page p-4 text-center lg:grid-cols-[minmax(0,1fr)_14rem] lg:text-left">
       <div className="min-w-0 flex flex-col gap-2 text-sm leading-6">
         <p className="font-semibold text-foreground">Connect your phone</p>
         <p className="text-muted">
@@ -75,8 +71,14 @@ export function SaleScanSessionCard({
             {message}
           </p>
         )}
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        <div
+          ref={qrCodeRef}
+          className="flex h-[220px] w-[220px] shrink-0 items-center justify-center rounded-lg bg-white p-2"
+        />
         <button
-          className="mt-1 inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-fit"
+          className="inline-flex min-h-10 w-full max-w-xs cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70"
           type="button"
           disabled={closing}
           onClick={onClose}

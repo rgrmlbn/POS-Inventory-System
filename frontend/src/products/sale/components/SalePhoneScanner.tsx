@@ -157,6 +157,7 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
         <div
           className={`rounded-lg border px-3.5 py-3 text-sm ${
             scanMessage.status === "PRODUCT_NOT_FOUND" ||
+            scanMessage.status === "OUT_OF_STOCK" ||
             scanMessage.status === "ERROR" ||
             scanMessage.status === "SESSION_CLOSED"
               ? "border-danger/20 bg-danger/5 text-danger"
@@ -165,7 +166,9 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
           role="status"
         >
           <p>{scanMessage.message}</p>
-          {scanMessage.status === "PRODUCT_SCANNED" && scanMessage.product && (
+          {(scanMessage.status === "PRODUCT_SCANNED" ||
+            scanMessage.status === "OUT_OF_STOCK") &&
+            scanMessage.product && (
             <p className="mt-1 font-medium">
               {scanMessage.product.productName}
             </p>

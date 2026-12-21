@@ -54,13 +54,22 @@ public class SaleScanServiceImpl implements SaleScanService {
         }
 
         ProductResponse productResponse = productMapper.toResponse(product);
+        if (productResponse.getAvailableQuantity() == null
+                || productResponse.getAvailableQuantity() <= 0) {
+            sendToSessionUsers(ownerUserId, userId, destination, new SaleScanMessage(
+                    "OUT_OF_STOCK",
+                    cleanBarcode,
+                    productResponse,
+                    "No stock is available for this product."
+            ));
+            return;
+        }
+
         sendToSessionUsers(ownerUserId, userId, destination, new SaleScanMessage(
                 "PRODUCT_SCANNED",
                 cleanBarcode,
                 productResponse,
-                productResponse.getAvailableQuantity() > 0
-                        ? "Product added to the sale."
-                        : "Product added to the sale, but it is out of stock."
+                "Product barcode recognized."
         ));
     }
 
