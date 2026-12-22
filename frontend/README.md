@@ -17,7 +17,7 @@ npm run lint
 npm run build
 ```
 
-The backend provides the notification WebSocket URL at
-`/api/v1/notifications/websocket-config`. Set the backend's runtime
-`WEBSOCKET_PUBLIC_URL` environment variable to its public WebSocket endpoint in
-production, such as `wss://<backend-host>/ws`.
+For a production WebSocket connection, set the build-time `VITE_WS_URL` to the
+backend endpoint (for example, `wss://<backend-host>/ws`). Set it in Vercel's
+Production environment and redeploy. Local development can use
+`ws://localhost:5173/ws`, which Vite proxies to the backend.

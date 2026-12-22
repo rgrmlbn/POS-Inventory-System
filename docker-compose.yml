@@ -40,7 +40,6 @@ services:
       - ./backend/.env
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      WEBSOCKET_PUBLIC_URL: ${WEBSOCKET_PUBLIC_URL:-ws://localhost/ws}
     networks:
       - default-net
 
@@ -50,6 +49,7 @@ services:
       args:
         VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME}
         VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET}
+        VITE_WS_URL: ${VITE_WS_URL}
     container_name: default_frontend
     depends_on:
       - backend
