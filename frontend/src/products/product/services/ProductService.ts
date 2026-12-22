@@ -1,6 +1,7 @@
 import axios from "axios";
 import type {
   Product,
+  ProductCreateResponse,
   ProductDetailed,
   ProductPage,
   ProductCreateSubmission,
@@ -77,10 +78,13 @@ export const ProductService = {
     const { image, ...product } = request;
     const imageDetails = await uploadProductImage(image);
 
-    const response = await axios.post<Product>("/api/v1/products/create", {
-      ...product,
-      ...imageDetails,
-    });
+    const response = await axios.post<ProductCreateResponse>(
+      "/api/v1/products/create",
+      {
+        ...product,
+        ...imageDetails,
+      },
+    );
     return response.data;
   },
 

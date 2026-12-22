@@ -1,9 +1,11 @@
 package com.spring.backend.module.notification.controller;
 
 import com.spring.backend.module.notification.dto.response.NotificationResponse;
+import com.spring.backend.module.notification.dto.response.NotificationWebSocketConfigResponse;
 import com.spring.backend.module.notification.service.interfaces.NotificationService;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +23,14 @@ import java.util.List;
 public class NotificationController {
 
     private final NotificationService notificationService;
+
+    @Value("${app.notification.websocket-url}")
+    private String websocketUrl;
+
+    @GetMapping("/websocket-config")
+    public ResponseEntity<NotificationWebSocketConfigResponse> getWebSocketConfig() {
+        return ResponseEntity.ok(new NotificationWebSocketConfigResponse(websocketUrl));
+    }
 
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getMyNotifications() {

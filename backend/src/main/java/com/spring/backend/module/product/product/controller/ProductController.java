@@ -3,6 +3,7 @@ package com.spring.backend.module.product.product.controller;
 import com.spring.backend.module.product.product.dto.request.ProductCreateRequest;
 import com.spring.backend.module.product.product.dto.request.ProductUpdateRequest;
 import com.spring.backend.module.product.product.dto.response.CloudinaryUploadSignatureResponse;
+import com.spring.backend.module.product.product.dto.response.ProductCreateResponse;
 import com.spring.backend.module.product.product.dto.response.ProductDetailedResponse;
 import com.spring.backend.module.product.product.dto.response.ProductResponse;
 import com.spring.backend.module.product.product.service.impl.CloudinaryImageService;
@@ -96,7 +97,7 @@ public class ProductController {
 
     @PostMapping("/create")
     @PreAuthorize("hasAuthority('PRODUCT_CREATE')")
-    public ResponseEntity<ProductResponse> createProduct(
+    public ResponseEntity<ProductCreateResponse> createProduct(
             @RequestBody @Valid ProductCreateRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)

@@ -8,6 +8,7 @@ import com.spring.backend.module.product.category.repository.CategoryRepository;
 import com.spring.backend.module.product.inventory.service.interfaces.InventoryService;
 import com.spring.backend.module.product.product.dto.request.ProductCreateRequest;
 import com.spring.backend.module.product.product.dto.request.ProductUpdateRequest;
+import com.spring.backend.module.product.product.dto.response.ProductCreateResponse;
 import com.spring.backend.module.product.product.dto.response.ProductDetailedResponse;
 import com.spring.backend.module.product.product.dto.response.ProductResponse;
 import com.spring.backend.module.product.product.entity.ProductEntity;
@@ -146,7 +147,7 @@ public class ProductServiceImpl implements ProductService {
             @CacheEvict(value = "outOfStockProducts", allEntries = true),
             @CacheEvict(value = "dataDashboard", allEntries = true)
     })
-    public ProductResponse createProduct(ProductCreateRequest request) {
+    public ProductCreateResponse createProduct(ProductCreateRequest request) {
 
         CategoryEntity category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category"));
@@ -157,7 +158,7 @@ public class ProductServiceImpl implements ProductService {
 
         inventoryService.createInventory(savedProduct);
 
-        return productMapper.toResponse(savedProduct);
+        return productMapper.toCreateResponse(savedProduct);
     }
 
     @Override

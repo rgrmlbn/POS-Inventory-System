@@ -7,6 +7,14 @@ import type { Notification } from "../types/Notification";
 const NOTIFICATIONS_DESTINATION = "/user/queue/notifications";
 
 export const NotificationService = {
+  async getWebSocketUrl() {
+    const response = await axios.get<{ url: string }>(
+      "/api/v1/notifications/websocket-config",
+    );
+
+    return response.data.url;
+  },
+
   async getMyNotifications() {
     const response = await axios.get<Notification[]>(
       "/api/v1/notifications"
@@ -41,27 +49,43 @@ export const NotificationService = {
       return () => {};
     }
 
-    const brokerProtocol =
-      window.location.protocol === "https:" ? "wss:" : "ws:";
-    const client = new Client({
-      brokerURL: `${brokerProtocol}//${window.location.host}/ws`,
-      connectHeaders: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-      reconnectDelay: 5000,
-      onConnect: () => {
-        onConnectionErrorChange(false);
-        client.subscribe(NOTIFICATIONS_DESTINATION, onNotificationUpdate);
-      },
-      onStompError: () => onConnectionErrorChange(true),
-      onWebSocketClose: () => onConnectionErrorChange(true),
-      onWebSocketError: () => onConnectionErrorChange(true),
-    });
+    let client: Client | undefined;
+    let cancelled = false;
 
-    client.activate();
+    void NotificationService.getWebSocketUrl()
+      .then((brokerURL) => {
+        if (cancelled) {
+          return;
+        }
+
+        client = new Client({
+          brokerURL,
+          connectHeaders: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+          reconnectDelay: 5000,
+          onConnect: () => {
+            onConnectionErrorChange(false);
+            client?.subscribe(NOTIFICATIONS_DESTINATION, onNotificationUpdate);
+          },
+          onStompError: () => onConnectionErrorChange(true),
+          onWebSocketClose: () => onConnectionErrorChange(true),
+          onWebSocketError: () => onConnectionErrorChange(true),
+        });
+
+        client.activate();
+      })
+      .catch(() => {
+        if (!cancelled) {
+          onConnectionErrorChange(true);
+        }
+      });
 
     return () => {
-      void client.deactivate();
+      cancelled = true;
+      if (client) {
+        void client.deactivate();
+      }
     };
   },
 };

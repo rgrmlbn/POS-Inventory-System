@@ -2,6 +2,7 @@ package com.spring.backend.module.product.product.mapper;
 
 import com.spring.backend.module.product.category.entity.CategoryEntity;
 import com.spring.backend.module.product.product.dto.request.ProductCreateRequest;
+import com.spring.backend.module.product.product.dto.response.ProductCreateResponse;
 import com.spring.backend.module.product.product.dto.response.ProductDetailedResponse;
 import com.spring.backend.module.product.product.dto.response.ProductResponse;
 import com.spring.backend.module.product.product.entity.ProductEntity;
@@ -35,6 +36,18 @@ public class ProductMapper {
                 .costPrice(entity.getCostPrice())
                 .imageUrl(entity.getImageUrl())
                 .availableQuantity(entity.getInventory().getProductQuantity())
+                .build();
+    }
+
+    public ProductCreateResponse toCreateResponse(ProductEntity entity) {
+        return ProductCreateResponse.builder()
+                .id(entity.getId())
+                .productName(entity.getProductName())
+                .categoryId(entity.getCategory().getId())
+                .categoryName(entity.getCategory().getCategoryName())
+                .sellingPrice(entity.getSellingPrice())
+                .costPrice(entity.getCostPrice())
+                .imageUrl(entity.getImageUrl())
                 .build();
     }
 

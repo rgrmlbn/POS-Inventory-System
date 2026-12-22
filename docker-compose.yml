@@ -40,6 +40,7 @@ services:
       - ./backend/.env
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      WEBSOCKET_PUBLIC_URL: ${WEBSOCKET_PUBLIC_URL:-ws://localhost/ws}
     networks:
       - default-net
 

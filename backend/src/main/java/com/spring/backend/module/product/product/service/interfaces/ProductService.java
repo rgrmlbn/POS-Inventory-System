@@ -3,6 +3,7 @@ package com.spring.backend.module.product.product.service.interfaces;
 import com.spring.backend.module.product.category.entity.CategoryEntity;
 import com.spring.backend.module.product.product.dto.request.ProductCreateRequest;
 import com.spring.backend.module.product.product.dto.request.ProductUpdateRequest;
+import com.spring.backend.module.product.product.dto.response.ProductCreateResponse;
 import com.spring.backend.module.product.product.dto.response.ProductDetailedResponse;
 import com.spring.backend.module.product.product.dto.response.ProductResponse;
 import org.springframework.data.domain.Page;
@@ -28,7 +29,7 @@ public interface ProductService {
 
     Page<ProductResponse> getAllProductsByCategoryId(Long categoryId, int page, int size);
 
-    ProductResponse createProduct(ProductCreateRequest request);
+    ProductCreateResponse createProduct(ProductCreateRequest request);
 
     ProductDetailedResponse updateProductById(Long id, ProductUpdateRequest update);
 

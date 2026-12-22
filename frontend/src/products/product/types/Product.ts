@@ -9,6 +9,16 @@ export interface Product {
   availableQuantity: number;
 }
 
+export interface ProductCreateResponse {
+  id: number;
+  productName: string;
+  categoryId: number;
+  categoryName: string;
+  costPrice: number;
+  sellingPrice: number;
+  imageUrl: string | null;
+}
+
 export interface ProductDetailed {
   id: number;
   productName: string;
