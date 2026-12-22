@@ -1,10 +1,13 @@
 package com.spring.backend.module.product.sale.service.interfaces;
 
+import com.spring.backend.module.product.sale.dto.response.SaleScanEventsResponse;
+import com.spring.backend.module.product.sale.dto.response.SaleScanMessage;
+
 import java.util.UUID;
 
 public interface SaleScanService {
 
-    void scanBarcode(UUID sessionId, Long userId, String barcode);
+    SaleScanMessage scanBarcode(UUID sessionId, String barcode);
 
-    void closeSession(UUID sessionId, Long userId);
+    SaleScanEventsResponse getScanEvents(UUID sessionId, Long userId, long afterEventId);
 }

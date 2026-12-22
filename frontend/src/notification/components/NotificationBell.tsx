@@ -4,14 +4,16 @@ import { useMarkAllNotificationsAsReadMutation } from "../hooks/patch/useMarkAll
 import { useMarkNotificationAsReadMutation } from "../hooks/patch/useMarkNotificationAsReadMutation";
 import { useNotificationsQuery } from "../hooks/get/useNotificationsQuery";
 import { useUnreadNotificationCountQuery } from "../hooks/get/useUnreadNotificationCountQuery";
-import { useNotificationWebSocket } from "../hooks/useNotificationWebSocket";
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
-  const { connected } = useNotificationWebSocket();
   const { notifications, loading, error, refetch } = useNotificationsQuery();
-  const { unreadCount, error: unreadCountError } =
+  const {
+    unreadCount,
+    error: unreadCountError,
+    refetch: refetchUnreadCount,
+  } =
     useUnreadNotificationCountQuery();
   const {
     markNotificationAsRead,
@@ -28,6 +30,9 @@ export function NotificationBell() {
     if (!open) {
       return;
     }
+
+    void refetch();
+    void refetchUnreadCount();
 
     function closeOnOutsideClick(event: MouseEvent) {
       if (
@@ -51,7 +56,7 @@ export function NotificationBell() {
       document.removeEventListener("mousedown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [open]);
+  }, [open, refetch, refetchUnreadCount]);
 
   const unreadLabel = unreadCount > 99 ? "99+" : unreadCount.toString();
 
@@ -88,14 +93,8 @@ export function NotificationBell() {
               <h2 className="text-sm font-semibold text-foreground sm:text-base">
                 Notifications
               </h2>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted sm:text-xs">
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    connected ? "bg-tone-green" : "bg-tone-amber"
-                  }`}
-                />
-                {connected ? "Live updates on" : "Connecting to live updates"}
+              <p className="mt-0.5 text-[11px] text-muted sm:text-xs">
+                Updated when you open notifications
               </p>
             </div>
             <button

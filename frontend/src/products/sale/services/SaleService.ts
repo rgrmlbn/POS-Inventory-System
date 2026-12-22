@@ -4,6 +4,8 @@ import type {
   SaleCreateRequest,
   SaleDetailed,
   SalePage,
+  SaleScanEventsResponse,
+  SaleScanMessage,
   SaleScanSession,
 } from "../types/Sale";
 
@@ -59,5 +61,31 @@ export const SaleService = {
 
   async closeScanSession(sessionId: string) {
     await axios.delete(`/api/v1/sales/scan-sessions/${sessionId}`);
+  },
+
+  async scanBarcode(sessionId: string, barcode: string) {
+    const response = await axios.post<SaleScanMessage>(
+      `/api/v1/sales/scan-sessions/${sessionId}/scans`,
+      { barcode },
+    );
+
+    return response.data;
+  },
+
+  async isScanSessionActive(sessionId: string) {
+    const response = await axios.get<boolean>(
+      `/api/v1/sales/scan-sessions/${sessionId}/status`,
+    );
+
+    return response.data;
+  },
+
+  async getScanEvents(sessionId: string, afterEventId: number) {
+    const response = await axios.get<SaleScanEventsResponse>(
+      `/api/v1/sales/scan-sessions/${sessionId}/scans`,
+      { params: { afterEventId } },
+    );
+
+    return response.data;
   },
 };

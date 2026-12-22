@@ -7,7 +7,7 @@ import { TransactionSummary } from "../../../shared/components/TransactionSummar
 import type { Product } from "../../product/types/Product";
 import { useCreateSaleMutation } from "../hooks/post/useCreateSaleMutation";
 import { useCreateSaleScanSessionMutation } from "../hooks/post/useCreateSaleScanSessionMutation";
-import { useSaleScanSession } from "../hooks/useSaleScanSession";
+import { useSaleScanPolling } from "../hooks/useSaleScanPolling";
 import { SaleService } from "../services/SaleService";
 import type {
   SaleCreateRequest,
@@ -125,7 +125,7 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
     [append, getValues, setValue],
   );
 
-  const { connected: scanConnected, connectionError } = useSaleScanSession(
+  const { error: scanPollingError } = useSaleScanPolling(
     scanSessionId,
     handleScanMessage,
   );
@@ -278,17 +278,18 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
           {scanSessionId && (
             <>
               <p className="text-sm text-muted" role="status">
-                {scanConnected
-                  ? "Ready. Scan the QR code with your phone."
-                  : (connectionError ?? "Connecting to the scan service...")}
+                Ready. The sale screen checks for phone scans every second.
               </p>
-              {scanConnected && (
-                <SaleScanSessionCard
-                  sessionId={scanSessionId}
-                  closing={closingScanSession}
-                  message={scanMessage}
-                  onClose={finishPhoneScanning}
-                />
+              <SaleScanSessionCard
+                sessionId={scanSessionId}
+                closing={closingScanSession}
+                message={scanMessage}
+                onClose={finishPhoneScanning}
+              />
+              {scanPollingError && (
+                <p className="text-sm text-danger" role="alert">
+                  {scanPollingError}
+                </p>
               )}
             </>
           )}

@@ -73,10 +73,6 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh-token",
 
-                                // The HTTP WebSocket handshake is public; STOMP CONNECT is authenticated separately.
-                                "/ws",
-                                "/ws/**",
-
                                 // → Development and API documentation endpoints.
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml",

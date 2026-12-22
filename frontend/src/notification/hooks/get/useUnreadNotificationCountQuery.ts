@@ -11,5 +11,6 @@ export function useUnreadNotificationCountQuery() {
     unreadCount: query.data ?? 0,
     loading: query.isLoading,
     error: query.error,
+    refetch: query.refetch,
   };
 }

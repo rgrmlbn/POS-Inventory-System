@@ -69,3 +69,14 @@ export interface SaleScanMessage {
   product: Product | null;
   message: string;
 }
+
+export interface SaleScanEvent {
+  id: number;
+  message: SaleScanMessage;
+}
+
+export interface SaleScanEventsResponse {
+  active: boolean;
+  cursor: number;
+  events: SaleScanEvent[];
+}

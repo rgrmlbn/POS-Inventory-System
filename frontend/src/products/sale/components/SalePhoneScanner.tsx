@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import type { SaleScanMessage } from "../types/Sale";
-import { useSaleScanSession } from "../hooks/useSaleScanSession";
+import { SaleService } from "../services/SaleService";
 
 interface SalePhoneScannerProps {
   sessionId: string;
@@ -12,19 +13,46 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanMessage, setScanMessage] = useState<SaleScanMessage | null>(null);
-  const handleScanMessage = useCallback((message: SaleScanMessage) => {
-    setScanMessage(message);
-    if (message.status === "ERROR" || message.status === "SESSION_CLOSED") {
-      setScanning(false);
-    }
-  }, []);
-  const { connected, connectionError, sendBarcode } = useSaleScanSession(
-    sessionId,
-    handleScanMessage,
-  );
 
   useEffect(() => {
-    if (!scanning || !connected || !videoRef.current) return;
+    let active = true;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    async function checkSession() {
+      try {
+        const sessionIsActive = await SaleService.isScanSessionActive(sessionId);
+        if (!active) return;
+        setCameraError(null);
+        if (!sessionIsActive) {
+          setScanning(false);
+          setScanMessage({
+            status: "SESSION_CLOSED",
+            barcode: "",
+            product: null,
+            message: "The sale screen ended this scan session.",
+          });
+          return;
+        }
+      } catch {
+        if (!active) return;
+        setCameraError("Could not check the scan session. Retrying...");
+      }
+
+      if (active) {
+        timeoutId = setTimeout(() => void checkSession(), 1000);
+      }
+    }
+
+    void checkSession();
+
+    return () => {
+      active = false;
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (!scanning || !videoRef.current) return;
 
     let active = true;
     let stopScanner: (() => void) | undefined;
@@ -52,19 +80,27 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
             }
 
             lastBarcodeRef.current = { barcode, scannedAt: now };
-            if (!sendBarcode(barcode)) {
-              setCameraError(
-                "The scan session disconnected. Reconnect and try again.",
-              );
-              return;
-            }
             setCameraError(null);
-            setScanMessage({
-              status: "PRODUCT_SCANNED",
-              barcode,
-              product: null,
-              message: "Barcode sent. Waiting for the sale screen...",
-            });
+            void SaleService.scanBarcode(sessionId, barcode)
+              .then((message) => {
+                if (!active) return;
+                setScanMessage(message);
+                if (
+                  message.status === "ERROR" ||
+                  message.status === "SESSION_CLOSED"
+                ) {
+                  setScanning(false);
+                }
+              })
+              .catch((error: unknown) => {
+                if (!active) return;
+                setCameraError(
+                  axios.isAxiosError(error)
+                    ? (error.response?.data?.message ??
+                        "Could not send this barcode to the sale screen.")
+                    : "Could not send this barcode to the sale screen.",
+                );
+              });
           },
         );
         if (!active) {
@@ -90,7 +126,7 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
       active = false;
       stopScanner?.();
     };
-  }, [connected, scanning, sendBarcode]);
+  }, [scanning, sessionId]);
 
   function startScanning() {
     setCameraError(null);
@@ -108,9 +144,7 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
           Scan session: <span className="break-all">{sessionId}</span>
         </p>
         <p className="text-sm text-muted" role="status">
-          {connected
-            ? "Connected to the sale screen."
-            : connectionError ?? "Connecting to the sale screen..."}
+          Scans are sent to the sale screen over HTTP.
         </p>
       </div>
 
@@ -128,7 +162,7 @@ export function SalePhoneScanner({ sessionId }: SalePhoneScannerProps) {
           <button
             className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
             type="button"
-            disabled={!connected || !window.isSecureContext}
+            disabled={!window.isSecureContext}
             onClick={startScanning}
           >
             Start camera

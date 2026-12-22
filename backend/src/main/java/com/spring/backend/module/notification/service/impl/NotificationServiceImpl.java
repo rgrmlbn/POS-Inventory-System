@@ -3,7 +3,6 @@ package com.spring.backend.module.notification.service.impl;
 import com.spring.backend.module.exception.common.ResourceNotFoundException;
 import com.spring.backend.module.notification.dto.response.NotificationResponse;
 import com.spring.backend.module.notification.entity.NotificationEntity;
-import com.spring.backend.module.notification.event.NotificationCreatedEvent;
 import com.spring.backend.module.notification.mapper.NotificationMapper;
 import com.spring.backend.module.notification.repository.NotificationRepository;
 import com.spring.backend.module.notification.service.interfaces.NotificationService;
@@ -11,9 +10,6 @@ import com.spring.backend.module.security.util.CurrentUser;
 import com.spring.backend.module.user.user.entity.UserEntity;
 import com.spring.backend.module.user.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,18 +23,6 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final NotificationMapper notificationMapper;
-    private final ApplicationEventPublisher eventPublisher;
-
-//    @Override
-//    @Transactional(readOnly = true)
-//    public Page<NotificationResponse> getMyNotifications(int page, int size) {
-//        Pageable pageable = Pageable.ofSize(size).withPage(page);
-//
-//        return notificationRepository
-//                .findAllByUser_IdOrderByCreatedAtDesc(CurrentUser.id(), pageable)
-//                .map(notificationMapper::toResponse);
-//    }
-
     @Override
     @Transactional(readOnly = true)
     public List<NotificationResponse> getMyNotifications() {
@@ -86,7 +70,7 @@ public class NotificationServiceImpl implements NotificationService {
 
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));
-        saveAndPublish(user, type, title, message);
+        saveNotification(user, type, title, message);
     }
 
     @Override
@@ -98,20 +82,19 @@ public class NotificationServiceImpl implements NotificationService {
         validateNotification(type, title, message);
 
         userRepository.findAllByPermissionName(permissionName)
-                .forEach(user -> saveAndPublish(user, type, title, message));
+                .forEach(user -> saveNotification(user, type, title, message));
     }
 
-    private void saveAndPublish(UserEntity user, String type, String title, String message) {
-        NotificationEntity notification = new NotificationEntity();
-        notification.setUser(user);
-        notification.setType(type);
-        notification.setTitle(title);
-        notification.setMessage(message);
+    private void saveNotification(UserEntity user, String type, String title, String message) {
 
-        NotificationEntity savedNotification = notificationRepository.save(notification);
-        NotificationResponse response = notificationMapper.toResponse(savedNotification);
+        NotificationEntity notification = NotificationEntity.builder()
+                .user(user)
+                .type(type)
+                .title(title)
+                .message(message)
+                .build();
 
-        eventPublisher.publishEvent(new NotificationCreatedEvent(user.getId(), response));
+        notificationRepository.save(notification);
     }
 
     private void validateNotification(String type, String title, String message) {
