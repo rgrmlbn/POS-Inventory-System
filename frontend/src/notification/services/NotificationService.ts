@@ -44,11 +44,7 @@ export const NotificationService = {
     const brokerProtocol =
       window.location.protocol === "https:" ? "wss:" : "ws:";
     const client = new Client({
-      // Use the Railway endpoint directly in production to avoid relying on
-      // an external rewrite to preserve the WebSocket upgrade request.
-      brokerURL:
-        import.meta.env.VITE_WS_URL ||
-        `${brokerProtocol}//${window.location.host}/ws`,
+      brokerURL: `${brokerProtocol}//${window.location.host}/ws`,
       connectHeaders: {
         Authorization: `Bearer ${accessToken}`,
       },
