@@ -19,7 +19,7 @@ export const NotificationService = {
   },
 
   async markNotificationAsRead(id: number) {
-    await axios.patch(`/api/v1/notifications/${id}/read`);
+    await axios.patch("/api/v1/notifications/" + id + "/read");
   },
 
   async markAllNotificationsAsRead() {

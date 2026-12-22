@@ -4,16 +4,15 @@ import { useMarkAllNotificationsAsReadMutation } from "../hooks/patch/useMarkAll
 import { useMarkNotificationAsReadMutation } from "../hooks/patch/useMarkNotificationAsReadMutation";
 import { useNotificationsQuery } from "../hooks/get/useNotificationsQuery";
 import { useUnreadNotificationCountQuery } from "../hooks/get/useUnreadNotificationCountQuery";
+import { useNotificationLiveUpdates } from "../hooks/useNotificationLiveUpdates";
 
 export function NotificationBell() {
+  const { connectionError } = useNotificationLiveUpdates();
+
   const [open, setOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
-  const { notifications, loading, error, refetch } = useNotificationsQuery();
-  const {
-    unreadCount,
-    error: unreadCountError,
-    refetch: refetchUnreadCount,
-  } =
+  const { notifications, loading, error } = useNotificationsQuery();
+  const { unreadCount, error: unreadCountError } =
     useUnreadNotificationCountQuery();
   const {
     markNotificationAsRead,
@@ -30,9 +29,6 @@ export function NotificationBell() {
     if (!open) {
       return;
     }
-
-    void refetch();
-    void refetchUnreadCount();
 
     function closeOnOutsideClick(event: MouseEvent) {
       if (
@@ -56,7 +52,7 @@ export function NotificationBell() {
       document.removeEventListener("mousedown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [open, refetch, refetchUnreadCount]);
+  }, [open]);
 
   const unreadLabel = unreadCount > 99 ? "99+" : unreadCount.toString();
 
@@ -93,9 +89,6 @@ export function NotificationBell() {
               <h2 className="text-sm font-semibold text-foreground sm:text-base">
                 Notifications
               </h2>
-              <p className="mt-0.5 text-[11px] text-muted sm:text-xs">
-                Updated when you open notifications
-              </p>
             </div>
             <button
               className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-xs font-medium text-brand hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
@@ -106,6 +99,15 @@ export function NotificationBell() {
               {markingAll ? "Marking..." : "Mark all read"}
             </button>
           </header>
+
+          {connectionError && (
+            <p
+              className="border-b border-border px-3 py-2 text-[11px] text-danger sm:px-4 sm:text-xs"
+              role="status"
+            >
+              Live updates are disconnected. Reconnecting...
+            </p>
+          )}
 
           {unreadCountError && (
             <p
@@ -147,13 +149,6 @@ export function NotificationBell() {
                 <p className="text-xs text-danger sm:text-sm" role="alert">
                   Could not load notifications.
                 </p>
-                <button
-                  className="mt-2 min-h-10 cursor-pointer text-xs font-medium text-brand hover:text-brand-hover sm:text-sm"
-                  onClick={() => void refetch()}
-                  type="button"
-                >
-                  Try again
-                </button>
               </div>
             ) : notifications.length === 0 ? (
               <p className="px-3 py-8 text-center text-xs text-muted sm:px-4 sm:text-sm">

@@ -3,6 +3,7 @@ package com.spring.backend.module.notification.service.impl;
 import com.spring.backend.module.exception.common.ResourceNotFoundException;
 import com.spring.backend.module.notification.dto.response.NotificationResponse;
 import com.spring.backend.module.notification.entity.NotificationEntity;
+import com.spring.backend.module.notification.event.NotificationCreatedEvent;
 import com.spring.backend.module.notification.mapper.NotificationMapper;
 import com.spring.backend.module.notification.repository.NotificationRepository;
 import com.spring.backend.module.notification.service.interfaces.NotificationService;
@@ -10,6 +11,7 @@ import com.spring.backend.module.security.util.CurrentUser;
 import com.spring.backend.module.user.user.entity.UserEntity;
 import com.spring.backend.module.user.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,8 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final NotificationMapper notificationMapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Override
     @Transactional(readOnly = true)
     public List<NotificationResponse> getMyNotifications() {
@@ -81,8 +85,10 @@ public class NotificationServiceImpl implements NotificationService {
         }
         validateNotification(type, title, message);
 
-        userRepository.findAllByPermissionName(permissionName)
-                .forEach(user -> saveNotification(user, type, title, message));
+        List<UserEntity> users = userRepository.findAllByPermissionName(permissionName);
+        for (UserEntity user : users) {
+            saveNotification(user, type, title, message);
+        }
     }
 
     private void saveNotification(UserEntity user, String type, String title, String message) {
@@ -94,7 +100,11 @@ public class NotificationServiceImpl implements NotificationService {
                 .message(message)
                 .build();
 
-        notificationRepository.save(notification);
+        NotificationEntity savedNotification = notificationRepository.save(notification);
+        applicationEventPublisher.publishEvent(new NotificationCreatedEvent(
+                user.getEmail(),
+                notificationMapper.toResponse(savedNotification)
+        ));
     }
 
     private void validateNotification(String type, String title, String message) {

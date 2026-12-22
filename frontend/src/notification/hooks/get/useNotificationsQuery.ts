@@ -12,6 +12,5 @@ export function useNotificationsQuery() {
     notifications: query.data ?? [],
     loading: query.isLoading,
     error: query.error,
-    refetch: query.refetch,
   };
 }

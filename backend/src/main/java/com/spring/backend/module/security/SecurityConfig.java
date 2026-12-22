@@ -72,6 +72,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh-token",
+                                // WebSocket handshake is public; STOMP CONNECT validates the access token.
+                                "/ws",
 
                                 // → Development and API documentation endpoints.
                                 "/v3/api-docs/**",
