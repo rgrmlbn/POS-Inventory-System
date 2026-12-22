@@ -4,5 +4,5 @@ export interface Notification {
   title: string;
   message: string;
   createdAt: string;
-  readAt: string | null;
+  readAt: string | null; // ADD COMMENTS
 }
