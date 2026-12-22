@@ -1,5 +1,6 @@
 package com.spring.backend.module.notification.service.impl;
 
+import com.spring.backend.module.notification.config.NotificationWebSocketConfig;
 import com.spring.backend.module.notification.event.NotificationCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +21,8 @@ public class NotificationWebSocketPublisher {
     public void publishNotification(NotificationCreatedEvent event) {
         try {
             messagingTemplate.convertAndSendToUser(
-                    event.recipientUsername(),
-                    "/queue/notifications",
+                    event.recipientUserId().toString(),
+                    NotificationWebSocketConfig.NOTIFICATION_QUEUE,
                     event.notification()
             );
         } catch (MessagingException exception) {

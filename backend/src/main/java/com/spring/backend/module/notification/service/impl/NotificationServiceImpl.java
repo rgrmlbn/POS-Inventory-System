@@ -101,10 +101,12 @@ public class NotificationServiceImpl implements NotificationService {
                 .build();
 
         NotificationEntity savedNotification = notificationRepository.save(notification);
-        applicationEventPublisher.publishEvent(new NotificationCreatedEvent(
-                user.getEmail(),
-                notificationMapper.toResponse(savedNotification)
-        ));
+
+        applicationEventPublisher.publishEvent(NotificationCreatedEvent.builder()
+                .recipientUserId(user.getId())
+                .notification(notificationMapper.toResponse(savedNotification))
+                .build()
+        );
     }
 
     private void validateNotification(String type, String title, String message) {

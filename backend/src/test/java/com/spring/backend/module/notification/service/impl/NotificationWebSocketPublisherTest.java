@@ -22,12 +22,12 @@ class NotificationWebSocketPublisherTest {
                 .build();
 
         publisher.publishNotification(new NotificationCreatedEvent(
-                "manager@example.com",
+                12L,
                 notification
         ));
 
         verify(messagingTemplate).convertAndSendToUser(
-                "manager@example.com",
+                "12",
                 "/queue/notifications",
                 notification
         );

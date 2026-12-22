@@ -47,7 +47,8 @@ public class NotificationChannelInterceptor implements ChannelInterceptor {
         }
 
         if (command == StompCommand.SUBSCRIBE
-                && !"/user/queue/notifications".equals(accessor.getDestination())) {
+                && !NotificationWebSocketConfig.USER_NOTIFICATIONS_DESTINATION.equals(
+                accessor.getDestination())) {
             throw new AccessDeniedException("Subscription is not allowed.");
         }
 
@@ -84,7 +85,7 @@ public class NotificationChannelInterceptor implements ChannelInterceptor {
         }
 
         return new UsernamePasswordAuthenticationToken(
-                principal,
+                userId.toString(),
                 token,
                 principal.getAuthorities()
         );

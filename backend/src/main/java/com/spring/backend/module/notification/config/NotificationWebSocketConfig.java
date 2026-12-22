@@ -16,6 +16,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
+    public static final String BROKER_PREFIX = "/queue";
+    public static final String APPLICATION_PREFIX = "/app";
+    public static final String USER_PREFIX = "/user";
+    // Publisher uses this part; Spring adds the user prefix for each recipient.
+    public static final String NOTIFICATION_QUEUE = BROKER_PREFIX + "/notifications";
+    // Full destination used by the browser subscription and backend interceptor.
+    public static final String USER_NOTIFICATIONS_DESTINATION = USER_PREFIX + NOTIFICATION_QUEUE;
+
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
@@ -24,14 +32,14 @@ public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfig
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins(allowedOrigins.toArray(String[]::new));
+                .setAllowedOrigins(allowedOrigins.toArray(new String[0]));
     }
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.enableSimpleBroker("/queue");
-        registry.setApplicationDestinationPrefixes("/app");
-        registry.setUserDestinationPrefix("/user");
+        registry.enableSimpleBroker(BROKER_PREFIX);
+        registry.setApplicationDestinationPrefixes(APPLICATION_PREFIX);
+        registry.setUserDestinationPrefix(USER_PREFIX);
     }
 
     @Override

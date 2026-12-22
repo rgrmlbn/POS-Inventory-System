@@ -17,7 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -53,7 +53,7 @@ class NotificationChannelInterceptorTest {
                 message,
                 StompHeaderAccessor.class
         );
-        assertSame(principal, ((Authentication) messageAccessor.getUser()).getPrincipal());
+        assertEquals("12", ((Authentication) messageAccessor.getUser()).getName());
         verify(tokenBlacklistService).isBlacklisted("valid-access-token");
     }
 
