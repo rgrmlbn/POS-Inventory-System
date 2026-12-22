@@ -32,7 +32,7 @@ public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfig
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins(allowedOrigins.toArray(new String[0]));
+                .setAllowedOrigins(allowedOrigins.toArray(String[]::new));
     }
 
     @Override
