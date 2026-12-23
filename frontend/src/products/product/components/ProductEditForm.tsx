@@ -106,9 +106,7 @@ export function ProductEditForm({
         onError: (error) => {
           const message = axios.isAxiosError(error)
             ? (error.response?.data?.message ?? "Failed to update product.")
-            : error instanceof Error
-              ? error.message
-              : "Failed to update product.";
+            : "Failed to update product.";
 
           setError("root.server", { type: "server", message });
           setPendingProduct(null);

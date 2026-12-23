@@ -19,7 +19,8 @@ function generateBarcode(value: string, height: number): string | null {
       drawingSVG(),
     );
 
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    // return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   } catch {
     return null;
   }

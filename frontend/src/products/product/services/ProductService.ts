@@ -15,37 +15,12 @@ interface UploadedProductImage {
   upload: CloudinaryUploadSignature;
 }
 
-function getFailureMessage(error: unknown, fallback: string) {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
-    return error.response?.data?.message ?? error.message;
-  }
-
-  return error instanceof Error ? error.message : fallback;
-}
-
 async function cleanupUploadedProductImage(upload: CloudinaryUploadSignature) {
   await axios.post<void>("/api/v1/products/image-upload-cleanup", {
     imagePublicId: upload.publicId,
     timestamp: upload.timestamp,
     signature: upload.signature,
   });
-}
-
-async function cleanupAfterFailure(
-  upload: CloudinaryUploadSignature,
-  operationError: unknown,
-): Promise<never> {
-  try {
-    await cleanupUploadedProductImage(upload);
-  } catch (cleanupError) {
-    throw new Error(
-      `${getFailureMessage(operationError, "The image operation failed.")} ` +
-        `Automatic image cleanup also failed: ${getFailureMessage(cleanupError, "unknown cleanup error")}`,
-      { cause: cleanupError },
-    );
-  }
-
-  throw operationError;
 }
 
 async function uploadProductImage(image: File) {
@@ -78,9 +53,10 @@ async function uploadProductImage(image: File) {
       throw new Error("Cloudinary returned invalid product image details.");
     }
 
-    return { imageUrl, imagePublicId, upload } satisfies UploadedProductImage;
+    return { imageUrl, imagePublicId, upload };
   } catch (error) {
-    return cleanupAfterFailure(upload, error);
+    await cleanupUploadedProductImage(upload);
+    throw error;
   }
 }
 
@@ -132,7 +108,8 @@ export const ProductService = {
       );
       return response.data;
     } catch (error) {
-      return cleanupAfterFailure(upload, error);
+      await cleanupUploadedProductImage(upload);
+      throw error;
     }
   },
 
@@ -159,7 +136,7 @@ export const ProductService = {
       return response.data;
     } catch (error) {
       if (uploadedImage) {
-        return cleanupAfterFailure(uploadedImage.upload, error);
+        await cleanupUploadedProductImage(uploadedImage.upload);
       }
       throw error;
     }
