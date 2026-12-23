@@ -9,6 +9,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -32,7 +33,7 @@ class CloudinaryImageServiceTest {
     }
 
     @Test
-    void signsOnlyTheExpectedPresetTimestampAndServerGeneratedPublicId() {
+    void signsTheUploadWithUniqueIdAndNoOverwrite() {
         CloudinaryProperties properties = new CloudinaryProperties();
         properties.setCloudName("test-cloud");
         properties.setApiKey("test-api-key");
@@ -57,11 +58,23 @@ class CloudinaryImageServiceTest {
         Map<String, Object> signedParameters = Map.of(
                 "timestamp", response.getTimestamp(),
                 "public_id", response.getPublicId(),
-                "upload_preset", response.getUploadPreset()
+                "upload_preset", response.getUploadPreset(),
+                "overwrite", false
         );
-        assertEquals(
-                cloudinary.apiSignRequest(signedParameters, properties.getApiSecret()),
+        String expectedSignature = cloudinary.apiSignRequest(
+                signedParameters,
+                properties.getApiSecret()
+        );
+        assertEquals(expectedSignature, response.getSignature());
+        assertTrue(service.isValidUploadSignature(
+                response.getTimestamp(),
+                response.getPublicId(),
                 response.getSignature()
-        );
+        ));
+        assertFalse(service.isValidUploadSignature(
+                response.getTimestamp() - 3601,
+                response.getPublicId(),
+                response.getSignature()
+        ));
     }
 }

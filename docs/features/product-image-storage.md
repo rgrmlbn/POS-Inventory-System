@@ -19,21 +19,21 @@ Boot.
 
 ### 1. The product form gets the image
 
-[`ProductCreateForm.tsx`](../frontend/src/products/product/components/ProductCreateForm.tsx)
+[`ProductCreateForm.tsx`](../../frontend/src/products/product/components/ProductCreateForm.tsx)
 lets the user select an image and checks that it is no larger than 5 MB and is
 one of the accepted image types. The form sends the selected browser `File`
 with the product values through the product-create mutation.
 
 ### 2. The frontend asks for upload authorization
 
-[`ProductService.ts`](../frontend/src/products/product/services/ProductService.ts)
+[`ProductService.ts`](../../frontend/src/products/product/services/ProductService.ts)
 removes the `File` from the product data and calls
 `POST /api/v1/products/image-upload-signature`.
 
 The corresponding route is in
-[`ProductController.java`](../backend/src/main/java/com/spring/backend/module/product/product/controller/ProductController.java).
+[`ProductController.java`](../../backend/src/main/java/com/spring/backend/module/product/product/controller/ProductController.java).
 The controller delegates the signing work to
-[`CloudinaryImageService.java`](../backend/src/main/java/com/spring/backend/module/product/product/service/impl/CloudinaryImageService.java).
+[`CloudinaryImageService.java`](../../backend/src/main/java/com/spring/backend/module/product/product/service/impl/CloudinaryImageService.java).
 
 ### 3. The backend signs the upload details
 
@@ -71,7 +71,7 @@ saves the product, and creates its inventory record.
 ## Edit a product
 
 The image is optional in
-[`ProductEditForm.tsx`](../frontend/src/products/product/components/ProductEditForm.tsx).
+[`ProductEditForm.tsx`](../../frontend/src/products/product/components/ProductEditForm.tsx).
 
 ### Editing other fields without choosing a new image
 
@@ -119,7 +119,7 @@ CLOUDINARY_API_SECRET=your_rotated_api_secret
 CLOUDINARY_UPLOAD_PRESET=pos_system
 ```
 
-[`application-dev.properties`](../backend/src/main/resources/application-dev.properties)
+[`application-dev.properties`](../../backend/src/main/resources/application-dev.properties)
 maps those environment variables to Spring properties. Do not put the API
 secret in frontend code, `frontend/.env`, or any `VITE_*` variable.
 
@@ -149,7 +149,7 @@ explanation of what each part does.
 ### Frontend: get a signature and upload the file
 
 In
-[`ProductService.ts`](../frontend/src/products/product/services/ProductService.ts),
+[`ProductService.ts`](../../frontend/src/products/product/services/ProductService.ts),
 `uploadProductImage()` performs the two network calls needed for an upload:
 
 ```typescript
@@ -196,7 +196,7 @@ What the important lines mean:
 - The check stops the frontend from saving an unexpected ID or a missing URL.
 
 The `CloudinaryUploadSignature` TypeScript type in
-[`Product.ts`](../frontend/src/products/product/types/Product.ts) describes
+[`Product.ts`](../../frontend/src/products/product/types/Product.ts) describes
 the response shape from Spring Boot. It is only a type description; it does not
 create the signature.
 
@@ -252,7 +252,7 @@ PATCH request.
 ### Backend: issue the signature
 
 The route in
-[`ProductController.java`](../backend/src/main/java/com/spring/backend/module/product/product/controller/ProductController.java)
+[`ProductController.java`](../../backend/src/main/java/com/spring/backend/module/product/product/controller/ProductController.java)
 is intentionally small:
 
 ```java
@@ -264,7 +264,7 @@ public ResponseEntity<CloudinaryUploadSignatureResponse> createImageUploadSignat
 
 The controller receives the HTTP request and delegates the actual work to
 `CloudinaryImageService`. The signing method in
-[`CloudinaryImageService.java`](../backend/src/main/java/com/spring/backend/module/product/product/service/impl/CloudinaryImageService.java)
+[`CloudinaryImageService.java`](../../backend/src/main/java/com/spring/backend/module/product/product/service/impl/CloudinaryImageService.java)
 is:
 
 ```java
@@ -303,13 +303,13 @@ private Map<String, Object> uploadParameters(long timestamp, String publicId) {
   secret.
 
 The Cloudinary settings are loaded by
-[`application-dev.properties`](../backend/src/main/resources/application-dev.properties)
+[`application-dev.properties`](../../backend/src/main/resources/application-dev.properties)
 from backend environment variables. `createCloudinaryClient()` checks that the
 required settings exist before using them.
 
 ### Backend: validate and save the product
 
-[`ProductCreateRequest.java`](../backend/src/main/java/com/spring/backend/module/product/product/dto/request/ProductCreateRequest.java)
+[`ProductCreateRequest.java`](../../backend/src/main/java/com/spring/backend/module/product/product/dto/request/ProductCreateRequest.java)
 validates the image URL and public ID before the controller accepts the
 request. `ProductServiceImpl.createProduct()` then saves the product:
 
@@ -350,7 +350,7 @@ if (!Objects.equals(oldImagePublicId, savedProduct.getImagePublicId())) {
 }
 ```
 
-[`ProductUpdateRequest.java`](../backend/src/main/java/com/spring/backend/module/product/product/dto/request/ProductUpdateRequest.java)
+[`ProductUpdateRequest.java`](../../backend/src/main/java/com/spring/backend/module/product/product/dto/request/ProductUpdateRequest.java)
 also checks that `imageUrl` and `imagePublicId` are either both present or both
 absent. This prevents saving only half of the new image information.
 

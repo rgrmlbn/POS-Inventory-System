@@ -106,7 +106,9 @@ export function ProductCreateForm({
       onError: (error) => {
         const message = axios.isAxiosError(error)
           ? (error.response?.data?.message ?? "Failed to create product.")
-          : "Failed to create product.";
+          : error instanceof Error
+            ? error.message
+            : "Failed to create product.";
 
         setError("root.server", { type: "server", message });
         setPendingProduct(null);

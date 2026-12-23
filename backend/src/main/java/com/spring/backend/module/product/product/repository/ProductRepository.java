@@ -45,4 +45,6 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
     boolean existsBySku(String sku);
 
     boolean existsByBarcode(String barcode);
+
+    boolean existsByImagePublicId(String imagePublicId);
 }

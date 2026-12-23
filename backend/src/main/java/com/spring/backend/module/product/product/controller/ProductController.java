@@ -1,6 +1,7 @@
 package com.spring.backend.module.product.product.controller;
 
 import com.spring.backend.module.product.product.dto.request.ProductCreateRequest;
+import com.spring.backend.module.product.product.dto.request.ProductImageCleanupRequest;
 import com.spring.backend.module.product.product.dto.request.ProductUpdateRequest;
 import com.spring.backend.module.product.product.dto.response.CloudinaryUploadSignatureResponse;
 import com.spring.backend.module.product.product.dto.response.ProductCreateResponse;
@@ -31,9 +32,21 @@ public class ProductController {
     private final CloudinaryImageService cloudinaryImageService;
 
     @PostMapping("/image-upload-signature")
-    @PreAuthorize("hasAuthority('PRODUCT_CREATE')")
+    @PreAuthorize("hasAnyAuthority('PRODUCT_CREATE', 'PRODUCT_UPDATE')")
     public ResponseEntity<CloudinaryUploadSignatureResponse> createImageUploadSignature() {
         return ResponseEntity.ok(cloudinaryImageService.createUploadSignature());
+    }
+
+    @PostMapping("/image-upload-cleanup")
+    @PreAuthorize("hasAnyAuthority('PRODUCT_CREATE', 'PRODUCT_UPDATE')")
+    public ResponseEntity<Void> cleanupUnattachedProductImage(
+            @RequestBody @Valid ProductImageCleanupRequest request) {
+        productService.cleanupUnattachedProductImage(
+                request.getImagePublicId(),
+                request.getTimestamp(),
+                request.getSignature()
+        );
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping

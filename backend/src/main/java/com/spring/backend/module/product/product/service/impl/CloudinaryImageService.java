@@ -7,6 +7,9 @@ import com.spring.backend.module.properties.CloudinaryProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -18,6 +21,7 @@ public class CloudinaryImageService {
 
     private static final Pattern PRODUCT_IMAGE_ID =
             Pattern.compile("^products/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+    private static final Duration UPLOAD_SIGNATURE_VALIDITY = Duration.ofHours(1);
 
     private final CloudinaryProperties properties;
 
@@ -36,6 +40,27 @@ public class CloudinaryImageService {
                 .timestamp(timestamp)
                 .signature(signature)
                 .build();
+    }
+
+    public boolean isValidUploadSignature(long timestamp, String publicId, String signature) {
+        if (publicId == null || !PRODUCT_IMAGE_ID.matcher(publicId).matches()
+                || signature == null || signature.isBlank()) {
+            return false;
+        }
+
+        long now = Instant.now().getEpochSecond();
+        if (timestamp > now || now - timestamp > UPLOAD_SIGNATURE_VALIDITY.toSeconds()) {
+            return false;
+        }
+
+        String expectedSignature = createCloudinaryClient().apiSignRequest(
+                uploadParameters(timestamp, publicId),
+                properties.getApiSecret()
+        );
+        return MessageDigest.isEqual(
+                expectedSignature.getBytes(StandardCharsets.US_ASCII),
+                signature.getBytes(StandardCharsets.US_ASCII)
+        );
     }
 
     public void deleteImage(String publicId) {
@@ -66,7 +91,8 @@ public class CloudinaryImageService {
         return Map.of(
                 "timestamp", timestamp,
                 "public_id", publicId,
-                "upload_preset", properties.getUploadPreset()
+                "upload_preset", properties.getUploadPreset(),
+                "overwrite", false
         );
     }
 

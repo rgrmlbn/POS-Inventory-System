@@ -272,6 +272,18 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public void cleanupUnattachedProductImage(String imagePublicId, long timestamp, String signature) {
+        if (!cloudinaryImageService.isValidUploadSignature(timestamp, imagePublicId, signature)) {
+            throw new CloudinaryOperationException("Product image upload authorization is invalid or expired.");
+        }
+
+        if (!productRepository.existsByImagePublicId(imagePublicId)) {
+            cloudinaryImageService.deleteImage(imagePublicId);
+        }
+    }
+
     // -> Cloudinary helpder
     private void deleteImage(String imagePublicId) {
         if (imagePublicId == null || imagePublicId.isBlank()) {

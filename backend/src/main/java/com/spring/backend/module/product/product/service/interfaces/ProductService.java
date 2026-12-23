@@ -37,5 +37,7 @@ public interface ProductService {
 
     void deleteAllProducts();
 
+    void cleanupUnattachedProductImage(String imagePublicId, long timestamp, String signature);
+
 
 }
