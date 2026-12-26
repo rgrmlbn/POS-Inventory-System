@@ -34,9 +34,6 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
     Optional<ProductEntity> findProductById(Long id);
 
     @EntityGraph(attributePaths = {"category", "inventory"})
-    Optional<ProductEntity> findByBarcode(String barcode);
-
-    @EntityGraph(attributePaths = {"category", "inventory"})
     @Query("SELECT productEntity FROM ProductEntity productEntity " +
             "JOIN productEntity.inventory inventoryEntity " +
             "WHERE inventoryEntity.productQuantity = 0")
