@@ -28,6 +28,11 @@ export interface SalePage {
   totalPages: number;
 }
 
+export interface GeneratedSaleReceipt {
+  file: Blob;
+  filename: string;
+}
+
 export interface SaleItemCreateRequest {
   productId: number;
   quantity: number;

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="sale-receipt" language="java" pageWidth="226" pageHeight="842" columnWidth="206" leftMargin="10" rightMargin="10" topMargin="16" bottomMargin="16">
+    <style name="TableHeader" mode="Opaque" backcolor="#E8EDF3" forecolor="#1E293B" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+        <box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#CBD5E1"/></box>
+    </style>
+    <style name="TableCell" mode="Opaque" backcolor="#FFFFFF" forecolor="#1E293B" fontName="SansSerif" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+        <box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#CBD5E1"/></box>
+    </style>
+    <parameter name="receiptNumber" class="java.lang.String"/>
+    <parameter name="createdAt" class="java.lang.String"/>
+    <parameter name="paymentMethod" class="java.lang.String"/>
+    <parameter name="status" class="java.lang.String"/>
+    <parameter name="subtotal" class="java.math.BigDecimal"/>
+    <parameter name="discount" class="java.math.BigDecimal"/>
+    <parameter name="totalAmount" class="java.math.BigDecimal"/>
+    <parameter name="amountPaid" class="java.math.BigDecimal"/>
+    <parameter name="changeAmount" class="java.math.BigDecimal"/>
+    <field name="productName" class="java.lang.String"/>
+    <field name="saleQuantity" class="java.lang.Integer"/>
+    <field name="unitPrice" class="java.math.BigDecimal"/>
+    <field name="lineTotal" class="java.math.BigDecimal"/>
+    <title height="112">
+        <element kind="image" x="0" y="0" width="32" height="32" scaleImage="RetainShape" vImageAlign="Middle" onErrorType="Blank"><expression><![CDATA["reports/assets/pims-icon.png"]]></expression></element>
+        <element kind="staticText" x="40" y="0" width="54" height="32" fontName="SansSerif" fontSize="16.0" bold="true" forecolor="#1E293B" vTextAlign="Middle"><text><![CDATA[PIMS]]></text></element>
+        <element kind="staticText" x="94" y="0" width="112" height="32" fontName="SansSerif" fontSize="10.0" bold="true" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[SALE RECEIPT]]></text></element>
+        <element kind="textField" x="0" y="49" width="206" height="16" fontSize="8.0" forecolor="#1E293B" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{receiptNumber}]]></expression></element>
+        <element kind="textField" x="0" y="66" width="206" height="14" fontSize="7.0" forecolor="#64748B" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{createdAt}]]></expression></element>
+        <element kind="textField" x="0" y="83" width="103" height="16" fontSize="8.0" forecolor="#1E293B" vTextAlign="Middle"><expression><![CDATA["Payment: " + $P{paymentMethod}]]></expression></element>
+        <element kind="textField" x="103" y="83" width="103" height="16" fontSize="8.0" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA["Status: " + $P{status}]]></expression></element>
+    </title>
+    <columnHeader height="24">
+        <element kind="staticText" x="0" y="0" width="76" height="24" style="TableHeader"><text><![CDATA[Item]]></text></element>
+        <element kind="staticText" x="76" y="0" width="25" height="24" style="TableHeader" hTextAlign="Center"><text><![CDATA[Qty]]></text></element>
+        <element kind="staticText" x="101" y="0" width="51" height="24" style="TableHeader" hTextAlign="Right"><text><![CDATA[Price]]></text></element>
+        <element kind="staticText" x="152" y="0" width="54" height="24" style="TableHeader" hTextAlign="Right"><text><![CDATA[Amount]]></text></element>
+    </columnHeader>
+    <detail>
+        <band height="20">
+            <element kind="textField" x="0" y="0" width="76" height="20" fontSize="7.0" forecolor="#1E293B" vTextAlign="Middle" textAdjust="StretchHeight" style="TableCell"><expression><![CDATA[$F{productName}]]></expression></element>
+            <element kind="textField" x="76" y="0" width="25" height="20" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{saleQuantity}]]></expression></element>
+            <element kind="textField" x="101" y="0" width="51" height="20" fontSize="7.0" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{unitPrice}]]></expression></element>
+            <element kind="textField" x="152" y="0" width="54" height="20" fontSize="7.0" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="TableCell"><expression><![CDATA[$F{lineTotal}]]></expression></element>
+        </band>
+    </detail>
+    <summary height="143">
+        <element kind="staticText" x="0" y="12" width="115" height="18" fontSize="8.0" forecolor="#64748B" vTextAlign="Middle"><text><![CDATA[Subtotal]]></text></element>
+        <element kind="textField" x="115" y="12" width="91" height="18" fontSize="8.0" pattern="#,##0.00" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$P{subtotal}]]></expression></element>
+        <element kind="staticText" x="0" y="30" width="115" height="18" fontSize="8.0" forecolor="#64748B" vTextAlign="Middle"><text><![CDATA[Discount]]></text></element>
+        <element kind="textField" x="115" y="30" width="91" height="18" fontSize="8.0" pattern="#,##0.00" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$P{discount}]]></expression></element>
+        <element kind="staticText" x="0" y="50" width="115" height="22" fontSize="10.0" bold="true" forecolor="#1E293B" vTextAlign="Middle"><text><![CDATA[TOTAL]]></text></element>
+        <element kind="textField" x="115" y="50" width="91" height="22" fontSize="10.0" bold="true" pattern="#,##0.00" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$P{totalAmount}]]></expression></element>
+        <element kind="staticText" x="0" y="75" width="115" height="18" fontSize="8.0" forecolor="#64748B" vTextAlign="Middle"><text><![CDATA[Amount paid]]></text></element>
+        <element kind="textField" x="115" y="75" width="91" height="18" fontSize="8.0" pattern="#,##0.00" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$P{amountPaid}]]></expression></element>
+        <element kind="staticText" x="0" y="93" width="115" height="18" fontSize="8.0" forecolor="#64748B" vTextAlign="Middle"><text><![CDATA[Change]]></text></element>
+        <element kind="textField" x="115" y="93" width="91" height="18" fontSize="8.0" pattern="#,##0.00" forecolor="#1E293B" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$P{changeAmount}]]></expression></element>
+        <element kind="staticText" x="0" y="120" width="206" height="18" fontSize="8.0" forecolor="#64748B" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Thank you for your purchase!]]></text></element>
+    </summary>
+</jasperReport>

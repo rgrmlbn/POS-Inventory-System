@@ -13,8 +13,6 @@ interface SaleCreateFormProps {
   onSuccess: () => void;
 }
 
-type SaleCreateFormValues = SaleFormValues & { productToAdd: number };
-
 function getInputClass(hasError: boolean) {
   return `min-h-11 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-xs text-foreground outline-none transition duration-150 ease-in-out placeholder:text-muted/70 focus:ring-4 disabled:cursor-not-allowed disabled:bg-page sm:min-h-12 sm:py-3 sm:text-sm ${
     hasError
@@ -23,31 +21,31 @@ function getInputClass(hasError: boolean) {
   }`;
 }
 
+const itemActionButtonClass =
+  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70";
+
 export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const { createSale, creating } = useCreateSaleMutation();
+  const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
+    null,
+  );
   const {
     products,
     loading: productsLoading,
     error: productsError,
   } = useProductsQuery();
-  const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
-    null,
-  );
 
   const {
     register,
     control,
     handleSubmit,
-    getValues,
     reset,
-    setValue,
     setError,
     clearErrors,
     formState: { errors },
-  } = useForm<SaleCreateFormValues>({
+  } = useForm<SaleFormValues>({
     defaultValues: {
-      items: [],
-      productToAdd: 0,
+      items: [{ productId: 0, quantity: 1 }],
       discount: 0,
       paymentMethod: "CASH",
       amountPaid: 0,
@@ -60,7 +58,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   });
 
   const watchedItems = useWatch({ control, name: "items" });
-  const selectedProductId = useWatch({ control, name: "productToAdd" }) ?? 0;
   const watchedDiscount = useWatch({ control, name: "discount" });
   const watchedAmountPaid = useWatch({ control, name: "amountPaid" });
 
@@ -85,9 +82,8 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
 
   const changeAmount = Math.max(amountPaid - total, 0);
 
-  function onSubmit(values: SaleCreateFormValues) {
+  function onSubmit(values: SaleFormValues) {
     clearErrors("root.server");
-    clearErrors("productToAdd");
     setPendingSale({
       items: values.items.map((item) => ({
         productId: item.productId,
@@ -97,50 +93,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
       paymentMethod: values.paymentMethod,
       amountPaid: values.amountPaid,
     });
-  }
-
-  function addProduct() {
-    const product = products.find((item) => item.id === selectedProductId);
-    if (!product) {
-      setError("productToAdd", {
-        type: "validate",
-        message: "Choose a product first.",
-      });
-      return;
-    }
-    if (product.availableQuantity < 1) {
-      setError("productToAdd", {
-        type: "validate",
-        message: "This product is out of stock.",
-      });
-      return;
-    }
-
-    const items = getValues("items");
-    const productIndex = items.findIndex(
-      (item) => item.productId === product.id,
-    );
-    const currentQuantity =
-      productIndex >= 0 ? Number(items[productIndex].quantity) || 0 : 0;
-
-    if (currentQuantity >= product.availableQuantity) {
-      setError("productToAdd", {
-        type: "validate",
-        message: `Only ${product.availableQuantity} in stock.`,
-      });
-      return;
-    }
-
-    clearErrors("productToAdd");
-    if (productIndex >= 0) {
-      setValue(`items.${productIndex}.quantity`, currentQuantity + 1, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-      return;
-    }
-
-    append({ productId: product.id, quantity: 1 });
   }
 
   function confirmCreate() {
@@ -181,93 +133,10 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
       noValidate
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5 lg:col-span-2">
-          <h2 className="text-base font-semibold text-foreground">
-            Add a product
-          </h2>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <label
-                className="text-xs font-medium text-foreground sm:text-sm"
-                htmlFor="sale-product-select"
-              >
-                Product
-              </label>
-              <select
-                id="sale-product-select"
-                aria-invalid={Boolean(errors.productToAdd)}
-                aria-describedby={
-                  errors.productToAdd ? "sale-product-select-error" : undefined
-                }
-                disabled={
-                  creating ||
-                  productsLoading ||
-                  Boolean(productsError) ||
-                  products.length === 0
-                }
-                className={getInputClass(Boolean(errors.productToAdd))}
-                {...register("productToAdd", { valueAsNumber: true })}
-              >
-                <option value={0}>Select a product</option>
-                {products.map((product) => (
-                  <option
-                    key={product.id}
-                    value={product.id}
-                    disabled={product.availableQuantity < 1}
-                  >
-                    {product.productName} — Stock: {product.availableQuantity}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              className="inline-flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-              type="button"
-              disabled={
-                creating ||
-                productsLoading ||
-                Boolean(productsError) ||
-                !products.some((product) => product.id === selectedProductId)
-              }
-              onClick={addProduct}
-            >
-              <FiPlus aria-hidden="true" className="h-4 w-4" />
-              Add product
-            </button>
-          </div>
-          {productsLoading && (
-            <p className="text-sm text-muted" role="status">
-              Loading products...
-            </p>
-          )}
-          {productsError && (
-            <p className="text-sm text-danger" role="alert">
-              Could not load products. Check that your account can view
-              products.
-            </p>
-          )}
-          {!productsLoading && !productsError && products.length === 0 && (
-            <p className="text-sm text-muted" role="status">
-              No products are available to add.
-            </p>
-          )}
-          {errors.productToAdd && (
-            <p
-              id="sale-product-select-error"
-              className="text-sm text-danger"
-              role="alert"
-            >
-              {errors.productToAdd.message}
-            </p>
-          )}
-        </section>
-
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
           <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-foreground">
-              Sale products
-            </h2>
             {fields.map((field, index) => {
+              const productIdError = errors.items?.[index]?.productId;
               const quantityError = errors.items?.[index]?.quantity;
               const productId = watchedItems?.[index]?.productId;
               const selectedProduct = products.find(
@@ -275,27 +144,54 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
               );
 
               return (
-                <div
-                  key={field.id}
-                  className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
-                >
-                  <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-start">
+                <div key={field.id} className="flex flex-col gap-3">
+                  <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                     <div className="flex min-w-0 flex-col gap-2">
-                      <p className="text-xs font-medium text-foreground sm:text-xs">
+                      <label
+                        className="text-xs font-medium text-foreground sm:text-sm"
+                        htmlFor={`sale-product-${field.id}`}
+                      >
                         Product
-                      </p>
-                      <div className="min-w-0">
-                        <p className="break-words text-sm font-semibold text-foreground">
-                          {selectedProduct?.productName ?? `Product ${productId}`}
+                      </label>
+                      <select
+                        id={`sale-product-${field.id}`}
+                        aria-invalid={Boolean(productIdError)}
+                        aria-describedby={
+                          productIdError
+                            ? `sale-product-error-${field.id}`
+                            : undefined
+                        }
+                        disabled={
+                          creating ||
+                          productsLoading ||
+                          Boolean(productsError) ||
+                          products.length === 0
+                        }
+                        className={getInputClass(Boolean(productIdError))}
+                        {...register(`items.${index}.productId`, {
+                          valueAsNumber: true,
+                          validate: (value) =>
+                            (Number.isInteger(value) && value > 0) ||
+                            "A product is required",
+                        })}
+                      >
+                        <option value={0}>Select a product</option>
+                        {products.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {product.productName}
+                          </option>
+                        ))}
+                      </select>
+                      {productIdError && (
+                        <p
+                          id={`sale-product-error-${field.id}`}
+                          className="text-sm text-danger"
+                        >
+                          {productIdError.message}
                         </p>
-                        {selectedProduct && (
-                          <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs leading-4 text-muted">
-                            <p>Unit price: {selectedProduct.sellingPrice}</p>
-                            <p>Stock: {selectedProduct.availableQuantity}</p>
-                          </div>
-                        )}
-                      </div>
+                      )}
                     </div>
+
                     <div className="flex min-w-0 flex-col gap-2">
                       <label
                         className="text-xs font-medium text-foreground sm:text-sm"
@@ -313,24 +209,14 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                         }
                         type="number"
                         min="1"
-                        max={selectedProduct?.availableQuantity}
                         step="1"
                         disabled={creating}
                         className={getInputClass(Boolean(quantityError))}
                         {...register(`items.${index}.quantity`, {
                           valueAsNumber: true,
-                          validate: (value) => {
-                            if (!Number.isInteger(value) || value < 1) {
-                              return "Quantity must be a positive whole number";
-                            }
-                            if (
-                              selectedProduct &&
-                              value > selectedProduct.availableQuantity
-                            ) {
-                              return `Only ${selectedProduct.availableQuantity} in stock`;
-                            }
-                            return true;
-                          },
+                          validate: (value) =>
+                            (Number.isInteger(value) && value > 0) ||
+                            "Quantity must be a positive whole number",
                         })}
                       />
                       {quantityError && (
@@ -343,23 +229,50 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                       )}
                     </div>
                   </div>
-                  <button
-                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:w-fit"
-                    type="button"
-                    disabled={creating}
-                    onClick={() => remove(index)}
-                  >
-                    Remove product
-                  </button>
+                  {selectedProduct && (
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs leading-4 text-muted">
+                      <p>Unit price: {selectedProduct.sellingPrice}</p>
+                      <p>Stock: {selectedProduct.availableQuantity}</p>
+                    </div>
+                  )}
+
+                  <div className="grid w-full max-w-[17rem] grid-cols-2 gap-2">
+                    {index === fields.length - 1 && (
+                      <button
+                        className={itemActionButtonClass}
+                        type="button"
+                        disabled={creating}
+                        onClick={() => append({ productId: 0, quantity: 1 })}
+                      >
+                        <FiPlus aria-hidden="true" className="h-4 w-4" />
+                        Add item
+                      </button>
+                    )}
+                    <button
+                      className={itemActionButtonClass}
+                      type="button"
+                      disabled={creating || fields.length === 1}
+                      onClick={() => remove(index)}
+                    >
+                      Remove item
+                    </button>
+                  </div>
                 </div>
               );
             })}
 
-            {fields.length === 0 && (
+            {productsLoading && (
               <p className="text-sm text-muted" role="status">
-                No products added yet. Choose a product above to add it to the
-                sale.
+                Loading products...
               </p>
+            )}
+            {productsError && (
+              <p className="text-sm text-danger" role="alert">
+                Failed to load products.
+              </p>
+            )}
+            {!productsLoading && !productsError && products.length === 0 && (
+              <p className="text-sm text-muted">No products found.</p>
             )}
           </div>
 
@@ -492,7 +405,12 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
         <button
           className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
           type="submit"
-          disabled={creating || fields.length === 0}
+          disabled={
+            creating ||
+            productsLoading ||
+            Boolean(productsError) ||
+            products.length === 0
+          }
         >
           <FiCheck aria-hidden="true" className="h-4 w-4" />
           Review sale

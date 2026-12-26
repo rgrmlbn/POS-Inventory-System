@@ -1,5 +1,6 @@
 import axios from "axios";
 import type {
+  GeneratedSaleReceipt,
   Sale,
   SaleCreateRequest,
   SaleDetailed,
@@ -37,6 +38,20 @@ export const SaleService = {
     const response = await axios.get<SaleDetailed>("/api/v1/sales/" + id);
 
     return response.data;
+  },
+
+  async generateReceipt(
+    id: number,
+    receiptNumber: string,
+  ): Promise<GeneratedSaleReceipt> {
+    const response = await axios.get<Blob>(`/api/v1/sales/${id}/receipt`, {
+      responseType: "blob",
+    });
+
+    return {
+      file: response.data,
+      filename: `receipt-${receiptNumber}.pdf`,
+    };
   },
 
   // -> POST ENDPOINTS

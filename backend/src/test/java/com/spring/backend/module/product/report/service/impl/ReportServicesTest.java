@@ -9,9 +9,13 @@ import com.spring.backend.module.product.purchase.entity.PurchaseEntity;
 import com.spring.backend.module.product.purchase.repository.PurchaseRepository;
 import com.spring.backend.module.product.sale.entity.SaleEntity;
 import com.spring.backend.module.product.sale.entity.SaleItemEntity;
+import com.spring.backend.module.product.sale.dto.response.SaleDetailedResponse;
+import com.spring.backend.module.product.sale.dto.response.SaleItemResponse;
 import com.spring.backend.module.product.sale.enums.PaymentMethod;
 import com.spring.backend.module.product.sale.enums.SaleStatus;
 import com.spring.backend.module.product.sale.repository.SaleRepository;
+import com.spring.backend.module.product.sale.service.impl.SaleReceiptServiceImpl;
+import com.spring.backend.module.product.sale.service.interfaces.SaleService;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -26,6 +30,37 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ReportServicesTest {
+
+    @Test
+    void generatesPdfReceiptFromSaleDetails() {
+        SaleDetailedResponse sale = SaleDetailedResponse.builder()
+                .id(1L)
+                .receiptNumber("RCP-TEST-001")
+                .subtotal(new BigDecimal("20.00"))
+                .discount(new BigDecimal("2.00"))
+                .totalAmount(new BigDecimal("18.00"))
+                .amountPaid(new BigDecimal("20.00"))
+                .changeAmount(new BigDecimal("2.00"))
+                .paymentMethod(PaymentMethod.CASH)
+                .status(SaleStatus.COMPLETED)
+                .createdAt(Instant.parse("2026-12-20T10:00:00Z"))
+                .items(List.of(SaleItemResponse.builder()
+                        .productId(1L)
+                        .productName("Coffee")
+                        .saleQuantity(2)
+                        .unitPrice(new BigDecimal("10.00"))
+                        .lineTotal(new BigDecimal("20.00"))
+                        .build()))
+                .build();
+        SaleService saleService = mock(SaleService.class);
+        when(saleService.getSaleById(1L)).thenReturn(sale);
+        SaleReceiptServiceImpl saleReceiptService = new SaleReceiptServiceImpl(
+                saleService,
+                new JasperReportGenerator()
+        );
+
+        assertPdf(saleReceiptService.generateReceipt(1L));
+    }
 
     @Test
     void generatesPdfForEachReportService() {

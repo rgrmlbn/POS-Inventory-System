@@ -1,5 +1,20 @@
+import { useState } from "react";
+import { FiDownload, FiLoader } from "react-icons/fi";
 import { useParams } from "react-router-dom";
+import type { GeneratedSaleReceipt } from "../types/Sale";
+import { useGenerateSaleReceiptMutation } from "../hooks/get/useGenerateSaleReceiptMutation";
 import { useSaleQuery } from "../hooks/get/useSaleQuery";
+
+function downloadReceipt(receipt: GeneratedSaleReceipt) {
+  const url = URL.createObjectURL(receipt.file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = receipt.filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 
 interface SaleDetailItemProps {
   label: string;
@@ -20,6 +35,9 @@ function SaleDetailItem({ label, value }: SaleDetailItemProps) {
 export function SaleDetailPage() {
   const { id } = useParams();
   const { sale, loading, error } = useSaleQuery(Number(id));
+  const { generateReceipt, generating, error: receiptError } =
+    useGenerateSaleReceiptMutation();
+  const [receiptDownloaded, setReceiptDownloaded] = useState(false);
 
   if (loading) {
     return (
@@ -66,7 +84,42 @@ export function SaleDetailPage() {
                 </h1>
                 <p className="mt-2 text-sm text-muted">Status: {sale.status}</p>
               </div>
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+                disabled={generating}
+                type="button"
+                onClick={() => {
+                  setReceiptDownloaded(false);
+                  generateReceipt(
+                    { id: sale.id, receiptNumber: sale.receiptNumber },
+                    {
+                      onSuccess: (receipt) => {
+                        downloadReceipt(receipt);
+                        setReceiptDownloaded(true);
+                      },
+                    },
+                  );
+                }}
+              >
+                {generating ? (
+                  <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FiDownload aria-hidden="true" className="h-4 w-4" />
+                )}
+                {generating ? "Generating..." : "Generate receipt"}
+              </button>
             </header>
+
+            {(receiptDownloaded || receiptError) && (
+              <p
+                className={`mt-4 text-sm ${receiptError ? "text-danger" : "text-emerald-600"}`}
+                role={receiptError ? "alert" : "status"}
+              >
+                {receiptError
+                  ? "Could not generate the receipt. Please try again."
+                  : "Receipt downloaded successfully."}
+              </p>
+            )}
 
             <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <SaleDetailItem label="Subtotal" value={sale.subtotal} />
