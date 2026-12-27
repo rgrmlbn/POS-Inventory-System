@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useMemo, useState } from "react";
 import { toSVG } from "bwip-js";
-import { FiCamera, FiCheck, FiPlus, FiX } from "react-icons/fi";
+import { FiCheck, FiPlus, FiX } from "react-icons/fi";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { TransactionSummary } from "../../../shared/components/TransactionSummary";
@@ -40,7 +40,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
     null,
   );
-  const [showPhoneScanner, setShowPhoneScanner] = useState(false);
   const [scanMessage, setScanMessage] = useState<{
     text: string;
     isError: boolean;
@@ -349,71 +348,55 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
             )}
 
             <div className="rounded-xl border border-border bg-page/50 p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Scan products with your phone
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-muted">
-                    Open the scanner page on your phone. Scans appear in this sale.
-                  </p>
-                </div>
-                <button
-                  className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-70"
-                  type="button"
-                  disabled={creating}
-                  onClick={() => setShowPhoneScanner((visible) => !visible)}
-                >
-                  <FiCamera aria-hidden="true" className="h-4 w-4" />
-                  {showPhoneScanner ? "Hide phone link" : "Show phone link"}
-                </button>
-              </div>
-
-              {showPhoneScanner && (
-                <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-4">
+                <div className="shrink-0">
                   {scannerQrCode ? (
                     <img
-                      className="h-40 w-40 rounded-lg border border-border bg-white p-2"
+                      className="h-24 w-24 rounded-lg border border-border bg-white p-1.5 sm:h-36 sm:w-36 sm:p-2"
                       src={scannerQrCode}
                       alt="QR code to open the sale barcode scanner on your phone"
                     />
                   ) : (
-                    <p className="text-sm text-danger" role="alert">
+                    <p className="max-w-24 text-xs text-danger" role="alert">
                       Could not generate the scanner QR code.
                     </p>
                   )}
-                  <div className="flex flex-col gap-2 text-sm">
-                    <a
-                      className="break-all font-medium text-brand underline underline-offset-2"
-                      href={scannerUrl}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Open the phone scanner
-                    </a>
-                    <p
-                      className={
-                        scannerConnected ? "text-emerald-700" : "text-muted"
-                      }
-                      role="status"
-                    >
-                      {scannerConnected
-                        ? "This sale is ready to receive scans."
-                        : scannerConnectionError
-                          ? "Waiting for the sale scanner connection..."
-                          : "Connecting this sale to the scanner..."}
-                    </p>
-                    {scanMessage && (
-                      <p
-                        className={scanMessage.isError ? "text-danger" : "text-emerald-700"}
-                        role={scanMessage.isError ? "alert" : "status"}
-                      >
-                        {scanMessage.text}
-                      </p>
-                    )}
-                  </div>
                 </div>
-              )}
+                <div className="flex min-w-0 flex-col gap-2 text-sm">
+                  <h2 className="flex items-center gap-2 font-semibold text-foreground">
+                    Scan products with your phone
+                  </h2>
+                  <p className="text-xs leading-5 text-muted">
+                    Scan this QR code to open the scanner. Scanned products appear in this sale.
+                  </p>
+                  <a
+                    className="break-all text-xs font-medium text-brand underline underline-offset-2 sm:text-sm"
+                    href={scannerUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Open the phone scanner
+                  </a>
+                  <p
+                    className={scannerConnected ? "text-emerald-700 text-xs" : "text-muted text-xs"}
+                    role="status"
+                  >
+                    {scannerConnected
+                      ? "This sale is ready to receive scans."
+                      : scannerConnectionError
+                        ? "Waiting for the sale scanner connection..."
+                        : "Connecting this sale to the scanner..."}
+                  </p>
+                  {scanMessage && (
+                    <p
+                      className={scanMessage.isError ? "text-danger text-xs" : "text-emerald-700 text-xs"}
+                      role={scanMessage.isError ? "alert" : "status"}
+                    >
+                      {scanMessage.text}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
