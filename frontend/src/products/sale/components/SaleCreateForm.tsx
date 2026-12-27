@@ -312,6 +312,16 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                       Loading products...
                     </p>
                   )}
+                  {productsError && (
+                    <p className="text-sm text-danger" role="alert">
+                      Failed to load products.
+                    </p>
+                  )}
+                  {!productsLoading &&
+                    !productsError &&
+                    products.length === 0 && (
+                      <p className="text-sm text-muted">No products found.</p>
+                    )}
 
                   <div className="grid w-full max-w-[17rem] grid-cols-2 gap-2">
                     {index === fields.length - 1 && (
@@ -337,15 +347,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                 </div>
               );
             })}
-
-            {productsError && (
-              <p className="text-sm text-danger" role="alert">
-                Failed to load products.
-              </p>
-            )}
-            {!productsLoading && !productsError && products.length === 0 && (
-              <p className="text-sm text-muted">No products found.</p>
-            )}
 
             <div className="rounded-xl border border-border bg-page/50 p-4">
               <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-4">
