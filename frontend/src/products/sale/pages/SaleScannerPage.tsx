@@ -98,13 +98,6 @@ export function SaleScannerPage() {
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-7">
       <header>
-        <Link
-          className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted transition hover:text-foreground"
-          to="/sales"
-        >
-          <FiArrowLeft aria-hidden="true" className="h-4 w-4" />
-          Back to sales
-        </Link>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Sale barcode scanner
         </h1>
@@ -170,10 +163,6 @@ export function SaleScannerPage() {
           Last scanned barcode: <strong>{lastScannedBarcode}</strong>
         </p>
       )}
-      <p className="text-xs leading-5 text-muted">
-        Keep this page open. The camera needs permission and a secure HTTPS
-        connection, or localhost during development.
-      </p>
     </section>
   );
 }

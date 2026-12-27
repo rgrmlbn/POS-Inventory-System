@@ -369,14 +369,15 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                   <p className="text-xs leading-5 text-muted">
                     Scan this QR code to open the scanner. Scanned products appear in this sale.
                   </p>
-                  <a
-                    className="break-all text-xs font-medium text-brand underline underline-offset-2 sm:text-sm"
-                    href={scannerUrl}
-                    rel="noreferrer"
-                    target="_blank"
+                  <button
+                    className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-h-12 sm:py-3 sm:text-sm"
+                    type="button"
+                    onClick={() => {
+                      window.open(scannerUrl, "_blank", "noopener,noreferrer");
+                    }}
                   >
                     Open the phone scanner
-                  </a>
+                  </button>
                   <p
                     className={scannerConnected ? "text-emerald-700 text-xs" : "text-muted text-xs"}
                     role="status"
