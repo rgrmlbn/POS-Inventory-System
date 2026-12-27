@@ -307,6 +307,11 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                       <p>Stock: {selectedProduct.availableQuantity}</p>
                     </div>
                   )}
+                  {productsLoading && (
+                    <p className="text-sm text-muted" role="status">
+                      Loading products...
+                    </p>
+                  )}
 
                   <div className="grid w-full max-w-[17rem] grid-cols-2 gap-2">
                     {index === fields.length - 1 && (
@@ -333,11 +338,6 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
               );
             })}
 
-            {productsLoading && (
-              <p className="text-sm text-muted" role="status">
-                Loading products...
-              </p>
-            )}
             {productsError && (
               <p className="text-sm text-danger" role="alert">
                 Failed to load products.
@@ -367,7 +367,8 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                     Scan products with your phone
                   </h2>
                   <p className="text-xs leading-5 text-muted">
-                    Scan this QR code to open the scanner. Scanned products appear in this sale.
+                    Scan this QR code to open the scanner. Scanned products
+                    appear in this sale.
                   </p>
                   <button
                     className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-h-12 sm:py-3 sm:text-sm"
@@ -379,7 +380,11 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                     Open the phone scanner
                   </button>
                   <p
-                    className={scannerConnected ? "text-emerald-700 text-xs" : "text-muted text-xs"}
+                    className={
+                      scannerConnected
+                        ? "text-emerald-700 text-xs"
+                        : "text-muted text-xs"
+                    }
                     role="status"
                   >
                     {scannerConnected
@@ -390,7 +395,11 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
                   </p>
                   {scanMessage && (
                     <p
-                      className={scanMessage.isError ? "text-danger text-xs" : "text-emerald-700 text-xs"}
+                      className={
+                        scanMessage.isError
+                          ? "text-danger text-xs"
+                          : "text-emerald-700 text-xs"
+                      }
                       role={scanMessage.isError ? "alert" : "status"}
                     >
                       {scanMessage.text}
