@@ -1,5 +1,7 @@
-package com.spring.backend.module.notification.config;
+package com.spring.backend.module.security.websocket;
 
+import com.spring.backend.module.notification.config.NotificationWebSocketDestinations;
+import com.spring.backend.module.product.sale.config.SaleScannerWebSocketDestinations;
 import com.spring.backend.module.security.principal.UserPrincipal;
 import com.spring.backend.module.security.util.JwtUtil;
 import com.spring.backend.module.user.token.service.interfaces.TokenBlacklistService;
@@ -15,12 +17,13 @@ import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class NotificationChannelInterceptor implements ChannelInterceptor {
+public class WebSocketChannelInterceptor implements ChannelInterceptor {
 
     private final JwtUtil jwtUtil;
     private final UserIdDetailsService userIdDetailsService;
@@ -46,10 +49,17 @@ public class NotificationChannelInterceptor implements ChannelInterceptor {
             throw new AccessDeniedException("WebSocket connection is not authenticated.");
         }
 
-        if (command == StompCommand.SUBSCRIBE
-                && !NotificationWebSocketConfig.USER_NOTIFICATIONS_DESTINATION.equals(
-                accessor.getDestination())) {
-            throw new AccessDeniedException("Subscription is not allowed.");
+        if (command == StompCommand.SUBSCRIBE) {
+            String destination = accessor.getDestination();
+            boolean isNotificationSubscription =
+                    NotificationWebSocketDestinations.USER_NOTIFICATIONS_DESTINATION.equals(destination);
+            boolean isSaleScanSubscription =
+                    SaleScannerWebSocketDestinations.USER_SALE_SCANS_DESTINATION.equals(destination)
+                            && hasAuthority(accessor, "SALE_CREATE");
+
+            if (!isNotificationSubscription && !isSaleScanSubscription) {
+                throw new AccessDeniedException("Subscription is not allowed.");
+            }
         }
 
         if (command == StompCommand.SEND) {
@@ -57,6 +67,13 @@ public class NotificationChannelInterceptor implements ChannelInterceptor {
         }
 
         return message;
+    }
+
+    private boolean hasAuthority(StompHeaderAccessor accessor, String authority) {
+        return accessor.getUser() instanceof Authentication authentication
+                && authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(authority::equals);
     }
 
     private Authentication authenticate(StompHeaderAccessor accessor) {

@@ -1,5 +1,6 @@
-package com.spring.backend.module.notification.config;
+package com.spring.backend.module.config;
 
+import com.spring.backend.module.security.websocket.WebSocketChannelInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -14,20 +15,16 @@ import java.util.List;
 @Configuration
 @EnableWebSocketMessageBroker
 @RequiredArgsConstructor
-public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfigurer {
+public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     public static final String BROKER_PREFIX = "/queue";
     public static final String APPLICATION_PREFIX = "/app";
     public static final String USER_PREFIX = "/user";
-    // Publisher uses this part; Spring adds the user prefix for each recipient.
-    public static final String NOTIFICATION_QUEUE = BROKER_PREFIX + "/notifications";
-    // Full destination used by the browser subscription and backend interceptor.
-    public static final String USER_NOTIFICATIONS_DESTINATION = USER_PREFIX + NOTIFICATION_QUEUE;
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
-    private final NotificationChannelInterceptor notificationChannelInterceptor;
+    private final WebSocketChannelInterceptor webSocketChannelInterceptor;
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
@@ -44,6 +41,6 @@ public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfig
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(notificationChannelInterceptor);
+        registration.interceptors(webSocketChannelInterceptor);
     }
 }

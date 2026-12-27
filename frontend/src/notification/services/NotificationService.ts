@@ -3,7 +3,7 @@ import { Client } from "@stomp/stompjs";
 import { AuthService } from "../../user/auth/services/AuthService";
 import type { Notification } from "../types/Notification";
 
-// Matches USER_NOTIFICATIONS_DESTINATION in NotificationWebSocketConfig.
+// Matches USER_NOTIFICATIONS_DESTINATION in NotificationWebSocketDestinations.
 const NOTIFICATIONS_DESTINATION = "/user/queue/notifications";
 
 export const NotificationService = {

@@ -15,6 +15,7 @@
     "@stomp/stompjs": "^7.5.0",
     "@tanstack/react-query": "^5.104.5",
     "@tanstack/react-query-devtools": "^5.108.7",
+    "@zxing/browser": "^0.2.1",
     "axios": "^1.20.0",
     "bwip-js": "^4.11.4",
     "react": "^19.3.1",

@@ -14,6 +14,7 @@ public class ProductResponse {
 
     private Long id;
     private String productName;
+    private String barcode;
     private Long categoryId;
     private String categoryName;
     private BigDecimal sellingPrice;

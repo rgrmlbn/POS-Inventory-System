@@ -1,11 +1,13 @@
 import axios from "axios";
-import { useState } from "react";
-import { FiCheck, FiPlus, FiX } from "react-icons/fi";
+import { useMemo, useState } from "react";
+import { toSVG } from "bwip-js";
+import { FiCamera, FiCheck, FiPlus, FiX } from "react-icons/fi";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ConfirmationStep } from "../../../shared/components/ConfirmationStep";
 import { TransactionSummary } from "../../../shared/components/TransactionSummary";
 import { useProductsQuery } from "../../product/hooks/get/useProductsQuery";
 import { useCreateSaleMutation } from "../hooks/post/useCreateSaleMutation";
+import { useSaleScannerLiveUpdates } from "../hooks/useSaleScannerLiveUpdates";
 import type { SaleCreateRequest, SaleFormValues } from "../types/Sale";
 
 interface SaleCreateFormProps {
@@ -24,11 +26,25 @@ function getInputClass(hasError: boolean) {
 const itemActionButtonClass =
   "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70";
 
+function createScannerQrCode(value: string) {
+  try {
+    const svg = toSVG({ bcid: "qrcode", text: value, scale: 5, eclevel: "M" });
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  } catch {
+    return null;
+  }
+}
+
 export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const { createSale, creating } = useCreateSaleMutation();
   const [pendingSale, setPendingSale] = useState<SaleCreateRequest | null>(
     null,
   );
+  const [showPhoneScanner, setShowPhoneScanner] = useState(false);
+  const [scanMessage, setScanMessage] = useState<{
+    text: string;
+    isError: boolean;
+  } | null>(null);
   const {
     products,
     loading: productsLoading,
@@ -40,6 +56,8 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
     control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     setError,
     clearErrors,
     formState: { errors },
@@ -60,6 +78,61 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
   const watchedItems = useWatch({ control, name: "items" });
   const watchedDiscount = useWatch({ control, name: "discount" });
   const watchedAmountPaid = useWatch({ control, name: "amountPaid" });
+
+  function handleBarcodeScan(barcode: string) {
+    const product = products.find((candidate) => candidate.barcode === barcode);
+    if (!product) {
+      setScanMessage({
+        text: `No product matches barcode ${barcode}.`,
+        isError: true,
+      });
+      return;
+    }
+
+    const items = getValues("items");
+    const existingIndex = items.findIndex(
+      (item) => item.productId === product.id,
+    );
+
+    if (existingIndex >= 0) {
+      const currentQuantity = Number(items[existingIndex]?.quantity) || 0;
+      setValue(`items.${existingIndex}.quantity`, currentQuantity + 1, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      clearErrors(`items.${existingIndex}.quantity`);
+    } else {
+      const emptyIndex = items.findIndex((item) => item.productId === 0);
+      if (emptyIndex >= 0) {
+        setValue(`items.${emptyIndex}.productId`, product.id, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+        clearErrors(`items.${emptyIndex}.productId`);
+      } else {
+        append({ productId: product.id, quantity: 1 });
+      }
+    }
+
+    setScanMessage({
+      text: `${product.productName} added to the sale.`,
+      isError: false,
+    });
+  }
+
+  const {
+    connected: scannerConnected,
+    connectionError: scannerConnectionError,
+  } = useSaleScannerLiveUpdates(
+    handleBarcodeScan,
+    !pendingSale && !productsLoading && !productsError,
+  );
+
+  const scannerUrl = `${window.location.origin}/sales/scanner`;
+  const scannerQrCode = useMemo(
+    () => createScannerQrCode(scannerUrl),
+    [scannerUrl],
+  );
 
   const subtotal = (watchedItems ?? []).reduce((sum, item) => {
     const product = products.find(
@@ -274,6 +347,74 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
             {!productsLoading && !productsError && products.length === 0 && (
               <p className="text-sm text-muted">No products found.</p>
             )}
+
+            <div className="rounded-xl border border-border bg-page/50 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Scan products with your phone
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-muted">
+                    Open the scanner page on your phone. Scans appear in this sale.
+                  </p>
+                </div>
+                <button
+                  className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-70"
+                  type="button"
+                  disabled={creating}
+                  onClick={() => setShowPhoneScanner((visible) => !visible)}
+                >
+                  <FiCamera aria-hidden="true" className="h-4 w-4" />
+                  {showPhoneScanner ? "Hide phone link" : "Show phone link"}
+                </button>
+              </div>
+
+              {showPhoneScanner && (
+                <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center">
+                  {scannerQrCode ? (
+                    <img
+                      className="h-40 w-40 rounded-lg border border-border bg-white p-2"
+                      src={scannerQrCode}
+                      alt="QR code to open the sale barcode scanner on your phone"
+                    />
+                  ) : (
+                    <p className="text-sm text-danger" role="alert">
+                      Could not generate the scanner QR code.
+                    </p>
+                  )}
+                  <div className="flex flex-col gap-2 text-sm">
+                    <a
+                      className="break-all font-medium text-brand underline underline-offset-2"
+                      href={scannerUrl}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Open the phone scanner
+                    </a>
+                    <p
+                      className={
+                        scannerConnected ? "text-emerald-700" : "text-muted"
+                      }
+                      role="status"
+                    >
+                      {scannerConnected
+                        ? "This sale is ready to receive scans."
+                        : scannerConnectionError
+                          ? "Waiting for the sale scanner connection..."
+                          : "Connecting this sale to the scanner..."}
+                    </p>
+                    {scanMessage && (
+                      <p
+                        className={scanMessage.isError ? "text-danger" : "text-emerald-700"}
+                        role={scanMessage.isError ? "alert" : "status"}
+                      >
+                        {scanMessage.text}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col gap-4">

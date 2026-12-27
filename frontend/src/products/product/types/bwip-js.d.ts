@@ -5,6 +5,8 @@ declare module "bwip-js" {
     scale?: number;
     height?: number;
     includetext?: boolean;
+    eclevel?: string;
+    padding?: number;
   }
 
   type DrawingContext = object;
@@ -14,4 +16,5 @@ declare module "bwip-js" {
     drawing: DrawingContext,
   ): string;
   export function drawingSVG(): DrawingContext;
+  export function toSVG(options: BarcodeOptions): string;
 }
