@@ -20,7 +20,7 @@ public class SaleScannerController {
     private final SaleScannerService saleScannerService;
 
     @PostMapping("/barcode")
-    @PreAuthorize("hasAuthority('SALE_CREATE')")
+    @PreAuthorize("hasAuthority('REPORT_READ')")
     public ResponseEntity<Void> scanBarcode(
             @Valid @RequestBody SaleBarcodeScanRequest request) {
         saleScannerService.scanBarcode(CurrentUser.id(), request.getBarcode());

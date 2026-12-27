@@ -52,7 +52,7 @@ const processMenus = [
     label: "Reports",
     path: "/reports",
     icon: FaFileAlt,
-    permissions: ["SALE_READ", "INVENTORY_READ", "PURCHASE_READ"],
+    permission: "REPORT_READ",
   },
 ];
 

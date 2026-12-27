@@ -32,7 +32,7 @@ public class ReportController {
     private final PurchasesBySupplierReportService purchasesBySupplierReportService;
 
     @GetMapping("/sales-summary")
-    @PreAuthorize("hasAuthority('SALE_READ')")
+    @PreAuthorize("hasAuthority('REPORT_READ')")
     public ResponseEntity<byte[]> generateSalesSummaryReport(
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -44,7 +44,7 @@ public class ReportController {
     }
 
     @GetMapping("/sales-by-product")
-    @PreAuthorize("hasAuthority('SALE_READ')")
+    @PreAuthorize("hasAuthority('REPORT_READ')")
     public ResponseEntity<byte[]> generateProductSalesReport(
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -56,7 +56,7 @@ public class ReportController {
     }
 
     @GetMapping("/inventory-reorder")
-    @PreAuthorize("hasAuthority('INVENTORY_READ')")
+    @PreAuthorize("hasAuthority('REPORT_READ')")
     public ResponseEntity<byte[]> generateInventoryReport() {
         return createPdfResponse(
                 "inventory-reorder.pdf",
@@ -65,7 +65,7 @@ public class ReportController {
     }
 
     @GetMapping("/purchases-by-supplier")
-    @PreAuthorize("hasAuthority('PURCHASE_READ')")
+    @PreAuthorize("hasAuthority('REPORT_READ')")
     public ResponseEntity<byte[]> generatePurchasesBySupplierReport(
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {

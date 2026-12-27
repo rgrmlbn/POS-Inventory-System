@@ -10,7 +10,7 @@ import { useScanSaleBarcodeMutation } from "../hooks/post/useScanSaleBarcodeMuta
 export function SaleScannerPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
-  const cameraStartVersionRef = useRef(0);
+  const isMountedRef = useRef(false);
   const lastBarcodeRef = useRef<{ barcode: string; scannedAt: number } | null>(
     null,
   );
@@ -27,10 +27,11 @@ export function SaleScannerPage() {
   );
 
   useEffect(() => {
+    isMountedRef.current = true;
+
     return () => {
-      cameraStartVersionRef.current += 1;
+      isMountedRef.current = false;
       controlsRef.current?.stop();
-      controlsRef.current = null;
     };
   }, []);
 
@@ -41,7 +42,6 @@ export function SaleScannerPage() {
     setCameraError(null);
     setCameraStarting(true);
     lastBarcodeRef.current = null;
-    const cameraStartVersion = ++cameraStartVersionRef.current;
 
     try {
       const reader = new BrowserMultiFormatReader();
@@ -74,7 +74,7 @@ export function SaleScannerPage() {
         },
       );
 
-      if (cameraStartVersionRef.current !== cameraStartVersion) {
+      if (!isMountedRef.current) {
         controls.stop();
         return;
       }
@@ -82,20 +82,17 @@ export function SaleScannerPage() {
       controlsRef.current = controls;
       setCameraRunning(true);
     } catch {
-      if (cameraStartVersionRef.current === cameraStartVersion) {
+      if (isMountedRef.current) {
         setCameraError(
           "Could not start the camera. Allow camera access and try again.",
         );
       }
     } finally {
-      if (cameraStartVersionRef.current === cameraStartVersion) {
-        setCameraStarting(false);
-      }
+      if (isMountedRef.current) setCameraStarting(false);
     }
   }
 
   function stopCamera() {
-    cameraStartVersionRef.current += 1;
     controlsRef.current?.stop();
     controlsRef.current = null;
     setCameraRunning(false);
