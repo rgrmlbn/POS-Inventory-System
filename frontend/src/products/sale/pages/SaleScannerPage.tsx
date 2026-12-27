@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserMultiFormatReader, type IScannerControls } from "@zxing/browser";
-import { FiArrowLeft, FiCamera, FiCameraOff } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import {
+  BrowserMultiFormatReader,
+  type IScannerControls,
+} from "@zxing/browser";
+import { FiCamera, FiCameraOff } from "react-icons/fi";
+
 import { useScanSaleBarcodeMutation } from "../hooks/post/useScanSaleBarcodeMutation";
 
 export function SaleScannerPage() {
@@ -11,8 +14,11 @@ export function SaleScannerPage() {
   const lastBarcodeRef = useRef<{ barcode: string; scannedAt: number } | null>(
     null,
   );
-  const { scanBarcode, scanning, error: sendError } =
-    useScanSaleBarcodeMutation();
+  const {
+    scanBarcode,
+    scanning,
+    error: sendError,
+  } = useScanSaleBarcodeMutation();
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraRunning, setCameraRunning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -106,8 +112,12 @@ export function SaleScannerPage() {
         </p>
       </header>
 
-      <p className="rounded-lg border border-border bg-page px-3.5 py-3 text-sm text-muted" role="status">
-        Keep the sale form open. Each scan is sent to it using your signed-in account.
+      <p
+        className="rounded-lg border border-border bg-page px-3.5 py-3 text-sm text-muted"
+        role="status"
+      >
+        Keep the sale form open. Each scan is sent to it using your signed-in
+        account.
       </p>
 
       <div className="overflow-hidden rounded-xl border border-border bg-slate-950">
@@ -150,7 +160,8 @@ export function SaleScannerPage() {
       )}
       {sendError && (
         <p className="text-sm text-danger" role="alert">
-          Could not send the scanned barcode. Check your connection and try scanning it again.
+          Could not send the scanned barcode. Check your connection and try
+          scanning it again.
         </p>
       )}
       {scanning && (
@@ -159,7 +170,10 @@ export function SaleScannerPage() {
         </p>
       )}
       {lastScannedBarcode && (
-        <p className="rounded-lg border border-border bg-page px-3.5 py-3 text-sm text-foreground" role="status">
+        <p
+          className="rounded-lg border border-border bg-page px-3.5 py-3 text-sm text-foreground"
+          role="status"
+        >
           Last scanned barcode: <strong>{lastScannedBarcode}</strong>
         </p>
       )}
