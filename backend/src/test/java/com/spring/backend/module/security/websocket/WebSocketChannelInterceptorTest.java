@@ -1,4 +1,4 @@
-package com.spring.backend.module.notification.config;
+package com.spring.backend.module.security.websocket;
 
 import com.spring.backend.module.security.principal.UserPrincipal;
 import com.spring.backend.module.security.util.JwtUtil;
@@ -7,13 +7,13 @@ import com.spring.backend.module.user.user.service.interfaces.UserIdDetailsServi
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -23,14 +23,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class NotificationChannelInterceptorTest {
+class WebSocketChannelInterceptorTest {
 
     @Test
     void authenticatesConnectWithTheBearerToken() {
         JwtUtil jwtUtil = mock(JwtUtil.class);
         UserIdDetailsService userIdDetailsService = mock(UserIdDetailsService.class);
         TokenBlacklistService tokenBlacklistService = mock(TokenBlacklistService.class);
-        NotificationChannelInterceptor interceptor = new NotificationChannelInterceptor(
+        WebSocketChannelInterceptor interceptor = new WebSocketChannelInterceptor(
                 jwtUtil,
                 userIdDetailsService,
                 tokenBlacklistService
@@ -58,8 +58,8 @@ class NotificationChannelInterceptorTest {
     }
 
     @Test
-    void rejectsSubscriptionsOutsideTheNotificationQueue() {
-        NotificationChannelInterceptor interceptor = new NotificationChannelInterceptor(
+    void rejectsSubscriptionsOutsideAllowedDestinations() {
+        WebSocketChannelInterceptor interceptor = new WebSocketChannelInterceptor(
                 mock(JwtUtil.class),
                 mock(UserIdDetailsService.class),
                 mock(TokenBlacklistService.class)
