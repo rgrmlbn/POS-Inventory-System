@@ -127,7 +127,9 @@ export function ProductDetailPage() {
                     {product.productName}
                   </h1>
                   <p className="mt-2 text-sm text-muted">
-                    {product.categoryName}
+                    <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+                      {product.categoryName}
+                    </span>
                   </p>
                 </div>
                 <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

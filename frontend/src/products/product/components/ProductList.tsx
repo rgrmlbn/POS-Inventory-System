@@ -38,7 +38,9 @@ function ProductItem({ product }: ProductItemProps) {
         </div>
       </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
-        {product.categoryName}
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+          {product.categoryName}
+        </span>
       </td>
       <td className="whitespace-nowrap px-3 py-4 text-sm text-foreground sm:px-6">
         {product.sellingPrice}

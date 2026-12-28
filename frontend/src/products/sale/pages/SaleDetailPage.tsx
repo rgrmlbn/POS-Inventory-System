@@ -19,14 +19,21 @@ function downloadReceipt(receipt: GeneratedSaleReceipt) {
 interface SaleDetailItemProps {
   label: string;
   value: string | number;
+  badge?: boolean;
 }
 
-function SaleDetailItem({ label, value }: SaleDetailItemProps) {
+function SaleDetailItem({ label, value, badge = false }: SaleDetailItemProps) {
   return (
     <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
       <dt className="text-xs font-medium text-muted sm:text-sm">{label}</dt>
       <dd className="mt-1 break-words text-sm font-semibold text-foreground sm:text-base">
-        {value}
+        {badge ? (
+          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+            {value}
+          </span>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   );
@@ -82,7 +89,12 @@ export function SaleDetailPage() {
                 >
                   Receipt: {sale.receiptNumber}
                 </h1>
-                <p className="mt-2 text-sm text-muted">Status: {sale.status}</p>
+                <p className="mt-2 text-sm text-muted">
+                  Status: {" "}
+                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+                    {sale.status}
+                  </span>
+                </p>
               </div>
               <button
                 className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
@@ -133,6 +145,7 @@ export function SaleDetailPage() {
               <SaleDetailItem
                 label="Payment method"
                 value={sale.paymentMethod}
+                badge
               />
               <SaleDetailItem label="Created date" value={sale.createdAt} />
             </dl>

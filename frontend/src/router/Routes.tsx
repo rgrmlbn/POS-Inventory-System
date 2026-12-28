@@ -92,13 +92,7 @@ export function AppRoutes() {
             <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
           </Route>
         </Route>
-        <Route
-          element={
-            <RequirePermission
-              permission={["SALE_READ", "INVENTORY_READ", "PURCHASE_READ"]}
-            />
-          }
-        >
+        <Route element={<RequirePermission permission="REPORT_READ" />}>
           <Route element={<Layout />}>
             <Route path="/reports" element={<ReportPage />} />
           </Route>

@@ -22,7 +22,9 @@ function InventoryItem({ inventory }: InventoryItemProps) {
         </span>
       </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
-        {inventory.categoryName}
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+          {inventory.categoryName}
+        </span>
       </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
         {inventory.sku}

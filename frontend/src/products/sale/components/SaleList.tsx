@@ -29,10 +29,14 @@ function SaleItem({ sale }: SaleItemProps) {
         {sale.totalAmount}
       </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
-        {sale.paymentMethod}
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+          {sale.paymentMethod}
+        </span>
       </td>
       <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
-        {sale.status}
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+          {sale.status}
+        </span>
       </td>
       <td className="px-3 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-end gap-2">

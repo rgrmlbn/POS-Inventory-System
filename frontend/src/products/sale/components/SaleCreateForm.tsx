@@ -349,8 +349,8 @@ export function SaleCreateForm({ onCancel, onSuccess }: SaleCreateFormProps) {
             })}
 
             <div className="rounded-xl border border-border bg-page/50 p-4">
-              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-4">
-                <div className="shrink-0">
+              <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4">
+                <div className="shrink-0 sm:justify-self-start">
                   {scannerQrCode ? (
                     <img
                       className="h-24 w-24 rounded-lg border border-border bg-white p-1.5 sm:h-36 sm:w-36 sm:p-2"

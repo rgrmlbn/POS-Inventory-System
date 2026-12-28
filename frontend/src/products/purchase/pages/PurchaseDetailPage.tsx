@@ -4,14 +4,25 @@ import { usePurchaseQuery } from "../hooks/get/usePurchaseQuery";
 interface PurchaseDetailItemProps {
   label: string;
   value: string | number;
+  badge?: boolean;
 }
 
-function PurchaseDetailItem({ label, value }: PurchaseDetailItemProps) {
+function PurchaseDetailItem({
+  label,
+  value,
+  badge = false,
+}: PurchaseDetailItemProps) {
   return (
     <div className="rounded-lg border border-border bg-page/50 p-3.5 sm:p-4">
       <dt className="text-xs font-medium text-muted sm:text-sm">{label}</dt>
       <dd className="mt-1 break-words text-sm font-semibold text-foreground sm:text-base">
-        {value}
+        {badge ? (
+          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+            {value}
+          </span>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   );
@@ -65,7 +76,10 @@ export function PurchaseDetailPage() {
                   {purchase.productName}
                 </h1>
                 <p className="mt-2 text-sm text-muted">
-                  Supplier: {purchase.supplierName}
+                  Supplier: {" "}
+                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+                    {purchase.supplierName}
+                  </span>
                 </p>
               </div>
             </header>
@@ -80,6 +94,7 @@ export function PurchaseDetailPage() {
               <PurchaseDetailItem
                 label="Supplier"
                 value={purchase.supplierName}
+                badge
               />
               <PurchaseDetailItem label="Note" value={purchase.note} />
             </dl>

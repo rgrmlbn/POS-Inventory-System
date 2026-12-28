@@ -32,7 +32,9 @@ function CategoryItem({
   return (
     <tr className="border-t border-border transition hover:bg-page/70">
       <td className="break-words px-3 py-4 text-sm font-medium text-foreground sm:px-6">
-        {category.categoryName}
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+          {category.categoryName}
+        </span>
       </td>
       <td className="whitespace-nowrap px-3 py-4 sm:px-6">
         <div className="flex items-center justify-end gap-2">

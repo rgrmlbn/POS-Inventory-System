@@ -14,6 +14,7 @@ import {
   FaTruck,
   FaUser,
   FaUserShield,
+  FaUsers,
 } from "react-icons/fa";
 import { useUserPermissionQuery } from "../../user/permission/hooks/get/useUserPermissionQuery";
 
@@ -58,7 +59,7 @@ const processMenus = [
 
 const settingsMenus = [
   { label: "Profile", path: "/profile", icon: FaUser },
-  { label: "Users", path: "/users", icon: FaUser, permission: "USER_READ" },
+  { label: "Users", path: "/users", icon: FaUsers, permission: "USER_READ" },
   {
     label: "Roles",
     path: "/roles",
@@ -184,7 +185,7 @@ export function Sidebar({ expanded }: SidebarProps) {
   return (
     <aside className="border-border bg-surface lg:sticky lg:top-0 lg:h-screen lg:self-start lg:border-r">
       <div
-        className={`hidden flex-col gap-8 pt-6 pb-2 lg:flex lg:h-full lg:pt-4 lg:pb-2 ${
+        className={`hidden flex-col gap-8 overflow-y-auto pt-6 pb-2 lg:flex lg:h-full lg:overscroll-contain lg:pt-4 lg:pb-2 ${
           expanded ? "px-4" : "px-2"
         }`}
       >

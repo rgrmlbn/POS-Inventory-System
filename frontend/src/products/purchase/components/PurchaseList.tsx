@@ -28,8 +28,10 @@ function PurchaseItem({ purchase }: PurchaseItemProps) {
       <td className="whitespace-nowrap px-3 py-4 text-sm text-foreground sm:px-6">
         {purchase.totalCost}
       </td>
-      <td className="break-words px-3 py-4 text-sm text-muted sm:px-6">
-        {purchase.supplierName}
+      <td className="whitespace-nowrap px-3 py-4 text-sm text-muted sm:px-6">
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand uppercase">
+          {purchase.supplierName}
+        </span>
       </td>
       <td className="px-3 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -82,7 +84,7 @@ export function PurchaseList({
               Total cost
             </th>
             <th
-              className="w-36 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
+              className="w-56 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:px-6"
               scope="col"
             >
               Supplier
