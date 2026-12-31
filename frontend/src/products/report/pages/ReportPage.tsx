@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FiCheck } from "react-icons/fi";
 import { Modal } from "../../../shared/components/Modal";
+import { PdfPreviewModal } from "../../../shared/components/PdfPreviewModal";
 import { useUserPermissionQuery } from "../../../user/permission/hooks/get/useUserPermissionQuery";
 import { ReportCard } from "../components/ReportCard";
 import { ReportCreateForm } from "../components/ReportCreateForm";
@@ -41,21 +41,13 @@ const reportOptions: ReportOption[] = [
   },
 ];
 
-function downloadReport(report: GeneratedReport) {
-  const url = URL.createObjectURL(report.file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = report.filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
 export function ReportPage() {
   const { permissions } = useUserPermissionQuery();
   const [selectedReport, setSelectedReport] = useState<ReportOption | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [previewReport, setPreviewReport] = useState<{
+    title: string;
+    report: GeneratedReport;
+  } | null>(null);
 
   const availableReports = reportOptions.filter((report) =>
     permissions.includes(report.permission),
@@ -64,8 +56,7 @@ export function ReportPage() {
   function handleReportGenerated(generatedReport: GeneratedReport) {
     if (!selectedReport) return;
 
-    downloadReport(generatedReport);
-    setSuccessMessage(`${selectedReport.title} downloaded successfully.`);
+    setPreviewReport({ title: selectedReport.title, report: generatedReport });
     setSelectedReport(null);
   }
 
@@ -92,7 +83,7 @@ export function ReportPage() {
             Generate reports
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted">
-            Choose a report to set its options and download a PDF.
+            Choose a report to set its options and preview or download a PDF.
           </p>
         </div>
 
@@ -127,33 +118,13 @@ export function ReportPage() {
         </Modal>
       )}
 
-      {successMessage && (
-        <Modal title="Success" onClose={() => setSuccessMessage(null)}>
-          <div className="flex flex-col gap-5">
-            <p
-              className="flex items-center gap-3 text-sm leading-6 text-foreground"
-              role="status"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"
-              >
-                <FiCheck className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 break-words">{successMessage}</span>
-            </p>
-            <div className="flex justify-end">
-              <button
-                className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:text-sm"
-                type="button"
-                onClick={() => setSuccessMessage(null)}
-              >
-                <FiCheck aria-hidden="true" className="h-4 w-4" />
-                Done
-              </button>
-            </div>
-          </div>
-        </Modal>
+      {previewReport && (
+        <PdfPreviewModal
+          title={`${previewReport.title} preview`}
+          file={previewReport.report.file}
+          filename={previewReport.report.filename}
+          onClose={() => setPreviewReport(null)}
+        />
       )}
     </div>
   );

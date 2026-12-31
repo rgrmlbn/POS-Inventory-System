@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FiDownload, FiLoader, FiX } from "react-icons/fi";
+import { FiEye, FiLoader, FiX } from "react-icons/fi";
 import { useForm, useWatch } from "react-hook-form";
 import { useGenerateReportMutation } from "../hooks/get/useGenerateReportMutation";
 import type {
@@ -174,9 +174,9 @@ export function ReportCreateForm({
           {generating ? (
             <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
           ) : (
-            <FiDownload aria-hidden="true" className="h-4 w-4" />
+            <FiEye aria-hidden="true" className="h-4 w-4" />
           )}
-          {generating ? "Generating..." : "Generate PDF"}
+          {generating ? "Loading..." : "View"}
         </button>
         <button
           className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-border bg-surface px-5 py-2.5 text-xs font-semibold text-foreground transition duration-150 ease-in-out hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-70 sm:self-auto sm:text-sm"

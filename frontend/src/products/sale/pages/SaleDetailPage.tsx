@@ -1,20 +1,12 @@
 import { useState } from "react";
-import { FiDownload, FiLoader } from "react-icons/fi";
+import { FiEye, FiLoader } from "react-icons/fi";
 import { useParams } from "react-router-dom";
+import { PdfPreviewModal } from "../../../shared/components/PdfPreviewModal";
 import type { GeneratedSaleReceipt } from "../types/Sale";
 import { useGenerateSaleReceiptMutation } from "../hooks/get/useGenerateSaleReceiptMutation";
 import { useSaleQuery } from "../hooks/get/useSaleQuery";
 
-function downloadReceipt(receipt: GeneratedSaleReceipt) {
-  const url = URL.createObjectURL(receipt.file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = receipt.filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
+
 
 interface SaleDetailItemProps {
   label: string;
@@ -45,6 +37,9 @@ export function SaleDetailPage() {
   const { generateReceipt, generating, error: receiptError } =
     useGenerateSaleReceiptMutation();
   const [receiptDownloaded, setReceiptDownloaded] = useState(false);
+  const [receiptPreview, setReceiptPreview] = useState<GeneratedSaleReceipt | null>(
+    null,
+  );
 
   if (loading) {
     return (
@@ -96,30 +91,27 @@ export function SaleDetailPage() {
                   </span>
                 </p>
               </div>
-              <button
-                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
-                disabled={generating}
-                type="button"
-                onClick={() => {
-                  setReceiptDownloaded(false);
-                  generateReceipt(
-                    { id: sale.id, receiptNumber: sale.receiptNumber },
-                    {
-                      onSuccess: (receipt) => {
-                        downloadReceipt(receipt);
-                        setReceiptDownloaded(true);
-                      },
-                    },
-                  );
-                }}
-              >
-                {generating ? (
-                  <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
-                ) : (
-                  <FiDownload aria-hidden="true" className="h-4 w-4" />
-                )}
-                {generating ? "Generating..." : "Generate receipt"}
-              </button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition duration-150 ease-in-out hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm"
+                  disabled={generating}
+                  type="button"
+                  onClick={() => {
+                    setReceiptDownloaded(false);
+                    generateReceipt(
+                      { id: sale.id, receiptNumber: sale.receiptNumber },
+                      { onSuccess: setReceiptPreview },
+                    );
+                  }}
+                >
+                  {generating ? (
+                    <FiLoader aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <FiEye aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {generating ? "Loading..." : "View Receipt"}
+                </button>
+              </div>
             </header>
 
             {(receiptDownloaded || receiptError) && (
@@ -219,6 +211,14 @@ export function SaleDetailPage() {
             </section>
           </div>
         </section>
+      )}
+      {receiptPreview && (
+        <PdfPreviewModal
+          title={`Receipt ${sale.receiptNumber} preview`}
+          file={receiptPreview.file}
+          filename={receiptPreview.filename}
+          onClose={() => setReceiptPreview(null)}
+        />
       )}
     </div>
   );
